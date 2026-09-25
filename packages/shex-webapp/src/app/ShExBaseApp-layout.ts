@@ -14,6 +14,7 @@ interface ShExBaseApp {
   prepareResultsGrip (): any;
   screenColumns (screen: string): any[];
   paneTabset (pane: any, screen: any, columns: any): any;
+  setExecutor (): void;
   setEditors (): void;
   addEditorPanes (): void;
   refreshDataPaneEditor (): void;
@@ -90,6 +91,29 @@ mixin(ShExBaseApp, {
     set.children("ul").first().append(
       $("<li/>").append($("<a/>", {href: "#" + panel}).text(pane.label || pane.name)));
     return set;
+  },
+
+  /** The title's executor select (?executor= in permalinks): validate in
+   * ShExWorker, or on the page's own thread.  The page head started the
+   * worker if the URL wanted one; this makes the global agree with the
+   * select, whichever changed.  A worker validation in progress is aborted
+   * on the way to the page's thread -- its answer would have nowhere to go.
+   * A browser without Workers (or jsdom without the tests' fake) has only
+   * the page. */
+  setExecutor () {
+    if (typeof Worker === "undefined") {
+      $("#executor").val("simple").find('option[value="worker"]').prop("disabled", true);
+      return;
+    }
+    const worker = $("#executor").val() !== "simple";
+    if (worker && !ShExWorker) {
+      ShExWorker = new Worker(WorkerUrl);
+    } else if (!worker && ShExWorker) {
+      if (WorkerTask.current)
+        WorkerTask.current.cancel(null);
+      ShExWorker.terminate();
+      ShExWorker = null;
+    }
   },
 
   /** The Menu → "user interface" editors select (?editors= in permalinks)

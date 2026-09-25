@@ -132,7 +132,7 @@ if (!TEST_browser) {
     before(async function () {
       // the only served URLs this worker can resolve are the second
       // origin's, which is the point
-      ({dom, $, shared} = await Harness.boot(page, "?editors=1&worker=1&plugin=" + encodeURIComponent(MAP_ELSEWHERE),
+      ({dom, $, shared} = await Harness.boot(page, "?editors=1&executor=worker&plugin=" + encodeURIComponent(MAP_ELSEWHERE),
                                             {worker: [{prefix: ElsewhereRepoServer.urlFor(""), dir: ROOT}],
                                              trust: [new URL(MAP_ELSEWHERE).origin]}));
     });

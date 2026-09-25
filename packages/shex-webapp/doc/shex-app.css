@@ -14,6 +14,8 @@
 
 h1 { font-size: 1.3em; }
 h1, p, ul { margin: 0; margin-left: .1em; }
+/* where validation runs, chosen in the title: ShEx[Worker|Simple] — ... */
+#executor { font-size: .7em; vertical-align: middle; margin: 0 .1em 0 .3em; }
 .ShExLogo { float:left; height:1.3em; padding-left: .3em; }
 /* uncomment for breathing icon
 .ShExLogo {
