@@ -171,6 +171,11 @@ const AllTests = {
     { name: "grep-list", args: [...X1, "--grep", "--list"], resultMatch: "^\\[\\s*\"file:.*/cli/x\"\\s*\\]", status: X.shape_test_pass },
     { name: "grep-verbose", args: [...X1, "--grep", "--verbose"], resultMatch: "validating .* over 2 triples", status: X.shape_test_pass },
     { name: "grep-two-nodes", args: ["-x", "cli/1dotOr2dot.shex", "-d", "cli/p2p3.ttl", "-m", "<x>@<http://a.example/S1>,<y>@<http://a.example/S1>", "--grep"], resultMatch: "ShapeTest", status: X.shape_test_pass },
+    // one node, two shapes: each pair is validated, not just the node's first
+    { name: "map-one-node-two-shapes-pass", args: ["-x", "cli/S1S2.shex", "-d", "cli/p2p3p4.ttl", "-m", "<x>@<http://a.example/S1>,<x>@<http://a.example/S2>"], resultMatch: "\"SolutionList\"[^]*\"shape\": \"http://a.example/S1\"[^]*\"shape\": \"http://a.example/S2\"", status: X.shape_test_pass },
+    { name: "map-one-node-two-shapes-fail", args: ["-x", "cli/S1S2.shex", "-d", "cli/p2p3.ttl", "-m", "<x>@<http://a.example/S1>,<x>@<http://a.example/S2>"], resultMatch: "\"Failure\"[^]*\"shape\": \"http://a.example/S2\"", status: X.shape_test_fail },
+    // a repeated (node, shape) pair is still validated once
+    { name: "map-repeated-pair", args: ["-x", "cli/1dotOr2dot.shex", "-d", "cli/p1.ttl", "-m", "<x>@<http://a.example/S1>,<x>@<http://a.example/S1>"], result: "cli/1dotOr2dot_pass_p1.val", status: X.shape_test_pass },
     { name: "manifest-list", args: ["--json-manifest", "cli/manifest-results.json", "--list"], resultMatch: "true", status: X.val_match_pass },
     { name: "manifest-grep", args: ["--json-manifest", "cli/manifest-results.json", "--grep"], resultMatch: "false", status: X.val_match_fail },
     { name: "manifest-object", args: ["--json-manifest", "cli/manifest-object.json"], resultMatch: "ShapeTest", status: X.shape_test_pass },

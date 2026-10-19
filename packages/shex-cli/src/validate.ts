@@ -562,15 +562,15 @@ async function findNodesAndValidate (loaded: any, parms: any, options: any, sche
 
   const ret: { shape?: any, results?: any } = {};
 
+  // A query map's selectors can expand to the same node more than once; drop
+  // repeated (node, shape) pairs, but keep a node paired with each of its shapes.
   const shapeMap = "queryMap" in parms
       ? parms.queryMap.reduce(
         (acc: any, pair: any) => acc.concat(_makeShapeMap(pair.node, pair.shape, null, schemaStart)), []
-      ).reduce(
-        (acc: any, pair: any) => acc.seen.indexOf(pair.node) === -1
-          ? {ret: acc.ret.concat(pair), seen: acc.seen.concat(pair.node)}
-        : acc,
-        {ret: [], seen: []}
-      ).ret
+      ).filter(
+        (pair: any, i: number, pairs: any[]) =>
+          pairs.findIndex(p => p.node === pair.node && p.shape === pair.shape) === i
+      )
       : _makeShapeMap(parms.node, parms.shape, parms["node-type"], schemaStart);
   if (cmds.verbose) {
     let tz = shapeMap.map((p: any) => { return p.node + " AS " + p.shape; });
