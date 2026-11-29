@@ -33,7 +33,7 @@
     "prepublishOnly": "npm run webpack"
   },
   "dependencies": {
-    "@comunica/query-sparql-rdfjs": "^5.4.1",
+    "@comunica/query-sparql-rdfjs": "^5.5.0",
     "@comunica/utils-bindings-factory": "^5.4.0",
     "rdf-data-factory": "^2.1.0",
     "sparqljs": "^3.7.4"
