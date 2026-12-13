@@ -243,6 +243,11 @@ export type ValueConflictKind = "node-kind" | "datatype" | "numeric-range" | "le
 function ncWhy (ncs: NodeConstraint[], nots: NodeConstraint[], show: (iri: string) => string): [ValueConflictKind, string] | null {
   const all = (): string => ncs.map(nc => showNC(nc, show)).join(" AND ");
   const excluding = (): string => nots.map(nc => "NOT " + showNC(nc, show)).join(" AND ");
+  // a value set with nothing in it admits nothing, whatever stands beside it
+  if (ncs.some(nc => nc.values !== undefined && nc.values.length === 0))
+    return ["value-set", ncs.length === 1
+      ? "an empty value set admits no value"
+      : `no term is ${all()}: the value set is empty`];
   // kinds: what the constraints leave, less what a bare NOT IRI (or the like) takes away
   let kinds: Kind[] = ["iri", "bnode", "literal"];
   for (const nc of ncs)

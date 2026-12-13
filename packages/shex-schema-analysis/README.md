@@ -84,7 +84,7 @@ form first, and the search is made there:
 | `datatype` | two datatypes for one literal |
 | `numeric-range` | bounds with no number between them, or none of the datatype |
 | `length` | lengths that exclude each other |
-| `value-set` | a value set none of whose values the rest allows |
+| `value-set` | a value set none of whose values the rest allows, or one with nothing in it (`[ ]`) |
 | `excluded` | something asked for that is, as written, also excluded: `IRI /^a/ AND NOT IRI /^a/` |
 | `cardinality` | more arcs of a predicate needed than allowed: by a count, or by `CLOSED` |
 | `arc-value` | shapes that each constrain a predicate's value, with no value suiting all |

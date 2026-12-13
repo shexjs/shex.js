@@ -145,6 +145,24 @@ families:
         <A> { :p . }
       - "<S> { :v { :p . } AND NOT { :p . } }"
 
+  - name: a value set with nothing in it
+    comesDownTo: value-set
+    atoms: ["[ ]"]
+    spellings:
+      - "<S> [ ]"
+      - "<S> { :p [ ] }"
+      - "<S> { :p [ ] + ; :q . }"
+      - "<S> { :p . } AND { :p [ ] }"
+      - "<S> { :p [ ] AND IRI }"
+      - "<S> { :p IRI AND [ ] AND MINLENGTH 3 }"
+      - "<S> NOT (NOT { :p [ ] })"
+      - |
+        <S> { :p @<Nothing> }
+        <Nothing> [ ]
+      - |
+        <S> { &<none> ; :q . }
+        <Elsewhere> { $<none> :p [ ] }
+
 satisfiable:
   - "<S> { :p [1] ; :p [2] }"                             # two arcs
   - "<S> { :p [1] } OR { :p [2] }"
@@ -175,6 +193,24 @@ findings:
         at: "{ :p [ 1 ] } AND { :p [ 2 ] }"
         culprits: [":p [ 1 ]", ":p [ 2 ]"]
         because: [{kind: value-set, culprits: ["[ 1 ]", "[ 2 ]"]}]
+
+  - name: an empty value set in one alternative of a group
+    # as Wikidata's E466 writes "a date, or an unknown one"
+    schema: |
+      <S> {
+        ( :made { :value xsd:dateTime } ?
+        | :made { :value [ ] ; :earliest xsd:dateTime ? } +
+        ) ;
+        :name xsd:string
+      }
+    expect:
+      - {shape: S, effect: alternative, kind: value-set, predicate: value,
+         at: "[ ]", culprits: ["[ ]"]}
+
+  - name: an empty value set on an arc that needn't be there
+    schema: "<S> { :p [ ] * ; :q . }"
+    expect:
+      - {shape: S, effect: constraint, kind: value-set, predicate: p, at: "[ ]", culprits: ["[ ]"]}
 
   - name: the smallest expression, once, though the whole declaration falls with it
     schema: |
