@@ -48,7 +48,7 @@
     "typescript": "^5.5.0",
     "webpack": "^5.113.0",
     "webpack-bundle-analyzer": "^5.4.3",
-    "webpack-cli": "^7.3.1"
+    "webpack-cli": "^7.3.3"
   },
   "scripts": {
     "clean-all": "find . -maxdepth 3 -name node_modules -exec rm -r {} \\; ; find . -maxdepth 3 -name package-lock.json -exec rm -r {} \\; || true",
