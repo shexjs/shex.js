@@ -593,6 +593,81 @@ if (!TEST_browser) {
     })
   })
 
+  describe('WEBapp shorten permalink', function () {
+    this.timeout(SCRIPT_CALLBACK_TIMEOUT)
+    const nock = require('nock')
+    const CORS = {'Access-Control-Allow-Origin': '*'}
+    let dom, $, app
+    before(async () => {
+      ({ dom, $ } = await loadPage(SHEX_SIMPLE, '?manifest=[]'))
+      app = SharedForTests.app
+    })
+    afterEach(() => nock.cleanAll())
+
+    // press "shorten" on a page holding `schema`; answers the long link
+    async function shorten (schema) {
+      await set($, '#inputSchema textarea.schema', schema)
+      $('#permalinkAnchor').removeAttr('href') // as if the menu never opened
+      const long = await app.getPermalink()
+      $('#shortenPermalink').trigger('click')
+      await SharedForTests.promise
+      return long
+    }
+    const shown = () => ({
+      button: $('#shortenPermalink').text(),
+      link: $('#shortPermalink').attr('href'),
+      row: $('#shortPermalinkRow')[0].style.display !== 'none',
+    })
+
+    it("should ask is.gd, with a request a browser sends without a preflight", async function () {
+      let asked, contentType
+      nock('https://is.gd')
+        .post('/create.php', body => { asked = body; return true })
+        .reply(200, function () {
+          contentType = this.req.headers['content-type']
+          return '{ "shorturl": "https://is.gd/Short1" }'
+        }, CORS)
+      const long = await shorten('PREFIX : <http://a.example/>\n:S { :p . }')
+      expect(asked).to.deep.equal({format: 'json', url: long})
+      expect(String(contentType)).to.equal('application/x-www-form-urlencoded')
+      expect(shown()).to.deep.equal({button: 'shortened', link: 'https://is.gd/Short1', row: true})
+    })
+
+    it("should ask da.gd when is.gd won't have the link", async function () {
+      let asked
+      nock('https://is.gd').post('/create.php')
+        .reply(200, '{ "errorcode": 1, "errormessage": "Please enter a valid URL to shorten" }', CORS)
+      nock('https://da.gd').post('/s', body => { asked = body; return true })
+        .reply(200, 'https://da.gd/Short2\n', CORS)
+      const long = await shorten('PREFIX : <http://a.example/>\n:S { :p . }')
+      expect(asked).to.deep.equal({url: long})
+      expect(shown()).to.deep.equal({button: 'shortened', link: 'https://da.gd/Short2', row: true})
+    })
+
+    it("should not offer is.gd a link longer than it takes", async function () {
+      const isGd = nock('https://is.gd').post('/create.php')
+            .reply(200, '{ "shorturl": "https://is.gd/unasked" }', CORS)
+      nock('https://da.gd').post('/s').reply(200, 'https://da.gd/Short3', CORS)
+      const long = await shorten('PREFIX : <http://a.example/>\n'
+                                 + Array.from({length: 400}, (_, i) => `:S${i} { :p${i} . }`).join('\n'))
+      expect(long.length).to.be.above(5000)
+      expect(isGd.isDone(), 'is.gd asked').to.equal(false)
+      expect(shown()).to.deep.equal({button: 'shortened', link: 'https://da.gd/Short3', row: true})
+    })
+
+    it("should keep the long link, and say why, when nobody will shorten it", async function () {
+      require("./harness").expectConsole(/shortening the permalink failed/)
+      // what TinyURL did to this button: an answer the browser withholds
+      nock('https://is.gd').post('/create.php').replyWithError('Failed to fetch')
+      nock('https://da.gd').post('/s').reply(200, 'Blacklisted long URL.', CORS)
+      await shorten('PREFIX : <http://a.example/>\n:S { :p . }')
+      expect(shown()).to.deep.equal({button: 'shorten failed', link: undefined, row: false})
+      const why = $('#shortenPermalink').attr('title')
+      expect(why).to.match(/^is\.gd: /m)
+      expect(why).to.match(/^da\.gd: Blacklisted long URL\.$/m)
+    })
+  })
+
   describe('WEBapp create gist', function () {
     this.timeout(SCRIPT_CALLBACK_TIMEOUT)
     const nock = require('nock')
@@ -666,13 +741,19 @@ if (!TEST_browser) {
 
     it("should offer token and instructions helpers", function () {
       const tokenLink = $('#gistToken')
-      expect(tokenLink.attr('href')).to.include('github.com/settings/tokens/new?scopes=gist')
+      // github's documented token template: a fine-grained token that may
+      // write gists and nothing else
+      const tokenUrl = new URL(tokenLink.attr('href'))
+      expect(tokenUrl.origin + tokenUrl.pathname).to.equal('https://github.com/settings/personal-access-tokens/new')
+      expect(tokenUrl.searchParams.get('gists')).to.equal('write')
+      expect(tokenUrl.searchParams.get('name').length, 'github caps a token name at 40').to.be.at.most(40)
+      expect([...tokenUrl.searchParams.keys()].sort()).to.deep.equal(['description', 'gists', 'name'])
       expect(tokenLink.attr('target')).to.equal('_blank')
 
       $('#gistInstructions').trigger('click')
       expect($('#gistHelp').dialog('isOpen'), 'instructions dialog opens').to.equal(true)
       // with a live "get token" link inside
-      expect($('#gistHelp a[href*="scopes=gist"]').length).to.be.above(0)
+      expect($('#gistHelp a').filter((i, a) => $(a).attr('href') === tokenLink.attr('href')).length).to.equal(1)
       $('#gistHelp').dialog('close')
     })
 

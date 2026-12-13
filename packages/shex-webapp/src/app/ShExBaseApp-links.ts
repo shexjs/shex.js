@@ -220,49 +220,58 @@ parseQueryString (query: any) {
     return location.origin + location.pathname + "?" + s;
   },
 
-  /** Menu → "shorten": swap the (often very long) permalink for a TinyURL
-   * short link.  TinyURL's keyless api-create.php is CORS-enabled and hands
-   * back the short URL as plain text, so no server of our own is needed; we
-   * show it beside Permalink and copy it to the clipboard.  TinyURL answers
-   * 200 with an error string rather than an HTTP error when it refuses a URL
-   * (an over-long one, say), so we vet the body, not just the status, and on
-   * any failure keep the long link -- for a link too big to shorten, "Create
-   * Gist" is the path that scales. */
+  /** Menu → "shorten": swap the (often very long) permalink for a short
+   * link from one of LinkShorteners (see there for which, and why those).
+   * The first that will have the link answers; we show its answer beside
+   * Permalink and copy it to the clipboard.  On any failure the long link
+   * stays -- for a link too big to shorten, "Create Gist" is the path that
+   * scales. */
   async shortenPermalink (evt: any) {
     if (evt) evt.preventDefault();
     const $btn = $("#shortenPermalink"), $out = $("#shortPermalink"),
           $row = $("#shortPermalinkRow");
-    const label = $btn.text() || "shorten";
-    // the menu builds the permalink as it opens; build one now in case the
-    // click somehow beat that
-    const long = $("#permalinkAnchor").attr("href") || await this.getPermalink();
+    const label = "shorten", title = $btn.attr("title");
     $btn.prop("disabled", true).text("shortening…");
     $row.hide();
     $out.removeAttr("href").text("");
+    const refusals: string[] = [];
     try {
-      const resp = await fetch("https://tinyurl.com/api-create.php?url=" +
-                               encodeURIComponent(long));
-      const body = (await resp.text()).trim();
-      // TinyURL answers 200 with an error string (not an HTTP error) when it
-      // refuses a URL -- an over-long one, say -- so vet the body, not the status
-      if (!resp.ok || !/^https?:\/\//.test(body))
-        throw new Error(body || ("HTTP " + resp.status));
+      // the menu builds the permalink as it opens; build one now in case the
+      // click somehow beat that
+      const long = $("#permalinkAnchor").attr("href") || await this.getPermalink();
+      let short: string | null = null, by = "";
+      for (const shortener of LinkShorteners) {
+        if (long.length > shortener.maxLength) {
+          refusals.push(`${shortener.name}: takes links up to ${shortener.maxLength} characters; this one is ${long.length}`);
+          continue;
+        }
+        try {
+          short = await shortener.shorten(long);
+          by = shortener.name;
+          break;
+        } catch (e: any) {
+          // a TypeError here is the browser refusing to hand over the answer
+          // (the service stopped allowing other sites to call it) or no network
+          refusals.push(`${shortener.name}: ${e.message}`);
+        }
+      }
+      if (short === null)
+        throw new Error(refusals.join("\n"));
       // show it beside Permalink, log it (a place to copy it from), and put it
       // on the clipboard
-      $out.attr("href", body).text(body);
+      $out.attr("href", short).text(short);
       $row.show();
-      console.log("TinyURL short link: " + body);
+      console.log(`${by} short link: ${short}`);
       let copied = false;
-      try { await navigator.clipboard.writeText(body); copied = true; }
+      try { await navigator.clipboard.writeText(short); copied = true; }
       catch (e) { /* clipboard needs a secure context + permission; link still shows */ }
       $btn.text(copied ? "copied ✓" : "shortened");
     } catch (e: any) {
-      $btn.text("shorten failed").attr("title", "TinyURL: " + e.message);
-      console.warn("TinyURL shorten failed:", e);
+      $btn.text("shorten failed").attr("title", e.message);
+      console.warn("shortening the permalink failed:\n" + e.message);
     }
     window.setTimeout(
-      () => $btn.prop("disabled", false).text(label)
-              .attr("title", "Shorten this link with TinyURL"),
+      () => $btn.prop("disabled", false).text(label).attr("title", title),
       2500);
     return null;
   },
@@ -384,8 +393,8 @@ parseQueryString (query: any) {
    * remembered in localStorage (cleared again by a 401 in ghApi) */
   getGistToken () {
     return localStorage.getItem(GIST_TOKEN_KEY)
-          || prompt("Creating a gist requires a github token with \"gist\" scope\n"
-                    + "(menu → \"get token\" creates one; menu → \"instructions\" explains;\n"
+          || prompt("Creating a gist requires a github token that may write gists\n"
+                    + "(menu → \"get token\" creates one; menu → \"help\" explains;\n"
                     + "remembered in this browser's localStorage):");
   },
 

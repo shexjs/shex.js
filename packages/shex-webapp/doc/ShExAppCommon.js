@@ -29,6 +29,53 @@ const SPARQL_get_items_limit = 50;
 // materialized -- and nothing to do with ShExMap's, which builds a graph.
 const MENU_ITEM_materialize = "- materialize -";
 const GIST_TOKEN_KEY = "githubGistToken";
+/** What Menu → "shorten" asks, in this order.
+ *
+ * The page calls these itself -- there is no server of ours to ask for it --
+ * so a service has to need no key and has to answer with
+ * `Access-Control-Allow-Origin: *`; without that the browser makes the call
+ * and then withholds the answer ("Failed to fetch").  TinyURL's
+ * api-create.php used to, and now names only its own site there (seen
+ * 2026-12), which is why it is not in this list.  Each of these takes a
+ * form POST (a GET would put the link in a URL, and a long one is then
+ * refused as a URL before the service sees it; and a form POST is one of
+ * the requests a browser sends without asking the service's leave first)
+ * and refuses a link nobody else could follow, such as one to localhost.
+ *
+ * is.gd is first because it is the older and better known; da.gd is here
+ * for the links is.gd won't take: a permalink carries its schema and data,
+ * and is.gd stops at 5000 characters.  (da.gd's own limit isn't published;
+ * 60000 is what it was seen to take.) */
+const formPost = (url, fields) => fetch(url, {
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body: new URLSearchParams(fields).toString(),
+});
+const LinkShorteners = [
+    { name: "is.gd", maxLength: 5000,
+        async shorten(long) {
+            const resp = await formPost("https://is.gd/create.php", { format: "json", url: long });
+            // is.gd answers 200 with {errorcode, errormessage} when it refuses
+            const text = (await resp.text()).trim();
+            let answer = {};
+            try {
+                answer = JSON.parse(text);
+            }
+            catch (e) { /* an error page */ }
+            if (!resp.ok || typeof answer.shorturl !== "string")
+                throw new Error(answer.errormessage || "HTTP " + resp.status);
+            return answer.shorturl;
+        } },
+    { name: "da.gd", maxLength: 60000,
+        async shorten(long) {
+            const resp = await formPost("https://da.gd/s", { url: long });
+            // da.gd answers the short link as text, or a sentence saying why not
+            const text = (await resp.text()).trim();
+            if (!resp.ok || !/^https?:\/\/\S+$/.test(text))
+                throw new Error(text.substring(0, 200) || "HTTP " + resp.status);
+            return text;
+        } },
+];
 const GIST_INLINE_LINES = 15;
 const GIST_CREATED_KEY = "shexjsCreatedGist";
 const DefaultBase = location.origin + location.pathname;
