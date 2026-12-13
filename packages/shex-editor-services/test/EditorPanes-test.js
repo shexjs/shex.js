@@ -14,6 +14,9 @@ describe("EditorPanes", function () {
   let dom, saved, makePane, languages;
 
   before(function () {
+    // loading jsdom and CodeMirror takes most of a second alone, and more
+    // than mocha's two when the whole suite's heap is behind it
+    this.timeout(15000);
     try {
       jsdom = require("jsdom");
     } catch (e) {
