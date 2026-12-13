@@ -49,6 +49,8 @@ const SOURCES = [
    what: "the SPARQL extension: SHACL-SPARQL constraints, with ShEx's semantics"},
   {file: "packages/extension-path-assert/examples/manifest.yaml",
    what: "the PathAssert extension: XPath-style path expressions over the focus node"},
+  {file: "packages/shex-schema-analysis/examples/manifest.yaml",
+   what: "schema analysis: shapes to ask the Analysis plugin about, and data it synthesized"},
 ];
 
 /** the keys whose value is a document reference: what the runner and the

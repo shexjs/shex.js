@@ -13,7 +13,7 @@
 "use strict";
 
 /** the app, as the pages load it: one classic script per concern, in order */
-const APP_FILES = ["ShExAppCommon.js", "ShExCaches.js", "ShExShapeMapCache.js", "ShExNeighborhoodConfig.js", "ShExEditorSupport.js", "ShExBaseApp.js", "ShExBaseApp-plugins.js", "ShExBaseApp-validation.js", "ShExBaseApp-links.js", "ShExBaseApp-tokens.js", "ShExBaseApp-layout.js"];
+const APP_FILES = ["ShExAppCommon.js", "ShExCaches.js", "ShExShapeMapCache.js", "ShExNeighborhoodConfig.js", "ShExEditorSupport.js", "ShExSchemaImports.js", "ShExBaseApp.js", "ShExBaseApp-plugins.js", "ShExBaseApp-validation.js", "ShExBaseApp-links.js", "ShExBaseApp-tokens.js", "ShExBaseApp-layout.js"];
 
 const Fs = require("fs");
 const Path = require("path");

@@ -53,6 +53,7 @@ class ShExBaseApp {
                 pane.requestMeasure();
         });
         inputData.neighborhoods = this.neighborhoods;
+        this.schemaImports = new SchemaImports(this);
         // normalize: bring a query parameter's value into the range its control
         // accepts, so a permalink can say what a reader would write.
         // manifest: how this input corresponds to a manifest entry: key (the
@@ -194,6 +195,7 @@ class ShExBaseApp {
         const loads = this.loadSearchParameters();
         const ready = Promise.all([dndPromise, loads]).then(resolved => {
             this.setEditors(); // after ?editors=... has reached the menu select
+            this.schemaImports.schedule(); // ...and what the schema that arrived imports
             // ...and after the editors exist, so the screen's panes can measure
             this.showScreen(this.currentScreen());
             return resolved;

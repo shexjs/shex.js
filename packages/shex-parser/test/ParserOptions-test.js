@@ -121,4 +121,60 @@ describe("parser options", function () {
       expect(caught.parsed, "and what it did manage to parse").to.exist;
     });
   });
+
+  // Where each shape expression is written: what a tool that reasons about a
+  // schema quotes when it says which part it means.  (_exprLocations is the
+  // triple constraints, and is read as exactly those.)
+  describe("_shapeExprLocations", function () {
+    const text = `PREFIX : <${BASE}>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+<${S1}> { :q [1] } OR { :p [ 1 ] } AND NOT { :p [ 2 ] }
+<${S2}> CLOSED EXTRA :a { :a xsd:integer MININCLUSIVE 5
+     MAXEXCLUSIVE 9 ; :b LITERAL AND NOT ["x"] ; :c @<${S1}> OR IRI /^a/ }
+<S3> @<${S1}> AND { }
+`;
+    const lines = text.split("\n");
+    const written = l => l.first_line === l.last_line
+          ? lines[l.first_line - 1].slice(l.first_column, l.last_column)
+          : [lines[l.first_line - 1].slice(l.first_column), ...lines.slice(l.first_line, l.last_line - 1),
+             lines[l.last_line - 1].slice(0, l.last_column)].join("\n");
+    const schema = parse(text);
+    const at = expr => written(schema._shapeExprLocations.get(expr));
+
+    it("should give the extent of each shape, node constraint, AND, OR and NOT", function () {
+      const or = schema.shapes[0].shapeExpr;
+      expect(at(or)).to.equal("{ :q [1] } OR { :p [ 1 ] } AND NOT { :p [ 2 ] }");
+      expect(at(or.shapeExprs[0])).to.equal("{ :q [1] }");
+      expect(at(or.shapeExprs[0].expression.valueExpr)).to.equal("[1]");
+      const and = or.shapeExprs[1];
+      expect(at(and)).to.equal("{ :p [ 1 ] } AND NOT { :p [ 2 ] }");
+      expect(at(and.shapeExprs[1])).to.equal("NOT { :p [ 2 ] }");
+      expect(at(and.shapeExprs[1].shapeExpr)).to.equal("{ :p [ 2 ] }");
+    });
+
+    it("should start a shape at its CLOSED or EXTRA, and span lines", function () {
+      const shape = schema.shapes[1].shapeExpr;
+      expect(at(shape)).to.match(/^CLOSED EXTRA :a \{ :a xsd:integer[^]*IRI \/\^a\/ \}$/);
+      const [a, b, c] = shape.expression.expressions;
+      expect(at(a.valueExpr)).to.equal("xsd:integer MININCLUSIVE 5\n     MAXEXCLUSIVE 9");
+      expect(at(b.valueExpr)).to.equal('LITERAL AND NOT ["x"]');
+      expect(at(b.valueExpr.shapeExprs[1])).to.equal('NOT ["x"]');
+      expect(at(c.valueExpr)).to.equal(`@<${S1}> OR IRI /^a/`);
+      expect(at(c.valueExpr.shapeExprs[1])).to.equal("IRI /^a/");
+    });
+
+    it("should give an empty shape a place, and a reference none of its own", function () {
+      const and = schema.shapes[2].shapeExpr;
+      expect(at(and)).to.equal(`@<${S1}> AND { }`);
+      expect(at(and.shapeExprs[1])).to.equal("{ }");
+      // a reference is a string: _sourceMap has where each is written, by label
+      expect(typeof and.shapeExprs[0]).to.equal("string");
+      expect(schema._sourceMap.get(S1).map(written)).to.deep.equal([`@<${S1}>`, `@<${S1}>`]);
+    });
+
+    it("should leave the triple constraints to _exprLocations", function () {
+      expect([...schema._exprLocations.keys()].every(e => e.type === "TripleConstraint")).to.equal(true);
+      expect([...schema._shapeExprLocations.keys()].some(e => e.type === "TripleConstraint")).to.equal(false);
+    });
+  });
 });

@@ -48,6 +48,7 @@ class ShExBaseApp {
   queryTrackerController: {queryTracker: any};   // the tracker a slurp writes through, when one is on
   Caches: AppCaches;
   neighborhoods: NeighborhoodConfig;
+  schemaImports: SchemaImports;      // the documents the schema IMPORTs, each in a tab beside it
   Getables: AppInput[];              // the inputs a URL can fill
   QueryParams: AppInput[];           // ...and every query parameter, those first
   keyDownHandlers: KeyDownHandler[];
@@ -104,6 +105,7 @@ constructor (base: string) {
           pane.requestMeasure();
       });
     inputData.neighborhoods = this.neighborhoods;
+    this.schemaImports = new SchemaImports(this);
     // normalize: bring a query parameter's value into the range its control
     // accepts, so a permalink can say what a reader would write.
     // manifest: how this input corresponds to a manifest entry: key (the
@@ -248,6 +250,7 @@ async start (): Promise<void> {
     const loads = this.loadSearchParameters();
     const ready = Promise.all([ dndPromise, loads ]).then(resolved => {
       this.setEditors(); // after ?editors=... has reached the menu select
+      this.schemaImports.schedule(); // ...and what the schema that arrived imports
       // ...and after the editors exist, so the screen's panes can measure
       this.showScreen(this.currentScreen());
       return resolved;

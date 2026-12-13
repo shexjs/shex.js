@@ -1,0 +1,293 @@
+# What `unsatisfiable` must say, of schemas small enough to read.
+#
+# Nothing here is specific to this implementation: a case is a schema and the
+# findings to expect of it, each named by the declaration it is in, the rule
+# that found it (`kind`), what it does to the declaration (`effect`) and the
+# *text* it is about -- so another implementation that reports the same
+# things in the same terms can run the same file.
+#
+#   families     one unsatisfiable thing, written many ways.  Every spelling
+#                must be reported for <S>, as something nothing can conform
+#                to, and must come down to the same rule (`comesDownTo`: the
+#                kind at the bottom of the finding's causes) about the same
+#                atoms (`atoms`: the text of the culprits at the bottom).
+#   satisfiable  near misses: schemas that look like one of the families and
+#                can be satisfied.  Nothing may be reported.
+#   findings     the report itself: where each finding is (`at`), what is at
+#                odds (`culprits`), and what the finding follows from
+#                (`because`), all as the text they were written as.
+#
+# `PREFIX : <http://a.example/>`, `PREFIX xsd:` and `BASE <http://a.example/>`
+# are put before every schema.
+
+families:
+
+  - name: one arc, two values
+    comesDownTo: value-set
+    atoms: ["[1]", "[2]"]
+    spellings:
+      - "<S> { :p [1] } AND { :p [2] }"
+      - "<S> { :p [2] } AND { :p [1] }"
+      - "<S> { :p [1] AND [2] }"
+      - "<S> { :p [2] AND [1] }"
+      - "<S> NOT (NOT { :p [1] } OR NOT { :p [2] })"
+      - "<S> NOT (NOT ({ :p [1] } AND { :p [2] }))"
+      - "<S> { :p NOT (NOT [1] OR NOT [2]) }"
+      - |
+        <S> @<A> AND @<B>
+        <A> { :p [1] }
+        <B> { :p [2] }
+      - |
+        <S> { :p @<One> } AND { :p @<Two> }
+        <One> [1]
+        <Two> [2]
+      - |
+        <S> { :p @<One> AND @<Two> }
+        <One> [1]
+        <Two> [2]
+      - |
+        <S> { :p [1] } AND @<Far>
+        <Far> @<Farther>
+        <Farther> { :p [2] }
+      - "<S> { :p [1] } AND { :p . } AND { :p [2] }"
+      - "<S> ({ :p [1] } AND { :q . }) AND ({ :r . } AND { :p [2] })"
+      - "<S> { :p [1] ; :q . } AND { :r . ; :p [2] }"
+      - "<S> { :p [1] } AND ({ :p [2] } OR { :p [2] ; :q . })"
+      - "<S> ({ :p [1] } OR { :p [1] ; :q . }) AND { :p [2] }"
+      - "<S> { :p [1] | :p [1] ; :q . } AND { :p [2] }"
+      - |
+        <S> { &<one> } AND { :p [2] }
+        <Elsewhere> { $<one> :p [1] }
+      - "<S> IRI AND { :p [1] } AND { :p [2] }"
+      - "<S> { :p [1] } AND { :p [2] + }"
+
+  - name: an arc that is needed and not allowed
+    comesDownTo: cardinality
+    spellings:
+      - "<S> CLOSED { :a . } AND { :b . }"
+      - "<S> { :b . } AND CLOSED { :a . }"
+      - "<S> CLOSED { } AND { :b . }"
+      - "<S> { :b . } AND { :b . {0} }"
+      - "<S> { :b . + } AND { :b . {0} }"
+      - "<S> { :b . {2,} } AND { :b . ? }"
+      - "<S> { :b . ; :b . } AND { :b . }"
+      - "<S> { :b . {2} ; :c . } AND { :c . ; :b . }"
+      - "<S> NOT (NOT CLOSED { :a . } OR NOT { :b . })"
+      - |
+        <S> @<Sealed> AND @<Needy>
+        <Sealed> CLOSED { :a . }
+        <Needy> { :b . }
+      - "<S> { (:a . | :b .) } AND { :a . ; :b . }"
+      - "<S> { :a . ; :b . } AND { (:a . | :b .) }"
+      - "<S> { (:a . ; :c . | :b .) } AND { :a . ; :b . ; :c . ? }"
+
+  - name: two kinds of node
+    comesDownTo: node-kind
+    spellings:
+      - "<S> IRI AND LITERAL"
+      - "<S> LITERAL AND IRI"
+      - "<S> IRI AND xsd:string"
+      - "<S> BNODE AND [ :x ]"
+      - "<S> IRI AND [ 'a' ]"
+      - "<S> NONLITERAL AND LITERAL"
+      - "<S> NOT (NOT IRI OR NOT LITERAL)"
+      - "<S> IRI AND NOT IRI"
+      - "<S> xsd:integer AND NOT LITERAL"
+      - "<S> IRI AND { :p . } AND LITERAL"
+      - |
+        <S> @<I> AND @<L>
+        <I> IRI
+        <L> LITERAL
+      - "<S> (IRI OR BNODE) AND LITERAL"
+      - "<S> { :p IRI AND LITERAL }"
+      - "<S> { :p IRI } AND { :p LITERAL }"
+
+  - name: bounds with nothing between them
+    comesDownTo: numeric-range
+    spellings:
+      - "<S> xsd:integer MININCLUSIVE 5 MAXEXCLUSIVE 5"
+      - "<S> xsd:integer MININCLUSIVE 5 AND xsd:integer MAXEXCLUSIVE 5"
+      - "<S> xsd:integer MAXEXCLUSIVE 5 AND xsd:integer MININCLUSIVE 5"
+      - "<S> xsd:integer MINEXCLUSIVE 4 MAXEXCLUSIVE 5"
+      - "<S> xsd:decimal MININCLUSIVE 5 AND xsd:decimal MAXINCLUSIVE 4"
+      - "<S> xsd:byte MININCLUSIVE 200"
+      - "<S> NOT (NOT xsd:integer MININCLUSIVE 5 OR NOT xsd:integer MAXEXCLUSIVE 5)"
+      - |
+        <S> @<AtLeast> AND @<Below>
+        <AtLeast> xsd:integer MININCLUSIVE 5
+        <Below> xsd:integer MAXEXCLUSIVE 5
+      - "<S> { :n xsd:integer MININCLUSIVE 5 } AND { :n xsd:integer MAXEXCLUSIVE 5 }"
+
+  - name: a literal with arcs out of it
+    comesDownTo: literal-with-arcs
+    spellings:
+      - "<S> LITERAL AND { :p . }"
+      - "<S> { :p . } AND LITERAL"
+      - "<S> xsd:string AND { :p . }"
+      - "<S> [ 'a' 'b' ] AND { :p . }"
+      - "<S> LITERAL AND { :q . ? ; :p . }"
+      - "<S> NOT (NOT LITERAL OR NOT { :p . })"
+      - |
+        <S> @<L> AND @<HasP>
+        <L> LITERAL
+        <HasP> { :p . }
+      - "<S> LITERAL AND { (:p . | :q .) }"
+      - "<S> { :v LITERAL AND { :p . } }"
+
+  - name: something both required and excluded
+    comesDownTo: contradiction
+    spellings:
+      - "<S> { :p . } AND NOT { :p . }"
+      - "<S> NOT { :p . } AND { :p . }"
+      - "<S> NOT (NOT { :p . } OR { :p . })"
+      - |
+        <S> @<A> AND NOT @<A>
+        <A> { :p . }
+      - "<S> { :v { :p . } AND NOT { :p . } }"
+
+satisfiable:
+  - "<S> { :p [1] ; :p [2] }"                             # two arcs
+  - "<S> { :p [1] } OR { :p [2] }"
+  - "<S> { :p [1 2] } AND { :p [2 3] }"                   # 2 will do
+  - "<S> EXTRA :p { :p [1] } AND EXTRA :p { :p [2] }"     # each lets the other's arc by
+  - |                                                     # EXTENDS shares the arcs out: one each
+    <A> { :p [1] }
+    <S> EXTENDS @<A> { :p [2] }
+  - "<S> { :b . } AND { :b . {0,1} }"
+  - "<S> { (:a . | :b .) } AND { (:a . | :c .) }"         # :a
+  - "<S> { (:a . | :b .) * } AND { :a . ; :b . }"         # repeated: one of each
+  - "<S> LITERAL AND { ^:p . }"                           # arcs *into* a literal are fine
+  - "<S> IRI AND NOT LITERAL"
+  - "<S> xsd:integer MININCLUSIVE 5 MAXINCLUSIVE 5"       # 5
+  - "<S> { :next @<S> }"                                  # recursion is not a contradiction
+  - |
+    <S> { :p . } AND NOT @<Other>
+    <Other> { :q . }
+
+findings:
+
+  - name: a dead alternative under an OR that offers another way
+    schema: "<S1> { :q [1] } OR { :p [ 1 ] } AND { :p [ 2 ] }"
+    expect:
+      - shape: S1
+        effect: alternative
+        kind: arc-value
+        at: "{ :p [ 1 ] } AND { :p [ 2 ] }"
+        culprits: [":p [ 1 ]", ":p [ 2 ]"]
+        because: [{kind: value-set, culprits: ["[ 1 ]", "[ 2 ]"]}]
+
+  - name: the smallest expression, once, though the whole declaration falls with it
+    schema: |
+      <S> {
+        :name xsd:string ;
+        :size xsd:integer MININCLUSIVE 5
+                          MAXEXCLUSIVE 5
+      }
+    expect:
+      - shape: S
+        effect: declaration
+        kind: numeric-range
+        predicate: size
+        at: "xsd:integer MININCLUSIVE 5\n                    MAXEXCLUSIVE 5"
+        culprits: ["xsd:integer MININCLUSIVE 5\n                    MAXEXCLUSIVE 5"]
+
+  - name: a constraint that needn't match, and never will
+    schema: "<S> { :name xsd:string ; :mark [ 'a' ] AND [ 'b' ] ? }"
+    expect:
+      - {shape: S, effect: constraint, kind: value-set, predicate: mark,
+         at: "[ 'a' ] AND [ 'b' ]", culprits: ["[ 'a' ]", "[ 'b' ]"]}
+
+  - name: one alternative of a group
+    schema: "<S> { :p IRI AND LITERAL | :q . }"
+    expect:
+      - {shape: S, effect: alternative, kind: node-kind, predicate: p,
+         at: "IRI AND LITERAL", culprits: ["IRI", "LITERAL"]}
+
+  - name: under a NOT, which then excludes nothing
+    schema: "<S> { :p . } AND NOT ([1] AND [2])"
+    expect:
+      - {shape: S, effect: vacuous, kind: value-set, at: "[1] AND [2]", culprits: ["[1]", "[2]"]}
+
+  - name: a nested shape that takes its alternative with it, and no further
+    schema: "<S> { :v { :q IRI AND LITERAL } OR { :r . } }"
+    expect:
+      - {shape: S, effect: alternative, kind: node-kind, predicate: q,
+         at: "IRI AND LITERAL", culprits: ["IRI", "LITERAL"]}
+
+  - name: an alternative that could be taken anywhere but here
+    schema: "<S> (IRI OR LITERAL) AND { :p . }"
+    expect:
+      - {shape: S, effect: alternative, inContext: true, kind: literal-with-arcs,
+         at: "LITERAL", culprits: ["LITERAL", ":p ."]}
+
+  - name: an alternative of a group that the other shape rules out
+    schema: "<S> { (:a . | :b .) } AND { :a . }"
+    expect:
+      - {shape: S, effect: alternative, inContext: true, kind: cardinality, at: ":b ."}
+
+  - name: what is at odds is where it was written, behind the references
+    schema: |
+      <S> @<A> AND @<B>
+      <A> { :q . ;
+            :p [1] }
+      <B> { :p [2] }
+    expect:
+      - shape: S
+        effect: declaration
+        kind: arc-value
+        at: "@<A> AND @<B>"
+        culprits: [{shape: A, text: ":p [1]"}, {shape: B, text: ":p [2]"}]
+        because: [{kind: value-set, culprits: [{shape: A, text: "[1]"}, {shape: B, text: "[2]"}]}]
+
+  - name: a reference to something that can't be, said at the reference and at the declaration
+    schema: |
+      <Whole> { :part @<Part> ; :spare @<Part> * }
+      <Part> IRI AND LITERAL
+    expect:
+      - {shape: Whole, effect: declaration, kind: reference, predicate: part, at: "@<Part>",
+         because: [{kind: node-kind, culprits: [{shape: Part, text: "IRI"}, {shape: Part, text: "LITERAL"}]}]}
+      - {shape: Whole, effect: constraint, kind: reference, predicate: spare, at: "@<Part>"}
+      - {shape: Part, effect: declaration, kind: node-kind, at: "IRI AND LITERAL", culprits: ["IRI", "LITERAL"]}
+
+  - name: two things wrong in one declaration are two findings
+    schema: "<S> { :p [1] } AND { :p [2] ; :x IRI AND LITERAL ? }"
+    expect:
+      - {shape: S, effect: declaration, kind: arc-value, at: "{ :p [1] } AND { :p [2] ; :x IRI AND LITERAL ? }",
+         culprits: [":p [1]", ":p [2]"]}
+      - {shape: S, effect: constraint, kind: node-kind, predicate: x, at: "IRI AND LITERAL"}
+
+  - name: mutual need is reported for what is wrong, not for the circle
+    schema: |
+      <A> { :b @<B> }
+      <B> { :a @<A> ; :dead IRI AND LITERAL }
+    expect:
+      - {shape: A, effect: declaration, kind: reference, predicate: b, at: "@<B>"}
+      - {shape: B, effect: declaration, kind: node-kind, predicate: dead, at: "IRI AND LITERAL"}
+
+  - name: every alternative of an OR dead, each for its own reason, and so the declaration
+    schema: "<S> IRI AND LITERAL OR xsd:string AND { :p . }"
+    expect:
+      - {shape: S, effect: declaration, kind: no-alternative, at: "IRI AND LITERAL OR xsd:string AND { :p . }"}
+      - {shape: S, effect: alternative, kind: node-kind, at: "IRI AND LITERAL", culprits: ["IRI", "LITERAL"]}
+      - {shape: S, effect: alternative, kind: literal-with-arcs, at: "xsd:string AND { :p . }", culprits: ["xsd:string", ":p ."]}
+
+  - name: every alternative of a group dead, and so the declaration
+    schema: "<S> { :n . ; ( :p [1] AND [2] | :q IRI AND LITERAL ) }"
+    expect:
+      - {shape: S, effect: declaration, kind: no-alternative, at: "{ :n . ; ( :p [1] AND [2] | :q IRI AND LITERAL ) }",
+         culprits: [":p [1] AND [2] | :q IRI AND LITERAL"]}
+      - {shape: S, effect: alternative, kind: value-set, predicate: p, at: "[1] AND [2]"}
+      - {shape: S, effect: alternative, kind: node-kind, predicate: q, at: "IRI AND LITERAL"}
+
+  - name: two NOTs put it back
+    schema: "<S> { :p . } AND NOT (NOT ([1] AND [2]) OR IRI)"
+    expect:
+      - {shape: S, effect: declaration, kind: value-set, at: "[1] AND [2]", culprits: ["[1]", "[2]"]}
+
+  - name: an ABSTRACT shape nothing concrete extends
+    schema: |
+      ABSTRACT <Lonely> { :q . }
+      ABSTRACT <Parent> { :q . }
+      <Child> EXTENDS @<Parent> { :r . }
+    expect:
+      - {shape: Lonely, effect: declaration, kind: abstract}

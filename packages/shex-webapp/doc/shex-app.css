@@ -143,6 +143,23 @@ body {
 #schemaDocument > .shexjs-editor-pane, #dataDocument > .shexjs-editor-pane,
 .screen .panel > div[id] > .shexjs-editor-pane { flex: 1 1 auto; min-height: 0; }
 .shexjs-editor-pane > .cm-editor { height: 100%; }
+/* A schema that IMPORTs has a tab per document (ShExSchemaImports): the
+   strip takes its own height, and whichever document is up takes the rest.
+   The schema's own editor is put away while an import is up -- !important,
+   because an editor pane sets its own display. */
+#schemaTabs { flex: 0 0 auto; display: flex; flex-wrap: wrap; gap: 2px; padding: 2px 0; }
+#schemaTabs button {
+    border: 1px solid #bbb; border-bottom: none; border-radius: 4px 4px 0 0;
+    background: #eee; padding: 1px 8px; cursor: pointer; font-size: 85%;
+}
+#schemaTabs button[aria-selected="true"] { background: #fff; font-weight: bold; }
+#schemaTabs button.failed { color: #a00; }
+#schemaDocument.showingImport > textarea,
+#schemaDocument.showingImport > .shexjs-editor-pane { display: none !important; }
+#schemaDocument > .importedSchema { display: none; flex: 1 1 auto; min-height: 0; flex-direction: column; }
+#schemaDocument > .importedSchema.showing { display: flex; }
+.importedSchema > textarea { flex: 1 1 auto; box-sizing: border-box; width: 100%; background-color: #f4f4f4; }
+.importedSchema > .shexjs-editor-pane { flex: 1 1 auto; min-height: 0; }
 /* ...and inside the results, the tab strip is fixed and the panel takes the
    rest, so what is in it scrolls rather than the page growing.
 

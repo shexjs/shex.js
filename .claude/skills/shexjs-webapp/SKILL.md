@@ -26,6 +26,7 @@ the `shexjs-build-and-test` skill.
 | `extension-map` | `shexmap-simple.html`, `shexmap-worker.html` (both redirects), `redirect-to-plugin.js`, `ShExMapPlugin.js`, `ShExMapWorkerThread.js` | `shexmap-webapp.js` → `doc/webpacks/shexmap-webapp{,.min}.js` |
 | `extension-reduce` | `ShExReducePlugin.js`, `ShExReduceWorkerThread.js` | `shexreduce-webapp.js` → `doc/webpacks/shexreduce-webapp{,.min}.js` |
 | `extension-wasi` | `ShExWasiPlugin.js` | `shexwasi-webapp.js` → `doc/webpacks/shexwasi-webapp{,.min}.js` |
+| `shex-schema-analysis` | `ShExAnalysisPlugin.js` (the Analysis screen: no extension, questions about the schema) | `shexanalysis-webapp.js` → `doc/webpacks/shexanalysis-webapp{,.min}.js` |
 
 `extension-eval`, `extension-test` and `extension-wasi-test` also ship a
 hand-written `doc/*Plugin.js` but no bundle of their own.
@@ -34,7 +35,7 @@ hand-written `doc/*Plugin.js` but no bundle of their own.
 
 - **Compiled page scripts: tracked, committed.** TypeScript compiled with
   `module: none` (plain globals, no imports) into the `doc/*.js` a page or
-  worker loads. Four groups, each one tsconfig over one `src/` subdirectory
+  worker loads. Five groups, each one tsconfig over one `src/` subdirectory
   and one line in the Makefile (`$(call page-scripts,…)`):
 
   | Source | Output | tsconfig |
@@ -43,6 +44,7 @@ hand-written `doc/*Plugin.js` but no bundle of their own.
   | `shex-webapp/src/worker/ShExWorkerThread.ts` | `shex-webapp/doc/ShExWorkerThread.js` | `tsconfig.worker.json` (`lib: WebWorker`) |
   | `extension-map/src/plugin/ShExMapPlugin.ts` | `extension-map/doc/ShExMapPlugin.js` | `tsconfig.plugin.json` |
   | `extension-reduce/src/plugin/ShExReducePlugin.ts` | `extension-reduce/doc/ShExReducePlugin.js` | `tsconfig.plugin.json` |
+  | `shex-schema-analysis/src/plugin/ShExAnalysisPlugin.ts` | `shex-schema-analysis/doc/ShExAnalysisPlugin.js` | `tsconfig.plugin.json` |
 
   Edit the `.ts`, rebuild (`make page-scripts`, `npm run compile`, or
   `npm run build` in the package), and **commit both**. While editing,
@@ -79,6 +81,19 @@ an editor's DOM out from under it shows up later, on its next update, as
 A new `src/app/Foo.ts` also needs a `<script src="./Foo.js">` in
 `shex.html`, in dependency order. If the app boots it, add it to
 `APP_FILES` in `packages/shex-webapp/test/pages-test.js` too.
+
+**A schema's IMPORTs get tabs** (`ShExSchemaImports.ts`, `app.schemaImports`):
+`#schemaTabs` and one read-only `.importedSchema` per imported document
+live *inside* `#schemaDocument`, so a screen that borrows the schema
+document gets them too. `app.loadSchemaWithImports()` is the merged schema a
+validation (and the analysis plugin) uses; it asks the loader for
+`index: true`, so imported documents keep their source maps too
+(`_locations`, `_exprLocations`, `_shapeExprLocations` survive the merge)
+and a finding can be quoted and highlighted in the document it is written
+in (`schemaImports.paneOf/textOf/show`). A pane is parsed against
+`cache.docBase` -- where the document is -- not `cache.meta.base`, which a
+parse overwrites with the `BASE` the document declares; an `IMPORT` above a
+`BASE` resolves against the first.
 
 ## Bundles
 

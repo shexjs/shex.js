@@ -177,6 +177,7 @@ The RDF root IRI (`-r`, default `tag:eric@w3.org/2016/root`) names the node from
 - [`@shexjs/extension-shacl-sparql`](https://github.com/shexjs/shex.js/tree/main/packages/extension-shacl-sparql#readme) -- SHACL-SPARQL constraints as semantic actions; installed separately ([why](#shacl-sparql-isnt-included))
 - [`@shexjs/semact-overlay`](https://github.com/shexjs/shex.js/tree/main/packages/semact-overlay#readme) -- semantic actions declared beside a schema
 - [`@shexjs/shape-path-query`](https://github.com/shexjs/shex.js/tree/main/packages/shex-shape-path-query#readme) -- ShapePath queries over a schema
+- [`@shexjs/schema-analysis`](https://github.com/shexjs/shex.js/tree/main/packages/shex-schema-analysis#readme) -- questions about a schema: unsatisfiable and mutually ambiguous shapes, synthesized conforming data, a schema leaned to chosen shapes, how shapes connect; installed separately
 - [`@shexjs/editor-services`](https://github.com/shexjs/shex.js/tree/main/packages/shex-editor-services#readme) and [`lezer-shexc`](https://github.com/shexjs/lezer-shexc#readme) -- what an editor needs: parsing with locations, diagnostics, results anchored in the text, a ShExC grammar for CodeMirror
 - ... and [the repository](https://github.com/shexjs/shex.js#npm-workspaces-monorepo) for development instructions.
 

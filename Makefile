@@ -68,6 +68,7 @@ $(eval $(call package,extension-test,       shex-extension-test.js,))
 $(eval $(call package,extension-wasi,       shex-extension-wasi.js,))
 $(eval $(call package,extension-wasi-test,  shex-extension-wasi-test.js,))
 $(eval $(call package,semact-overlay,       semact-overlay.js,           shex-visitor))
+$(eval $(call package,shex-schema-analysis, schema-analysis.js,          neighborhood-rdfjs shex-term shex-validator))
 $(eval $(call package,shex-cli,             validate.js,                 eval-simple-1err eval-threaded-nerr eval-validator-api \
                                                                          extension-eval extension-map extension-test \
                                                                          neighborhood-api neighborhood-rdfjs neighborhood-sparql \
@@ -123,6 +124,7 @@ $(eval $(call page-scripts,shex-webapp,app,tsconfig.app.json))           # the a
 $(eval $(call page-scripts,shex-webapp,worker,tsconfig.worker.json))     # its validation worker
 $(eval $(call page-scripts,extension-map,plugin,tsconfig.plugin.json))   # the ShExMap plugin
 $(eval $(call page-scripts,extension-reduce,plugin,tsconfig.plugin.json)) # the ShExReduce plugin
+$(eval $(call page-scripts,shex-schema-analysis,plugin,tsconfig.plugin.json)) # the schema-analysis plugin
 
 .PHONY: ALL page-scripts
 ALL: $(PACKAGE_OUTPUTS) $(PAGE_SCRIPTS)

@@ -49,6 +49,12 @@ class InterfaceCache {
   // comparisons read undefined)
   base?: string;
   baseOverride?: string;             // a base this pane was given (?data-base=), outlasting its documents
+  /** What the document's relative IRIs resolve against before it says BASE:
+   * where it came from.  Not `meta.base`, which a parse overwrites with the
+   * base in force at the *end* of the document -- parsing with that the next
+   * time round resolved an `IMPORT <other.shex>` written above a `BASE`
+   * against the BASE below it, as soon as the pane had been edited once. */
+  docBase?: string;
   // TODO(B1): read by asyncGet's error message but never assigned on a cache
   queryStringParm?: string;
   // caches for textarea parsers
@@ -77,7 +83,7 @@ class InterfaceCache {
     this.selection.val(text);
     // a base this pane was given (?data-base=) outlasts the documents that
     // come and go in it; a document's own URL is the base otherwise
-    this.meta.base = this.baseOverride || base;
+    this.docBase = this.meta.base = this.baseOverride || base;
     if (base !== this.base) {
       this.url = base; // @@crappyHack1 -- parms should differntiate:
       // working base: base for URL resolution.
@@ -89,7 +95,7 @@ class InterfaceCache {
   async refresh (): Promise<any> {
     if (!this._dirty)
       return this.parsed;
-    this.parsed = await this.parse(this.selection.val(), this.meta.base);
+    this.parsed = await this.parse(this.selection.val(), this.docBase !== undefined ? this.docBase : this.meta.base);
     await this.parsed;
     this._dirty = false;
     return this.parsed;

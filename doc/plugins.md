@@ -72,7 +72,11 @@ plugin, used to deduplicate registrations and to tag what the app builds
 for it.  A plugin that installs exactly one semantic-action extension
 conventionally uses that extension's IRI, since the plugin is already named
 by what it does; one that installs two, or none, names itself some other
-way -- its own URL is a fine choice.
+way -- its own URL is a fine choice.  An extension needn't be a
+semantic-action language to have an IRI, though: the analysis plugin
+installs none, and is named `http://shex.io/extensions/SchemaAnalysis/`
+for the defined questions it answers about a schema, so that another
+implementation answering them the same way can say so by the same name.
 
 The register also *writes* to the descriptor, so a plugin can rely on the
 bookkeeping without doing it: `baseUrl` and `applied` below are filled in
@@ -287,6 +291,29 @@ materialization: N ms` into the shape map's tooltip, where the app writes
 the same thing for a validation.  A hook for "how long the verb took" would
 be the tidy answer if a third plugin ever wanted one; for two it would be
 ceremony, and the tooltip is where a reader who knows the app already looks.
+
+### Asking about the schema
+
+A plugin that is about the schema rather than about a validation -- the
+analysis plugin (`packages/shex-schema-analysis`) is one, and installs no
+extension at all -- has three things to reach for:
+
+| | |
+| --- | --- |
+| `app.loadSchemaWithImports()` | a promise for `{loaded, url}`: `loaded.schema` is the schema pane's schema with everything it `IMPORT`s merged in, which is what a validation validates against |
+| `app.schemaImports.docs` | the imported documents themselves -- `{url, importedBy, text, schema, error}` each -- as the tabs beside the schema show them; `app.schemaImports.documentOf(label)` says which declares a shape (`""` is the schema pane's own) |
+| `app.schemaImports.paneOf(url)`, `.textOf(url)`, `.show(url)` | the pane a document is in, the text it was read as, and bringing its tab forward: what it takes to point at something in an imported schema.  The merged schema keeps where each expression was written (`_locations[label].filename`, and the parser's `_exprLocations` / `_shapeExprLocations` by object), so a plugin that reasons about it can quote and `pane.highlight(ranges, cls)` the text it means -- the analysis plugin does, for each finding |
+| the schema pane's gutter | `app.editorSupport.panes.inputSchema.listBreakpoints()` / `toggleBreakpoint(pos)`, and `app.editorSupport.locateSchema().locate.shapeAt(pos)` to say what a dot is beside.  The analysis plugin reads a dot as "this shape is picked".  There is no editor to ask with `?editors=textarea`, so anything a plugin offers through the gutter it offers some other way too |
+
+A screen is the plugin's to build in: `app.pluginScreen(descriptor)` is the
+screen and `app.screenColumns(screen)` the row its panes are columns of,
+for a column that is not a pane -- the analysis plugin's list of shapes.
+And a results tab it renders into itself is `app.resultsTabFor(id, label)`,
+handed back with `app.removeResultsTab(id)` in `unload`.
+
+One name to stay off: a descriptor's `schema` is the hook below (a turn at
+what is about to be validated), so a helper that *fetches* the schema is
+called something else.
 
 ### Unloading
 
