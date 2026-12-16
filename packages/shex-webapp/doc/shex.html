@@ -71,10 +71,9 @@
               <li class="menuitem"><input type="checkbox" id="skipCycleCheck" checked/><label for="skipCycleCheck">skip cycle check</label></li>
               <li class="menuitem"><input type="checkbox" id="ignoreClosed"/><label for="ignoreClosed">ignore closed-ness of shapes</label></li>
               <li class="menuitem"><input type="checkbox" id="sortQuads" checked/><label for="sortQuads" title="order each neighborhood's arcs so results don't reshuffle between runs; the order is cosmetic and never affects conformance">sort quads</label></li>
-              <li class="menuitem" id="permalink"><a id="permalinkAnchor">Permalink</a> <button type="button" id="shortenPermalink" title="Get a short link for this one from is.gd (or da.gd, when it is too long for is.gd)" style="cursor: pointer;">shorten</button><span id="shortPermalinkRow" style="display: none;"> &rarr; <a id="shortPermalink" target="_blank" rel="noopener" style="word-break: break-all;"></a></span></li>
-              <li class="menuitem"><span id="createGist"><a>Create</a></span><span id="updateGist" style="display:none" title="update the gist this page's manifest was loaded from">/<a>Update</a></span> Gist |
-                <a id="gistToken" title="get this token" href="https://github.com/settings/personal-access-tokens/new?name=shex.html+gists&amp;description=lets+the+ShEx+validator+page+create+and+update+gists&amp;gists=write" target="_blank">get token</a>
-                <a id="gistInstructions" style="float:right">help</a>
+              <li class="menuitem" id="permalink"><a id="permalinkAnchor">Permalink</a> <button type="button" id="shortenPermalink" title="Get a short link for this one from is.gd (or da.gd, when it is too long for is.gd). Not for a page on localhost: nobody else could follow the link." style="cursor: pointer;">shorten</button><span id="shortPermalinkRow" style="display: none;"> &rarr; <a id="shortPermalink" target="_blank" rel="noopener" style="word-break: break-all;"></a></span></li>
+              <li class="menuitem"><span id="gistActions"><span id="createGist" title="publish this page's schema, data and query map as a new gist"><a>Create Gist</a></span><span id="updateGist" style="display:none" title="save this page's schema, data and query map back to the gist its manifest was loaded from"> | <a>Update Gist</a></span></span> |
+                <a id="gistTokens" title="what Create Gist does, and the github tokens it can use: add, select and forget them">manage tokens (<span id="gistTokenCount">0</span>)</a>
               </li>
               <li class="menuitem" id="about-button">About</li>
             </ul>
@@ -92,7 +91,7 @@
         <p>A plugin runs its author's JavaScript in this page, with everything
           the page can reach: your schema and data, and the sites they name.</p>
       </div>
-      <div id="gistHelp">
+      <div id="gistHelp" title="Gists and their tokens">
         <h1>Create Gist</h1>
         <p>
           <b>Create Gist</b> publishes the current schema, data and query map
@@ -103,19 +102,37 @@
           permalink to share).
         </p>
         <p>
-          When this page was loaded from a gist's manifest, <b>Update</b>
-          appears beside it and publishes the current state back to that gist
-          (updating needs the gist owner's token).
+          When this page's manifest was loaded from a gist (by the link Create
+          Gist made, or by menu &rarr; load manifest), <b>Update Gist</b>
+          appears beside it and saves the current state back to that gist
+          (updating needs a token of the gist's owner).
         </p>
-        <p>It needs a github token that may write gists, remembered in this browser's localStorage:</p>
+        <h2>Tokens</h2>
+        <p>Github takes a gist from someone it knows, and a token says who.
+          <b>Create Gist</b> uses the one selected here, and is greyed out while none is.</p>
+        <table id="gistTokenList">
+          <thead><tr><th>use</th><th>token</th><th>owner</th><th>added here</th><th></th></tr></thead>
+          <tbody></tbody>
+        </table>
+        <p id="gistTokenNone">This browser holds no tokens for this site yet.</p>
+        <h2>Add a token</h2>
         <ol>
-          <li><a href="https://github.com/settings/personal-access-tokens/new?name=shex.html+gists&amp;description=lets+the+ShEx+validator+page+create+and+update+gists&amp;gists=write" target="_blank">get token</a>
-            (github &rarr; Settings &rarr; Developer settings &rarr; Personal access tokens &rarr; Fine-grained tokens,
-            with the account permission "Gists: Read and write" and nothing else;
-            a classic token with the "gist" scope works too)</li>
-          <li>press [Generate token] and copy it</li>
-          <li>press <b>Create Gist</b> and paste it into the token prompt.</li>
+          <li><a class="gistTokenLink" href="https://github.com/settings/personal-access-tokens/new?name=shex.html&amp;description=lets+the+ShEx+validator+page+create+and+update+gists&amp;gists=write" target="_blank">get token</a>
+            opens github's "New fine-grained personal access token" form in another tab,
+            filled in: a token named for this site that may read and write gists and nothing else
+            (a classic token with the "gist" scope works too)</li>
+          <li>press [Generate token] there and copy the token; github shows it once,
+            and can't send it to this page</li>
+          <li>come back to this tab and paste it here:
+            <span id="gistTokenEntry">
+              <input id="gistTokenInput" type="text" size="30" autocomplete="off" spellcheck="false" placeholder="github_pat_… or ghp_…" aria-label="github token"/>
+              <button type="button" id="gistTokenAdd">add</button>
+            </span>
+          </li>
         </ol>
+        <p id="gistTokenStatus" role="status"></p>
+        <p>Tokens stay in this browser's localStorage, for this site only, and go
+          nowhere but api.github.com. Forgetting one here doesn't delete it at github.</p>
       </div>
       <div id="about">
         <h1>About this validator</h1>
@@ -268,6 +285,7 @@
     <script src="./ShExBaseApp-plugins.js"></script>
     <script src="./ShExBaseApp-validation.js"></script>
     <script src="./ShExBaseApp-links.js"></script>
+    <script src="./ShExBaseApp-tokens.js"></script>
     <script src="./ShExBaseApp-layout.js"></script>
     <script src="./ShExApp.js"></script>
     <script src="./ShExInWorkerApp.js"></script>

@@ -364,10 +364,11 @@ onDataLoad (): void {
           }
           tips.removeClass("ui-state-highlight").text();
           this.track(target!.cache!.asyncGet(url)
-            // .then(ret => {
-            //   this.toggleControls();
-            //   return ret;
-            // })
+            .then((ret: any) => {
+              if (target!.queryStringParm === "manifest")
+                this.noteManifestUrl(new URL(url, location.href).href);
+              return ret;
+            })
             .catch((e) => {
               updateTips(e.message);
             }));
@@ -411,20 +412,7 @@ onDataLoad (): void {
       $("#about").dialog("open");
     });
 
-    $("#gistHelp").dialog({
-      autoOpen: false,
-      modal: true,
-      width: "50%",
-      buttons: {
-        "Dismiss": function (this: any) { $(this).dialog("close"); }
-      },
-    });
-
-    $("#gistInstructions").on("click", (evt: any) => {
-      evt.preventDefault();
-      this.toggleControls(); // close the menu; the dialog replaces it
-      $("#gistHelp").dialog("open");
-    });
+    this.wireGistTokens();
 
     $("#shapeMap-tabs").tabs({
       activate: async (event: any, ui: any) => {

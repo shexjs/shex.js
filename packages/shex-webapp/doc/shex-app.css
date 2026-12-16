@@ -402,6 +402,23 @@ h2.status { margin: 0; }
 #about {
   margin: 3em;
 }
+/* Create/Update Gist while no token is selected: greyed out, and a click
+   opens the token manager instead */
+#gistActions.needsToken, #gistActions.needsToken a { color: GrayText; }
+/* the token manager (#gistHelp) */
+#gistHelp h2 { font-size: 1.1em; margin: .8em 0 .2em; }
+#gistHelp p { margin: .4em 0; }
+#gistTokenList { border-collapse: collapse; margin: .4em 0; }
+#gistTokenList th, #gistTokenList td { padding: .1em .7em .1em 0; text-align: left; white-space: nowrap; }
+#gistTokenList th { font-weight: normal; font-size: smaller; border-bottom: 1px solid buttonface; }
+#gistTokenList tr.selected td { font-weight: bold; }
+#gistTokenList tr.flash td { animation: gistTokenFlash 3s ease-out; }
+@keyframes gistTokenFlash { from { background-color: #ffe066; } to { background-color: transparent; } }
+/* what just happened to a token: said where it can't be missed */
+#gistTokenStatus.ok, #gistTokenStatus.error, #gistTokenStatus.busy { padding: .3em .6em; border-left: .3em solid; }
+#gistTokenStatus.ok { background-color: #e6f6e6; border-color: #2a8a2a; }
+#gistTokenStatus.error { background-color: #fdecea; border-color: #c0392b; }
+#gistTokenStatus.busy { background-color: #f2f2f2; border-color: #999; }
 #controls ul { padding-left: 0; margin-left: 0; list-style-type: none; }
 #controls li { padding: 0 1em; }
 #controls li.menuitem:hover { background-color: buttonface; }

@@ -11,12 +11,12 @@
  * mixed in rather than written in the class body. */
 interface ShExBaseApp {
   loadSearchParameters (): Promise<any>;
+  noteManifestUrl (url: string): void;
   parseQueryString (query: any): any;
   getPermalink (): Promise<string>;
   shortenPermalink (evt: any): Promise<any>;
   createGist (evt: any): Promise<any>;
   updateGist (evt: any): Promise<any>;
-  getGistToken (): string | null;
   ghApi (token: any, url: any, method: any, body?: any): Promise<any>;
   assembleGistFiles (): Promise<any>;
   downloadResults (evt: any): any;
@@ -43,13 +43,8 @@ mixin(ShExBaseApp, {
       iface.manifestURL = ["../examples/manifest.json"];
     }
 
-    // a gist-hosted manifest can be edited in place: reveal Menu → "/Update"
-    const gistManifest = "manifestURL" in iface
-          && iface.manifestURL[0].match(/^https:\/\/gist\.githubusercontent\.com\/([^\/]+)\/([0-9a-f]+)\/raw\/(?:([0-9a-f]+)\/)?/);
-    if (gistManifest) {
-      this.loadedGist = {owner: gistManifest[1], id: gistManifest[2], sha: gistManifest[3]};
-      $("#updateGist").show();
-    }
+    if ("manifestURL" in iface)
+      this.noteManifestUrl(iface.manifestURL[0]);
 
     // Load all known query parameters. Save load results into array like:
     /* [ [ "data", { "skipped": "skipped" } ],
@@ -220,6 +215,18 @@ parseQueryString (query: any) {
     return location.origin + location.pathname + "?" + s;
   },
 
+  /** A manifest was loaded from `url` (by the query string, or by Menu →
+   * "load manifest").  One a gist hosts can be edited in place: Menu →
+   * "Update Gist" appears, and goes again when the manifest is from
+   * somewhere else. */
+  noteManifestUrl (url: string) {
+    const gistManifest = String(url).match(/^https:\/\/gist\.githubusercontent\.com\/([^\/]+)\/([0-9a-f]+)\/raw\/(?:([0-9a-f]+)\/)?/);
+    this.loadedGist = gistManifest
+      ? {owner: gistManifest[1], id: gistManifest[2], sha: gistManifest[3]}
+      : undefined;
+    $("#updateGist").toggle(!!gistManifest);
+  },
+
   /** Menu → "shorten": swap the (often very long) permalink for a short
    * link from one of LinkShorteners (see there for which, and why those).
    * The first that will have the link answers; we show its answer beside
@@ -239,6 +246,9 @@ parseQueryString (query: any) {
       // the menu builds the permalink as it opens; build one now in case the
       // click somehow beat that
       const long = $("#permalinkAnchor").attr("href") || await this.getPermalink();
+      if (linkIsLocalOnly(long))
+        throw new Error("This page is at " + new URL(long).host + ", which only this machine (or its network) can reach: "
+                        + "a short link to it would be no use to anyone else, and the shorteners won't make one.");
       let short: string | null = null, by = "";
       for (const shortener of LinkShorteners) {
         if (long.length > shortener.maxLength) {
@@ -287,18 +297,17 @@ parseQueryString (query: any) {
   async createGist (evt: any) {
     if (evt) evt.preventDefault();
     this.toggleControls();
+    const token = this.getGistToken();
+    if (!token)
+      return this.openGistTokens("Create Gist needs a token: " + this.gistTokenAdvice());
     const title = prompt("Title for this gist:", "");
     if (title === null)
       return null; // canceled
-    const token = this.getGistToken();
-    if (!token)
-      return null;
     const files = await this.assembleGistFiles();
     const ghApi = this.ghApi.bind(this, token);
     try {
       const created = await ghApi("https://api.github.com/gists", "POST",
                                   {description: title || "ShEx validation example", public: true, files});
-      localStorage.setItem(GIST_TOKEN_KEY, token);
       // sha-less raw URL: always the latest revision, and relative
       // schemaURL/dataURL/queryMapURL references resolve beside it (per-file
       // blob-sha raw_urls don't serve sibling files)
@@ -347,7 +356,7 @@ parseQueryString (query: any) {
       return null;
     const token = this.getGistToken();
     if (!token)
-      return null;
+      return this.openGistTokens("Updating a gist needs a token: " + this.gistTokenAdvice());
     const files = await this.assembleGistFiles();
     const ghApi = this.ghApi.bind(this, token);
     try {
@@ -366,7 +375,6 @@ parseQueryString (query: any) {
             && q.manifest.spillName in current.files && !(q.manifest.spillName in files))
           files[q.manifest.spillName] = null; // delete spill-overs now recorded inline
       const patched = await ghApi(gistApiUrl, "PATCH", {files});
-      localStorage.setItem(GIST_TOKEN_KEY, token);
       const gistBase = `https://gist.githubusercontent.com/${this.loadedGist.owner}/${this.loadedGist.id}/raw/`;
       const manifestURL = "history" in patched && patched.history.length
             ? `${gistBase}${patched.history[0].version}/.manifest.yaml`
@@ -389,15 +397,6 @@ parseQueryString (query: any) {
     }
   },
 
-  /** the github token Create/Update Gist use, prompted for once and
-   * remembered in localStorage (cleared again by a 401 in ghApi) */
-  getGistToken () {
-    return localStorage.getItem(GIST_TOKEN_KEY)
-          || prompt("Creating a gist requires a github token that may write gists\n"
-                    + "(menu → \"get token\" creates one; menu → \"help\" explains;\n"
-                    + "remembered in this browser's localStorage):");
-  },
-
 async ghApi (token: any, url: any, method: any, body: any) {
     const resp = await fetch(url, {
       method,
@@ -407,9 +406,12 @@ async ghApi (token: any, url: any, method: any, body: any) {
       body: body === undefined ? undefined : JSON.stringify(body),
     });
     if (!resp.ok) {
-      if (resp.status === 401)
-        localStorage.removeItem(GIST_TOKEN_KEY); // stale token; re-prompt next time
-      throw Error(`${method} ${url} → ${resp.status} ${await resp.text()}`);
+      let refused = "";
+      if (resp.status === 401) { // expired, or deleted at github: it is no use here either
+        this.forgetGistToken(token);
+        refused = " (github refused the token, so it has been forgotten: menu → manage tokens)";
+      }
+      throw Error(`${method} ${url} → ${resp.status} ${await resp.text()}${refused}`);
     }
     return resp.json();
   },

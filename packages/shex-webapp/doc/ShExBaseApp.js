@@ -308,10 +308,11 @@ class ShExBaseApp {
                     }
                     tips.removeClass("ui-state-highlight").text();
                     this.track(target.cache.asyncGet(url)
-                        // .then(ret => {
-                        //   this.toggleControls();
-                        //   return ret;
-                        // })
+                        .then((ret) => {
+                        if (target.queryStringParm === "manifest")
+                            this.noteManifestUrl(new URL(url, location.href).href);
+                        return ret;
+                    })
                         .catch((e) => {
                         updateTips(e.message);
                     }));
@@ -352,19 +353,7 @@ class ShExBaseApp {
             this.toggleControls(); // close the menu; the dialog replaces it (issue #318)
             $("#about").dialog("open");
         });
-        $("#gistHelp").dialog({
-            autoOpen: false,
-            modal: true,
-            width: "50%",
-            buttons: {
-                "Dismiss": function () { $(this).dialog("close"); }
-            },
-        });
-        $("#gistInstructions").on("click", (evt) => {
-            evt.preventDefault();
-            this.toggleControls(); // close the menu; the dialog replaces it
-            $("#gistHelp").dialog("open");
-        });
+        this.wireGistTokens();
         $("#shapeMap-tabs").tabs({
             activate: async (event, ui) => {
                 // the Query Map editor lives in the #queryMap-tab panel, so jQuery UI

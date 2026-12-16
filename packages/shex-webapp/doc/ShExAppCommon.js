@@ -28,7 +28,31 @@ const SPARQL_get_items_limit = 50;
 // named, as a row each.  The query's materialize -- as a view is
 // materialized -- and nothing to do with ShExMap's, which builds a graph.
 const MENU_ITEM_materialize = "- materialize -";
+// the github tokens Create/Update Gist can use, and which of them is
+// selected (ShExBaseApp-tokens); GIST_TOKEN_KEY held the one token the app
+// knew before it kept several, and is still read, once, into the list
+const GIST_TOKENS_KEY = "githubGistTokens";
 const GIST_TOKEN_KEY = "githubGistToken";
+/** Github's form for a new token, filled in: a fine-grained token that may
+ * write gists and nothing else, named for the site that will hold it
+ * ("shex.html on shex.js.org") so its owner can tell their tokens apart --
+ * each site's localStorage keeps its own.  The parameters are github's
+ * documented template (Managing your personal access tokens → Pre-filling
+ * fine-grained personal access token details using URL parameters); it caps
+ * `name` at 40 characters, so a long host is cut and the description, which
+ * has room, says where the page is.  Nothing in that template sends the
+ * token back: its owner pastes it into the token manager (#gistTokenInput). */
+const GIST_TOKEN_NAME_MAX = 40;
+function gistTokenUrl(page) {
+    const name = (page.host ? "shex.html on " + page.host : "shex.html")
+        .substring(0, GIST_TOKEN_NAME_MAX).trim();
+    const where = page.host ? " at " + page.origin + page.pathname : "";
+    return "https://github.com/settings/personal-access-tokens/new?" + new URLSearchParams({
+        name,
+        description: "lets the ShEx validator page" + where + " create and update gists",
+        gists: "write",
+    });
+}
 /** What Menu → "shorten" asks, in this order.
  *
  * The page calls these itself -- there is no server of ours to ask for it --
@@ -46,6 +70,29 @@ const GIST_TOKEN_KEY = "githubGistToken";
  * for the links is.gd won't take: a permalink carries its schema and data,
  * and is.gd stops at 5000 characters.  (da.gd's own limit isn't published;
  * 60000 is what it was seen to take.) */
+/** Is this a link only this machine or its network could follow: a file, a
+ * loopback or private address, or a name no public DNS answers for?  The
+ * shorteners refuse such a link, each in words of its own ("Please enter a
+ * valid URL", "Blacklisted long URL"), so the app says why before asking. */
+function linkIsLocalOnly(link) {
+    let url;
+    try {
+        url = new URL(link);
+    }
+    catch (e) {
+        return false;
+    }
+    if (url.protocol !== "http:" && url.protocol !== "https:")
+        return true;
+    const host = url.hostname.toLowerCase();
+    return host === "localhost" || /\.(localhost|local|test|internal|lan)$/.test(host)
+        || host.startsWith("[") // an IPv6 literal: loopback, link-local or somebody's own
+        || /^(127|10|0)\.\d+\.\d+\.\d+$/.test(host)
+        || /^192\.168\.\d+\.\d+$/.test(host)
+        || /^169\.254\.\d+\.\d+$/.test(host)
+        || /^172\.(1[6-9]|2\d|3[01])\.\d+\.\d+$/.test(host)
+        || !host.includes("."); // a bare machine name
+}
 const formPost = (url, fields) => fetch(url, {
     method: "POST",
     headers: { "Content-Type": "application/x-www-form-urlencoded" },
