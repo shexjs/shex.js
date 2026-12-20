@@ -114,6 +114,16 @@
       <span class="tag npm">npm</span> a package and
       <span class="tag src">src</span> source on GitHub.
     </p>
+    <p class="blurb">
+      <strong>This is the <a href="https://github.com/shexjs/shex.js/blob/shexmap-conjunct-constraints/packages/extension-map/doc/iteration-scopes.md">ShExMap
+      parameters experiment</a></strong> (the <code>shexmap-conjunct-constraints</code> branch):
+      a <code>%Map:{ … %}</code> action may assign a parameter at a call site,
+      <code>%Map:{ bp:compRole = "sys" %}</code>, and a variable name may be templated on it,
+      <code>%Map:{ bp:{bp:compRole}Val %}</code>, so one shape serves every call site; and a
+      reference with a conjunct, <code>@&lt;component&gt; AND { … }</code>, is materialized as one shape.
+      <span class="tag try">try</span><a href="packages/shex-webapp/doc/shex.html?plugin=..%2F..%2Fextension-map%2Fdoc%2FShExMapPlugin.js&amp;manifestURL=..%2F..%2Fextension-map%2Fexamples%2Fmanifest.yaml">the BP params and BP conjunct examples</a>.
+      Comments welcome on the strawman.
+    </p>
 <!-- STRIP-FOR-PUBLICATION -->
     <div class="local-dev">
       <p><strong>Browsing a clone?</strong> The app pages need the webpack
