@@ -5,7 +5,7 @@
 # they name moved to where this file can find them.
 #
 # Open it in the validator:
-#   packages/shex-webapp/doc/shex-simple.html?manifestURL=../../../doc/tests-manifest.yaml
+#   packages/shex-webapp/doc/shex.html?manifestURL=../../../doc/tests-manifest.yaml
 # ...where picking an entry loads whatever plugin that entry needs, so the
 # suite ends with the plugins loaded that its last entries asked for.
 
@@ -1199,3 +1199,693 @@
   comment: fail(...) comes back as a SemActFailure from the wasm module, so the pair goes red.
   plugins:
   - ../packages/extension-wasi-test/doc/ShExWasiTestPlugin.js
+
+# --- packages/extension-shacl-sparql/examples/manifest.yaml
+# the SPARQL extension: SHACL-SPARQL constraints, with ShEx's semantics
+# The SPARQL extension (http://shex.io/extensions/SHACL-SPARQL/): SHACL-SPARQL
+# constraints as semantic actions, with ShEx's semantics around them.
+#
+# A query is written the way SHACL-SPARQL writes it and means what it means
+# there: a SELECT fails on each row it finds (a row's ?message says why),
+# an ASK passes when it answers true.  $this is the node being validated;
+# on a triple constraint $value is the other end of the triple it matched.
+# The schema's PREFIXes are in scope.  Queries run over the data pane's
+# dataset, in the page, through Comunica.
+#
+# Each entry names the plugin it needs; loading it brings Comunica along
+# (~3 MB), which is the price of running SPARQL in a page.
+
+# ── A SHACL sh:SPARQLConstraint, as written ─────────────────────────────────
+- schemaLabel: Events end after they start
+  schemaURL: ../packages/extension-shacl-sparql/examples/events.shex
+  dataLabel: a conference
+  data: |
+    PREFIX : <http://a.example/>
+    PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+    :conf :name "ShEx Symposium" ;
+      :start "2026-10-05"^^xsd:date ; :end "2026-10-07"^^xsd:date .
+  queryMap: |
+    <http://a.example/conf>@<http://a.example/Event>
+  status: conformant
+  comment: The SELECT finds no row, so the shape holds.
+  plugins:
+  - ../packages/extension-shacl-sparql/doc/ShExShaclSparqlPlugin.js
+- schemaLabel: Events end after they start
+  schemaURL: ../packages/extension-shacl-sparql/examples/events.shex
+  dataLabel: backwards dates
+  data: |
+    PREFIX : <http://a.example/>
+    PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+    :conf :name "ShEx Symposium" ;
+      :start "2026-10-07"^^xsd:date ; :end "2026-10-05"^^xsd:date .
+  queryMap: |
+    <http://a.example/conf>@<http://a.example/Event>
+  status: nonconformant
+  comment: One row, so one failure, and its ?message says why.
+  plugins:
+  - ../packages/extension-shacl-sparql/doc/ShExShaclSparqlPlugin.js
+- schemaLabel: Events end after they start
+  schemaURL: ../packages/extension-shacl-sparql/examples/events.shex
+  dataLabel: a bad session, three levels down
+  data: |
+    PREFIX : <http://a.example/>
+    PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+    :conf :name "ShEx Symposium" ;
+      :start "2026-10-05"^^xsd:date ; :end "2026-10-07"^^xsd:date ;
+      :part :day1 .
+    :day1 :name "Day one" ;
+      :start "2026-10-05"^^xsd:date ; :end "2026-10-05"^^xsd:date ;
+      :part :keynote .
+    :keynote :name "Keynote" ;
+      :start "2026-10-05"^^xsd:date ; :end "2026-10-04"^^xsd:date .
+  queryMap: |
+    <http://a.example/conf>@<http://a.example/Event>
+  status: nonconformant
+  comment: >-
+    The shape is recursive, so the same query runs on every event it reaches:
+    the keynote's dates fail it, and so the conference fails.  SHACL leaves
+    recursive shapes undefined.
+  plugins:
+  - ../packages/extension-shacl-sparql/doc/ShExShaclSparqlPlugin.js
+
+# ── $value on a triple constraint ───────────────────────────────────────────
+- schemaLabel: No two books share an ISBN
+  schemaURL: ../packages/extension-shacl-sparql/examples/books.shex
+  dataLabel: two books, two ISBNs
+  data: |
+    PREFIX : <http://a.example/>
+    :primer :title "A ShEx Primer" ; :isbn "978-0-00-000001-1" .
+    :sequel :title "ShEx Returns" ; :isbn "978-0-00-000002-8" .
+  queryMap: |
+    <http://a.example/primer>@<http://a.example/Book>
+  status: conformant
+  comment: $value is the ISBN the triple constraint matched; nobody else has it.
+  plugins:
+  - ../packages/extension-shacl-sparql/doc/ShExShaclSparqlPlugin.js
+- schemaLabel: No two books share an ISBN
+  schemaURL: ../packages/extension-shacl-sparql/examples/books.shex
+  dataLabel: a copied ISBN
+  data: |
+    PREFIX : <http://a.example/>
+    :primer :title "A ShEx Primer" ; :isbn "978-0-00-000001-1" .
+    :sequel :title "ShEx Returns" ; :isbn "978-0-00-000001-1" .
+  queryMap: |
+    <http://a.example/primer>@<http://a.example/Book>
+  status: nonconformant
+  comment: The query looks past the node being validated, at the whole dataset.
+  plugins:
+  - ../packages/extension-shacl-sparql/doc/ShExShaclSparqlPlugin.js
+
+# ── What ShEx adds: actions take part in matching ───────────────────────────
+- schemaLabel: One label in German, one in English
+  schemaURL: ../packages/extension-shacl-sparql/examples/labels.shex
+  dataLabel: Hund and dog
+  data: |
+    PREFIX : <http://a.example/>
+    :dog :label "dog"@en, "Hund"@de .
+  queryMap: |
+    <http://a.example/dog>@<http://a.example/Term>
+  status: conformant
+  comment: >-
+    Two constraints on one predicate, told apart only by their ASKs.  An
+    action on a triple constraint is part of deciding which triple goes to
+    which constraint, so the German label goes to the first and the English
+    one to the second.  In SHACL a failed sh:sparql is only reported, after
+    the fact; here it steers the match.
+  plugins:
+  - ../packages/extension-shacl-sparql/doc/ShExShaclSparqlPlugin.js
+- schemaLabel: One label in German, one in English
+  schemaURL: ../packages/extension-shacl-sparql/examples/labels.shex
+  dataLabel: two German labels
+  data: |
+    PREFIX : <http://a.example/>
+    :dog :label "Hund"@de, "Köter"@de .
+  queryMap: |
+    <http://a.example/dog>@<http://a.example/Term>
+  status: nonconformant
+  comment: No way to share out the triples satisfies both ASKs.
+  plugins:
+  - ../packages/extension-shacl-sparql/doc/ShExShaclSparqlPlugin.js
+
+- schemaLabel: CLOSED, with English labels only
+  schemaURL: ../packages/extension-shacl-sparql/examples/closed-labels.shex
+  dataLabel: English labels
+  data: |
+    PREFIX : <http://a.example/>
+    :dog :label "dog"@en, "hound"@en-GB .
+  queryMap: |
+    <http://a.example/dog>@<http://a.example/Term>
+  status: conformant
+  comment: Every label is English, so every triple has a constraint to go to.
+  plugins:
+  - ../packages/extension-shacl-sparql/doc/ShExShaclSparqlPlugin.js
+- schemaLabel: CLOSED, with English labels only
+  schemaURL: ../packages/extension-shacl-sparql/examples/closed-labels.shex
+  dataLabel: a German label slips in
+  data: |
+    PREFIX : <http://a.example/>
+    :dog :label "dog"@en, "Hund"@de .
+  queryMap: |
+    <http://a.example/dog>@<http://a.example/Term>
+  status: nonconformant
+  comment: >-
+    The ASK refuses "Hund"@de, so no constraint takes it, and the shape is
+    CLOSED: a triple left over fails it.
+  plugins:
+  - ../packages/extension-shacl-sparql/doc/ShExShaclSparqlPlugin.js
+
+# ── A check over the whole dataset, in the start actions ────────────────────
+- schemaLabel: Every parent is a Person
+  schemaURL: ../packages/extension-shacl-sparql/examples/parents.shex
+  dataLabel: a family
+  data: |
+    PREFIX : <http://a.example/>
+    :alice a :Person ; :name "Alice" ; :parent :carol .
+    :carol a :Person ; :name "Carol" .
+  queryMap: |
+    <http://a.example/alice>@<http://a.example/Person>
+  status: conformant
+  comment: A start action has no $this; it asks about the whole dataset, once.
+  plugins:
+  - ../packages/extension-shacl-sparql/doc/ShExShaclSparqlPlugin.js
+- schemaLabel: Every parent is a Person
+  schemaURL: ../packages/extension-shacl-sparql/examples/parents.shex
+  dataLabel: someone else's orphan
+  data: |
+    PREFIX : <http://a.example/>
+    :alice a :Person ; :name "Alice" ; :parent :carol .
+    :carol a :Person ; :name "Carol" .
+    :dan :parent :erin .
+  queryMap: |
+    <http://a.example/alice>@<http://a.example/Person>
+  status: nonconformant
+  comment: >-
+    Alice is fine, but the dataset isn't: :dan's parent isn't a Person, and
+    a start action speaks for the whole of the data.
+  plugins:
+  - ../packages/extension-shacl-sparql/doc/ShExShaclSparqlPlugin.js
+
+# --- packages/extension-path-assert/examples/manifest.yaml
+# the PathAssert extension: XPath-style path expressions over the focus node
+# The PathAssert extension (http://shex.io/extensions/PathAssert/): an action's code
+# is an XPath-style expression over the graph -- property steps from the
+# focus node, [filters], closures (rdfs:subClassOf*), SPARQL's functions,
+# some/every, let, if, implies -- and the action passes when it is true.
+# A failure explains itself: it reports what each path and comparison
+# operand evaluated to.
+#
+# What `.` is depends on where the action sits: the focus node on a shape,
+# the value on a triple constraint or node constraint.  An IRI is a
+# property step; a node is written with @ in front (@:Bacteria).  Data is
+# read through the validator's own data source, so the same schema works
+# on a Turtle document, an endpoint or a wikibase.  Each entry names the
+# plugin it needs; it is small (no query engine).
+
+# ── The value of one property against another ──────────────────────────────
+- schemaLabel: Events end after they start
+  schemaURL: ../packages/extension-path-assert/examples/events.shex
+  dataLabel: a conference
+  data: |
+    PREFIX : <http://a.example/>
+    PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+    :conf :name "ShEx Symposium" ;
+      :start "2026-10-05"^^xsd:date ; :end "2026-10-07"^^xsd:date .
+  queryMap: |
+    <http://a.example/conf>@<http://a.example/Event>
+  status: conformant
+  comment: ":end >= :start holds, so the shape holds."
+  plugins:
+  - ../packages/extension-path-assert/doc/ShExPathAssertPlugin.js
+- schemaLabel: Events end after they start
+  schemaURL: ../packages/extension-path-assert/examples/events.shex
+  dataLabel: backwards dates
+  data: |
+    PREFIX : <http://a.example/>
+    PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+    :conf :name "ShEx Symposium" ;
+      :start "2026-10-07"^^xsd:date ; :end "2026-10-05"^^xsd:date .
+  queryMap: |
+    <http://a.example/conf>@<http://a.example/Event>
+  status: nonconformant
+  comment: >-
+    The failure explains itself: it says what :end and :start were, the way
+    a unit-test assertion does.  Nothing had to be projected or written.
+  plugins:
+  - ../packages/extension-path-assert/doc/ShExPathAssertPlugin.js
+- schemaLabel: Events end after they start
+  schemaURL: ../packages/extension-path-assert/examples/events.shex
+  dataLabel: a bad session, three levels down
+  data: |
+    PREFIX : <http://a.example/>
+    PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+    :conf :name "ShEx Symposium" ;
+      :start "2026-10-05"^^xsd:date ; :end "2026-10-07"^^xsd:date ;
+      :part :day1 .
+    :day1 :name "Day one" ;
+      :start "2026-10-05"^^xsd:date ; :end "2026-10-05"^^xsd:date ;
+      :part :keynote .
+    :keynote :name "Keynote" ;
+      :start "2026-10-05"^^xsd:date ; :end "2026-10-04"^^xsd:date .
+  queryMap: |
+    <http://a.example/conf>@<http://a.example/Event>
+  status: nonconformant
+  comment: >-
+    The shape is recursive, so the assertion runs on every event it reaches:
+    the keynote's dates fail it, and so the conference fails.
+  plugins:
+  - ../packages/extension-path-assert/doc/ShExPathAssertPlugin.js
+
+# ── An inverse step: who else has this value? ──────────────────────────────
+- schemaLabel: No two books share an ISBN
+  schemaURL: ../packages/extension-path-assert/examples/books.shex
+  dataLabel: two books, two ISBNs
+  data: |
+    PREFIX : <http://a.example/>
+    :primer :title "A ShEx Primer" ; :isbn "978-0-00-000001-1" .
+    :sequel :title "ShEx Returns" ; :isbn "978-0-00-000002-8" .
+  queryMap: |
+    <http://a.example/primer>@<http://a.example/Book>
+  status: conformant
+  comment: >-
+    On a triple constraint `.` is the value: from the ISBN, ^:isbn is every
+    book that carries it, and `except $this` leaves the others.
+  plugins:
+  - ../packages/extension-path-assert/doc/ShExPathAssertPlugin.js
+- schemaLabel: No two books share an ISBN
+  schemaURL: ../packages/extension-path-assert/examples/books.shex
+  dataLabel: a copied ISBN
+  data: |
+    PREFIX : <http://a.example/>
+    :primer :title "A ShEx Primer" ; :isbn "978-0-00-000001-1" .
+    :sequel :title "ShEx Returns" ; :isbn "978-0-00-000001-1" .
+  queryMap: |
+    <http://a.example/primer>@<http://a.example/Book>
+  status: nonconformant
+  comment: The step looks past the node being validated, into the rest of the data.
+  plugins:
+  - ../packages/extension-path-assert/doc/ShExPathAssertPlugin.js
+
+# ── What ShEx adds: actions take part in matching ───────────────────────────
+- schemaLabel: One label in German, one in English
+  schemaURL: ../packages/extension-path-assert/examples/labels.shex
+  dataLabel: Hund and dog
+  data: |
+    PREFIX : <http://a.example/>
+    :dog :label "dog"@en, "Hund"@de .
+  queryMap: |
+    <http://a.example/dog>@<http://a.example/Term>
+  status: conformant
+  comment: >-
+    Two constraints on one predicate, told apart only by their assertions.
+    An action on a triple constraint is part of deciding which triple goes
+    to which constraint, so the German label goes to the first and the
+    English one to the second.
+  plugins:
+  - ../packages/extension-path-assert/doc/ShExPathAssertPlugin.js
+- schemaLabel: One label in German, one in English
+  schemaURL: ../packages/extension-path-assert/examples/labels.shex
+  dataLabel: two German labels
+  data: |
+    PREFIX : <http://a.example/>
+    :dog :label "Hund"@de, "Köter"@de .
+  queryMap: |
+    <http://a.example/dog>@<http://a.example/Term>
+  status: nonconformant
+  comment: No way to share out the triples satisfies both assertions.
+  plugins:
+  - ../packages/extension-path-assert/doc/ShExPathAssertPlugin.js
+
+- schemaLabel: CLOSED, with English labels only
+  schemaURL: ../packages/extension-path-assert/examples/closed-labels.shex
+  dataLabel: English labels
+  data: |
+    PREFIX : <http://a.example/>
+    :dog :label "dog"@en, "hound"@en-GB .
+  queryMap: |
+    <http://a.example/dog>@<http://a.example/Term>
+  status: conformant
+  comment: Every label is English, so every triple has a constraint to go to.
+  plugins:
+  - ../packages/extension-path-assert/doc/ShExPathAssertPlugin.js
+- schemaLabel: CLOSED, with English labels only
+  schemaURL: ../packages/extension-path-assert/examples/closed-labels.shex
+  dataLabel: a German label slips in
+  data: |
+    PREFIX : <http://a.example/>
+    :dog :label "dog"@en, "Hund"@de .
+  queryMap: |
+    <http://a.example/dog>@<http://a.example/Term>
+  status: nonconformant
+  comment: >-
+    The assertion refuses "Hund"@de, so no constraint takes it, and the
+    shape is CLOSED: a triple left over fails it.
+  plugins:
+  - ../packages/extension-path-assert/doc/ShExPathAssertPlugin.js
+
+# ── A closure ───────────────────────────────────────────────────────────────
+- schemaLabel: An organism in the expected lineage
+  schemaURL: ../packages/extension-path-assert/examples/lineage.shex
+  dataLabel: E. coli
+  data: |
+    PREFIX : <http://a.example/>
+    PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+    :sample1 :organism :Ecoli .
+    :Ecoli rdfs:label "Escherichia coli" ; rdfs:subClassOf :Escherichia .
+    :Escherichia rdfs:label "Escherichia" ; rdfs:subClassOf :Enterobacteriaceae .
+    :Enterobacteriaceae rdfs:label "Enterobacteriaceae" ; rdfs:subClassOf :Bacteria .
+    :Bacteria rdfs:label "Bacteria" .
+  queryMap: |
+    <http://a.example/sample1>@<http://a.example/Sample>
+  status: conformant
+  comment: >-
+    rdfs:subClassOf* walks up the taxonomy from the organism, one
+    neighborhood at a time, and Bacteria is among what it reaches.
+  plugins:
+  - ../packages/extension-path-assert/doc/ShExPathAssertPlugin.js
+- schemaLabel: An organism in the expected lineage
+  schemaURL: ../packages/extension-path-assert/examples/lineage.shex
+  dataLabel: a yeast
+  data: |
+    PREFIX : <http://a.example/>
+    PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+    :sample2 :organism :Yeast .
+    :Yeast rdfs:label "Saccharomyces cerevisiae" ; rdfs:subClassOf :Fungi .
+    :Fungi rdfs:label "Fungi" ; rdfs:subClassOf :Eukaryota .
+    :Eukaryota rdfs:label "Eukaryota" .
+  queryMap: |
+    <http://a.example/sample2>@<http://a.example/Sample>
+  status: nonconformant
+  comment: The walk ends at Eukaryota without passing Bacteria.
+  plugins:
+  - ../packages/extension-path-assert/doc/ShExPathAssertPlugin.js
+
+# ── A curation rule with exceptions ─────────────────────────────────────────
+- schemaLabel: Homeobox implies DNA-binding
+  schemaURL: ../packages/extension-path-assert/examples/keywords.shex
+  dataLabel: both keywords
+  data: |
+    PREFIX : <http://a.example/>
+    PREFIX kw: <http://a.example/keyword/>
+    :p1 :classifiedWith kw:Homeobox, kw:DNA-binding .
+  queryMap: |
+    <http://a.example/p1>@<http://a.example/Protein>
+  status: conformant
+  comment: >-
+    After UniProt's curation rule URC90.  An implication with exceptions
+    is one expression; in SHACL-SPARQL it is a query with two nested
+    NOT EXISTS.
+  plugins:
+  - ../packages/extension-path-assert/doc/ShExPathAssertPlugin.js
+- schemaLabel: Homeobox implies DNA-binding
+  schemaURL: ../packages/extension-path-assert/examples/keywords.shex
+  dataLabel: the keyword is missing
+  data: |
+    PREFIX : <http://a.example/>
+    PREFIX kw: <http://a.example/keyword/>
+    :p2 :classifiedWith kw:Homeobox .
+  queryMap: |
+    <http://a.example/p2>@<http://a.example/Protein>
+  status: nonconformant
+  comment: >-
+    Homeobox without DNA-binding, and no annotation excuses it.  The
+    failure lists what :classifiedWith and each annotation path held.
+  plugins:
+  - ../packages/extension-path-assert/doc/ShExPathAssertPlugin.js
+- schemaLabel: Homeobox implies DNA-binding
+  schemaURL: ../packages/extension-path-assert/examples/keywords.shex
+  dataLabel: a known exception
+  data: |
+    PREFIX : <http://a.example/>
+    PREFIX kw: <http://a.example/keyword/>
+    PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+    :p3 :classifiedWith kw:Homeobox ;
+      :annotation [ a :NucleotideBindingAnnotation ; rdfs:comment "Homeobox; atypical" ] ,
+                  [ a :FunctionAnnotation ; rdfs:comment "This protein does not bind DNA." ] .
+  queryMap: |
+    <http://a.example/p3>@<http://a.example/Protein>
+  status: conformant
+  comment: >-
+    The annotations' comments say why the general rule doesn't apply, so
+    the exception clause holds and the protein passes.
+  plugins:
+  - ../packages/extension-path-assert/doc/ShExPathAssertPlugin.js
+
+# ── A message of your own ───────────────────────────────────────────────────
+- schemaLabel: Sequence length matches the sequence
+  schemaURL: ../packages/extension-path-assert/examples/sequence.shex
+  dataLabel: a short peptide
+  data: |
+    PREFIX : <http://a.example/>
+    :pep :sequence "MKTAYIAK" ; :length 8 .
+  queryMap: |
+    <http://a.example/pep>@<http://a.example/Protein>
+  status: conformant
+  comment: strlen() and the arithmetic comparison, over the literals as typed.
+  plugins:
+  - ../packages/extension-path-assert/doc/ShExPathAssertPlugin.js
+- schemaLabel: Sequence length matches the sequence
+  schemaURL: ../packages/extension-path-assert/examples/sequence.shex
+  dataLabel: a length that lies
+  data: |
+    PREFIX : <http://a.example/>
+    :pep :sequence "MKTAYIAK" ; :length 9 .
+  queryMap: |
+    <http://a.example/pep>@<http://a.example/Protein>
+  status: nonconformant
+  comment: >-
+    `or fail(…)` composes a message from the values; without it the failure
+    would still have said what :length and strlen(:sequence) were.
+  plugins:
+  - ../packages/extension-path-assert/doc/ShExPathAssertPlugin.js
+
+# ── A dataset-wide check, in the start actions ──────────────────────────────
+- schemaLabel: Nobody is their own ancestor
+  schemaURL: ../packages/extension-path-assert/examples/ancestry.shex
+  dataLabel: a family
+  data: |
+    PREFIX : <http://a.example/>
+    :alice a :Person ; :name "Alice" ; :parent :carol .
+    :carol a :Person ; :name "Carol" ; :parent :erin .
+    :erin a :Person ; :name "Erin" .
+  queryMap: |
+    <http://a.example/alice>@<http://a.example/Person>
+  status: conformant
+  comment: >-
+    A start action has no focus node.  It starts from the class node,
+    @:Person/^a being its instances, and checks each one's ancestry.
+  plugins:
+  - ../packages/extension-path-assert/doc/ShExPathAssertPlugin.js
+- schemaLabel: Nobody is their own ancestor
+  schemaURL: ../packages/extension-path-assert/examples/ancestry.shex
+  dataLabel: a loop
+  data: |
+    PREFIX : <http://a.example/>
+    :alice a :Person ; :name "Alice" ; :parent :carol .
+    :carol a :Person ; :name "Carol" ; :parent :erin .
+    :erin a :Person ; :name "Erin" ; :parent :alice .
+  queryMap: |
+    <http://a.example/alice>@<http://a.example/Person>
+  status: nonconformant
+  comment: >-
+    The recursive shape conforms (ShEx allows the cycle), so this is a
+    check core ShEx can't make: :parent+ from Erin reaches Erin.
+  plugins:
+  - ../packages/extension-path-assert/doc/ShExPathAssertPlugin.js
+
+# --- packages/shex-schema-analysis/examples/manifest.yaml
+# schema analysis: shapes to ask the Analysis plugin about, and data it synthesized
+# Schemas to ask the Analysis plugin about (packages/shex-schema-analysis):
+# which shapes nothing can satisfy, which one node can satisfy two of, data
+# synthesized to conform, the schema leaned to chosen shapes, and how shapes
+# connect.  The data in each entry is what the plugin's "synthesize" makes
+# for the shapes its query map names, so each entry is also a check that
+# what it makes conforms.  Each entry names the plugin.
+
+- schemaLabel: shapes to ask about
+  schemaURL: ../packages/shex-schema-analysis/examples/questions.shex
+  dataLabel: one node, two shapes
+  data: |
+    PREFIX : <http://a.example/>
+
+    :s21_1
+      :foo "string" .
+  queryMap: |
+    <http://a.example/s21_1>@<http://a.example/S21>,
+    <http://a.example/s21_1>@<http://a.example/S22>
+  status: conformant
+  comment: 'S21 and S22 are mutually ambiguous: this node conforms to both, and nothing in it says which it is.  Pick the two and press "ambiguous".'
+  plugins:
+  - ../packages/shex-schema-analysis/doc/ShExAnalysisPlugin.js
+- schemaLabel: shapes to ask about
+  schemaURL: ../packages/shex-schema-analysis/examples/questions.shex
+  dataLabel: two ends of a path
+  data: |
+    PREFIX : <http://a.example/>
+
+    :s51_1
+      :foo :s52_1 .
+
+    :s53_1
+      :bar :s52_1 ;
+      :baz "string" .
+  queryMap: |
+    <http://a.example/s51_1>@<http://a.example/S51>,
+    <http://a.example/s53_1>@<http://a.example/S53>
+  status: conformant
+  comment: 'Synthesized for S51 and S53: the node between them is the S52 that "connect" finds on the path @<S51>/:foo@<S52>/^:bar@<S53>.'
+  plugins:
+  - ../packages/shex-schema-analysis/doc/ShExAnalysisPlugin.js
+- schemaLabel: an order, importing its parties
+  schemaURL: ../packages/shex-schema-analysis/examples/orders.shex
+  dataLabel: the least an order can be
+  data: |
+    PREFIX : <http://a.example/>
+    PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+
+    :order1
+      :customer :customer1 ;
+      :line :orderLine1 ;
+      :placed "2000-01-01"^^xsd:date ;
+      :status :open .
+
+    :customer1
+      :address :address1 ;
+      :name "string" ;
+      :email "a@a.a" .
+
+    :orderLine1
+      :product :product1 ;
+      :quantity 1 .
+
+    :product1
+      :sku "AAA-0000" ;
+      :price 1.5 .
+
+    :address1
+      :street "string" ;
+      :city "string" ;
+      :zip "string" .
+  queryMap: |
+    <http://a.example/order1>@<http://a.example/Order>
+  status: conformant
+  comment: 'Synthesized for Order.  The customer and its address are shapes from parties.shex, which the schema IMPORTs and which has a tab of its own beside the schema.'
+  plugins:
+  - ../packages/shex-schema-analysis/doc/ShExAnalysisPlugin.js
+
+# --- packages/shex-schema-lint/examples/manifest.yaml
+# schema lint: a schema that says things its author did not mean, for the Lint plugin
+# A schema to ask the Lint plugin about (packages/shex-schema-lint): one
+# that parses and validates, and says things its author did not mean.
+# "lint" lists them, "fix" applies the fixes that change no data's
+# conformance, and "fix all" those that do as well -- which is why the
+# second entry fails as the schema is written and conforms once it is
+# fixed.  Each entry names the plugin.
+
+- schemaLabel: a schema with things to fix
+  schemaURL: ../packages/shex-schema-lint/examples/contacts.shex
+  dataLabel: a phone number alone
+  data: |
+    PREFIX : <http://a.example/>
+
+    :c1 :phone <tel:+1-555-0100> .
+  queryMap: |
+    <http://a.example/c1>@<http://a.example/Contact>
+  status: conformant
+  comment: 'A contact with no name conforms: the `|` in :Contact divides the whole shape, so a phone number alone is one of its two alternatives.  "lint" on the Lint screen says so.'
+  plugins:
+  - ../packages/shex-schema-lint/doc/ShExLintPlugin.js
+- schemaLabel: a schema with things to fix
+  schemaURL: ../packages/shex-schema-lint/examples/contacts.shex
+  dataLabel: a contact with an address
+  data: |
+    PREFIX : <http://a.example/>
+
+    :c2 :name "Bob" ;
+      :email <mailto:bob@a.example> ;
+      :address [ :street "1 Main St" ; :city "Springfield" ] .
+  queryMap: |
+    <http://a.example/c2>@<http://a.example/Contact>
+  status: nonconformant
+  comment: 'Fails as written: `:address :Address` asks for a literal of datatype :Address.  "fix all" on the Lint screen writes `@:Address`, and then it conforms.'
+  plugins:
+  - ../packages/shex-schema-lint/doc/ShExLintPlugin.js
+
+# --- packages/shex-schema-repair/examples/manifest.yaml
+# schema repair: a schema and the data it was not written for, for the Repair plugin
+# A schema to hand the Repair plugin (packages/shex-schema-repair), with
+# the data it was not written for.  The nodes in the shape map are the
+# reference nodes: "repair" on the Repair screen changes the schema until
+# they conform, and lists each change with the nodes that called for it.
+# The entry fails as the schema is written, which is the point.  It names
+# the plugin.
+
+- schemaLabel: a schema written from one order
+  schemaURL: ../packages/shex-schema-repair/examples/orders.shex
+  dataLabel: four orders
+  data: |
+    PREFIX : <http://a.example/>
+    PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+
+    # the order the schema was written from
+    :order1 :number 1 ; :placed "2026-11-02"^^xsd:date ; :status :open ;
+      :line [ :item :widget ; :quantity 2 ] .
+
+    # two lines
+    :order2 :number 2 ; :placed "2026-11-05"^^xsd:date ; :status :shipped ;
+      :line [ :item :widget ; :quantity 1 ] , [ :item :gadget ; :quantity 4 ] .
+
+    # not yet placed, and a quantity by weight
+    :order3 :number 3 ; :status :open ;
+      :line [ :item :flour ; :quantity 2.5 ] .
+
+    # a status the schema hadn't heard of
+    :order4 :number 4 ; :placed "2026-11-09"^^xsd:date ; :status :cancelled ;
+      :line [ :item :gadget ; :quantity 1 ] .
+  queryMap: |
+    <http://a.example/order1>@<http://a.example/Order>,
+    <http://a.example/order2>@<http://a.example/Order>,
+    <http://a.example/order3>@<http://a.example/Order>,
+    <http://a.example/order4>@<http://a.example/Order>
+  status: nonconformant
+  comment: 'One order in four conforms.  "repair" on the Repair screen makes four changes -- :placed optional, more than one :line, :cancelled a status, a decimal :quantity -- and "use as schema" puts the result in the schema pane, where all four conform.'
+  plugins:
+  - ../packages/shex-schema-repair/doc/ShExRepairPlugin.js
+
+# --- packages/shex-schema-wikibase/examples/manifest.yaml
+# the Wikibase rules: an entity schema for the Lint and Repair plugins
+# An entity schema to ask the Lint and Repair plugins about with the
+# Wikibase rules loaded (packages/shex-schema-wikibase): nothing in it is
+# wrong ShEx, and it takes knowing how a Wikibase writes a statement to see
+# what is wrong with it.  The entry names the three plugins; it fails as
+# the schema is written and conforms once "fix all" has been pressed.
+
+- schemaLabel: a coin, as entity schemas are written
+  schemaURL: ../packages/shex-schema-wikibase/examples/coin.shex
+  dataLabel: a coin, as a Wikibase writes one
+  data: |
+    PREFIX wd: <http://www.wikidata.org/entity/>
+    PREFIX wds: <http://www.wikidata.org/entity/statement/>
+    PREFIX wdt: <http://www.wikidata.org/prop/direct/>
+    PREFIX p: <http://www.wikidata.org/prop/>
+    PREFIX ps: <http://www.wikidata.org/prop/statement/>
+    PREFIX pq: <http://www.wikidata.org/prop/qualifier/>
+    PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+
+    # A coin as a Wikibase writes one: the mass has no normalized value (grams
+    # of a thing weighed in grams), and "applies to part" hangs off the
+    # statement it qualifies.  Made up, in Wikidata's vocabulary.
+    wd:Q1 wdt:P31 wd:Q41207 ;
+      p:P2067 wds:Q1-mass ;
+      p:P186 wds:Q1-core , wds:Q1-ring .
+
+    wds:Q1-mass ps:P2067 8.5 .
+    wds:Q1-core ps:P186 wd:Q1090 ; pq:P518 wd:Q5 .
+    wds:Q1-ring ps:P186 wd:Q897 ; pq:P518 wd:Q6 .
+  queryMap: |
+    <http://www.wikidata.org/entity/Q1>@<coin>
+  status: nonconformant
+  comment: 'Fails as written: the schema requires a normalized mass, which a Wikibase writes only where there is something to normalize.  "lint" on the Lint screen lists that and two more ("rules: core, wikibase"); "fix all" mends them, moving the qualifier into its statement, and then the coin conforms.'
+  plugins:
+  - ../packages/shex-schema-lint/doc/ShExLintPlugin.js
+  - ../packages/shex-schema-repair/doc/ShExRepairPlugin.js
+  - ../packages/shex-schema-wikibase/doc/ShExWikibasePlugin.js

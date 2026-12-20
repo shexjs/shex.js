@@ -18,9 +18,10 @@ const expect = require("chai").expect;
 // TEST_browser (c.f. browser-test.js)
 let Harness;
 
+const {testPort} = require("../../../tools/testPorts");
 const [[GitRootServer]] = require("../../../tools/testServer")
       .startServer(
-        [ { url: "http://localhost:9999/shex.js/",
+        [ { url: `http://localhost:${testPort(9999)}/shex.js/`,
             fromDir: Path.join(__dirname, "../../..") }
         ]
       );
@@ -29,9 +30,9 @@ if (!TEST_browser) {
   console.warn("Skipping editors-smoke-tests; to activate these tests, set environment variable TEST_browser=true");
 } else {
   Harness = require("./harness");
-  describe("shex-simple with ?editors=1 (the legacy spelling of the default)", function () {
+  describe("shex.html with ?editors=1 (the legacy spelling of the default)", function () {
     this.timeout(20000);
-    const page = "packages/shex-webapp/doc/shex-simple.html";
+    const page = "packages/shex-webapp/doc/shex.html";
 
     let dom, $, shared;
     before(async function () {
@@ -927,7 +928,7 @@ if (!TEST_browser) {
           expect($("#fixedMap tr.pair").length, "into a fixed map").to.equal(1);
 
           source().select("rdfjs");           // as a slurp leaves the picker
-          $("#shapeMap-tabs").tabs("option", "active", tabIndex("#queryMap"));
+          $("#shapeMap-tabs").tabs("option", "active", tabIndex("#queryMap-tab"));
           $("#shapeMap-tabs").tabs("option", "active", tabIndex("#fixedMap-tab"));
           await new Promise(resolve => setTimeout(resolve, 50));
           expect(asked.length, "not asked again").to.equal(1);
@@ -935,7 +936,7 @@ if (!TEST_browser) {
           expect($("#fixedMap tr.pair").length, "the rows stay").to.equal(1);
 
           // ...but a query map that changed is read again, and this source says no
-          $("#shapeMap-tabs").tabs("option", "active", tabIndex("#queryMap"));
+          $("#shapeMap-tabs").tabs("option", "active", tabIndex("#queryMap-tab"));
           $("#queryMap").val($("#queryMap").val().replace("LIMIT 10", "LIMIT 11"));
           $("#shapeMap-tabs").tabs("option", "active", tabIndex("#fixedMap-tab"));
           await new Promise(resolve => setTimeout(resolve, 50));
@@ -1325,26 +1326,27 @@ if (!TEST_browser) {
       });
 
       it("should hide the Query Map editor behind the Editor and Fixed Map tabs", async function () {
-        // the editor is a CodeMirror view beside the #queryMap textarea (the
-        // tab's panel), so jQuery UI's show/hide of the textarea doesn't reach
-        // it -- it must be kept in step with the active tab, or it stays over
-        // the Query Map Editor and Fixed Map panels
+        // the editor is a CodeMirror view beside the #queryMap textarea, both
+        // inside the #queryMap-tab panel, so jQuery UI's show/hide of the panel
+        // takes the editor with it
         $("#queryMap").val("<http://a.example/a>@<http://a.example/B>").trigger("change");
         await shared.promise;
         const pane = shared.Caches.editorSupport.panes.shapeMap;
         expect(pane && pane.view, "the query map has a CodeMirror editor").to.exist;
-        const editor = pane.view.dom;
+        const panel = $("#queryMap-tab")[0];
+        expect(pane.view.dom.closest("#queryMap-tab"), "the editor is in the Query Map panel").to.equal(panel);
         const activate = i => $("#shapeMap-tabs").tabs("option", "active", i);
 
         activate(0); // Query Map
-        expect(editor.style.display, "editor shows on the Query Map tab").to.not.equal("none");
+        expect($(panel).css("display"), "panel shows on the Query Map tab").to.not.equal("none");
         activate(1); // Query Map Editor
-        expect(editor.style.display, "editor hidden behind the Editor tab").to.equal("none");
+        expect($(panel).css("display"), "panel hidden behind the Editor tab").to.equal("none");
         expect($("#queryMap").css("display"), "the textarea it stands in for stays hidden").to.equal("none");
         activate(2); // Fixed Map
-        expect(editor.style.display, "still hidden behind Fixed Map").to.equal("none");
+        expect($(panel).css("display"), "still hidden behind Fixed Map").to.equal("none");
         activate(0); // back to Query Map
-        expect(editor.style.display, "editor shows again").to.not.equal("none");
+        expect($(panel).css("display"), "panel shows again").to.not.equal("none");
+        expect($("#queryMap").css("display"), "textarea still hidden").to.equal("none");
       });
 
       /* CodeMirror measures when it is built and when its own observers
@@ -1516,6 +1518,51 @@ if (!TEST_browser) {
         // leave no QENTITIES map behind: the next source can't read one
         $("#queryMap").val("").trigger("change");
         await shared.promise;
+      });
+
+      it("should carry every document of the data source as repeated data= in the permalink", async function () {
+        this.timeout(60000);
+        const examples = Path.join(__dirname, "../examples");
+        const read = f => Fs.readFileSync(Path.join(examples, f), "utf8");
+        await shared.Caches.manifest.set([{
+          schemaLabel: "FHIR-ish", schema: read("ClinObs.shex"),
+          dataLabel: "two documents", neighborhood: "rdfjs",
+          data: [read("ClinObs-observation.ttl"), read("ClinObs-patient.ttl")],
+          queryMap: "<http://hl7.example/Obs1>@<ObservationShape>",
+        }], "http://localhost/manifest.json");
+        $("#inputSchema .manifest li").last().trigger("click");
+        await shared.promise;
+        $("#inputData .indeterminant li").last().trigger("click");
+        await shared.promise;
+
+        const link = async () => (await shared.app.getPermalink()).split("?")[1].split("&")
+              .map(p => p.split("=")).filter(([k]) => k === "data").map(([k, v]) => decodeURIComponent(v));
+        const docs = shared.neighborhoods.documents().map(d => d.text);
+        expect(docs.length, "two documents").to.equal(2);
+        for (const showing of [0, 1]) {            // whichever document is up
+          shared.neighborhoods.show(showing);
+          expect(await link(), "every document, in pane order").to.deep.equal(docs);
+        }
+
+        // ...and the link brings them back
+        const search = (await shared.app.getPermalink()).split("?")[1];
+        shared.neighborhoods.forgetDocuments();
+        shared.Caches.inputData.selection.val("");
+        shared.Caches.inputSchema.selection.val("");
+        // the map too: a parameter's text goes after what its textarea
+        // already holds, so a map left standing comes back twice over,
+        // fails to parse, and the failure stands in the way of the next
+        // validate (the app's 100ms "see shape map errors above" window)
+        $("#queryMap").val("");
+        const was = dom.window.location.href;
+        dom.window.history.replaceState({}, "", "?" + search + "&manifest=");
+        try {
+          await shared.app.loadSearchParameters();
+        } finally {
+          dom.window.history.replaceState({}, "", was);
+        }
+        expect(shared.neighborhoods.documents().map(d => d.text), "both documents are back").to.deep.equal(docs);
+        expect($("#queryMap").val(), "and so is the map, once").to.equal("<http://hl7.example/Obs1>@<ObservationShape>");
       });
 
       /* A graph is not a file: rdfjs holds as many Turtle documents as the
@@ -1944,6 +1991,21 @@ if (!TEST_browser) {
         // ...and a setting belongs to the source that asked for it
         source().select("rdfjs");
         expect(await shared.app.getPermalink()).not.to.include("endpoint=");
+      });
+
+    it("should leave parameters at their defaults out of the permalink", async function () {
+        source().select("rdfjs");
+        const parms = async () => (await shared.app.getPermalink()).split("?")[1].split("&").map(p => p.split("=")[0]);
+        const was = $("#success").val();
+        try {
+          $("#success").val("proof");
+          expect(await parms(), "the default success style").not.to.include("success");
+          expect(await parms(), "the default source").not.to.include("neighborhood");
+          $("#success").val("query");
+          expect(await parms(), "a changed one").to.include("success");
+        } finally {
+          $("#success").val(was);
+        }
       });
     });
 
@@ -2580,7 +2642,7 @@ if (!TEST_browser) {
    * ?editors=textarea is the ask.  Both ends, from a cold boot. */
   describe("what a page boots with", function () {
     this.timeout(20000);
-    const page = "packages/shex-webapp/doc/shex-simple.html";
+    const page = "packages/shex-webapp/doc/shex.html";
     let dom;
 
     afterEach(function () {
@@ -2646,7 +2708,7 @@ if (!TEST_browser) {
    * (D5). */
   describe("the query map as an editor, and what the panes say", function () {
     this.timeout(30000);
-    const page = "packages/shex-webapp/doc/shex-simple.html";
+    const page = "packages/shex-webapp/doc/shex.html";
     let dom, $, shared, errors, es;
     const set = (selector, value) => {
       const elt = $(selector).first();

@@ -99,7 +99,7 @@ export class ShExVisitor {
     this._expect(schema, "type", "Schema");
     this._maybeSet(schema, ret, "Schema",
                    ["@context", "prefixes", "base", "imports", "startActs", "start", "shapes"],
-                   ["_base", "_prefixes", "_index", "_sourceMap", "_locations", "_exprLocations"],
+                   ["_base", "_prefixes", "_index", "_sourceMap", "_locations", "_exprLocations", "_shapeExprLocations"],
                    ...args
                   );
     return ret;

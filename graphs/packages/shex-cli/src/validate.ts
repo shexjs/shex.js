@@ -65,6 +65,8 @@ import {ShExValidator, resultMapToShapeExprTest} from "@shexjs/validator";
 import ShapeMap = require("shape-map");
 const N3 = require("n3");
 import ShExNodeCjsModule = require("@shexjs/node");
+import * as Manifest from "@shexjs/manifest";
+import Url = require("url");
 const ShExNode = ShExNodeCjsModule({
   rdfjs: N3,
   fetch: globalThis.fetch,
@@ -122,6 +124,8 @@ interface Cmds {
   shape?: string;
   schemaURL: string[];
   json: string[];
+  /** -r: ShExR schemas, ShEx written as RDF; a URL's #fragment names the schema node */
+  shexr: string[];
   dataURL: string[];
   jsonld: string[];
   extension: string[];
@@ -199,6 +203,20 @@ const SchemaOptions: SchemaOpts = {
   collisionPolicy: ShExMerger.warnDuplicates,
 };
 
+/** what reading a schema written as RDF takes, made once: ShExR.shex (the
+ * schema for schemas written as RDF), a validator to check the graph against
+ * it, and a neighborhood over the graph */
+let ShExRGraphParser: { validator: typeof ShExValidator, schema: any, rdfjsdb: typeof RdfJsDb } | null = null;
+function shexrGraphParser () {
+  if (ShExRGraphParser === null)
+    ShExRGraphParser = {
+      validator: ShExValidator,
+      schema: ShExParser.construct("http://www.w3.org/ns/shex", {}, {index: true}).parse(ShExUtil.ShExRSchema),
+      rdfjsdb: RdfJsDb,
+    };
+  return ShExRGraphParser;
+}
+
 // const RunMode = { NORMAL: 0, ERROR: 1, DRYRUN: 2, USAGE: 4, HELP: 6 };
 // the engines that ship with the suite, offered by `--regex-module ?`;
 // getRegexModule also takes any package name or path exporting a RegexpModule
@@ -232,6 +250,7 @@ const CommandLineOptions: CliOption[] = [
   { name: "shape",     alias: "s", type: String, typeLabel: "IRI|Bnode", multiple: false, defaultValue: undefined, description: "shape to validate" },
   { name: "schemaURL", alias: "x", type: String, typeLabel: "file|URL",  multiple:  true, defaultValue:        [], description: "ShExC schema" },
   { name: "json",      alias: "j", type: String, typeLabel: "file|URL",  multiple:  true, defaultValue:        [], description: "ShExJ schema" },
+  { name: "shexr",     alias: "r", type: String, typeLabel: "file|URL",  multiple:  true, defaultValue:        [], description: "ShExR schema: ShEx written as RDF, in Turtle (a URL's #fragment names the schema node)" },
   { name: "dataURL",   alias: "d", type: String, typeLabel: "file|URL",  multiple:  true, defaultValue:        [], description: "Turtle data", defaultOption: true },
   { name: "jsonld",    alias: "l", type: String, typeLabel: "file|URL",  multiple:  true, defaultValue:        [], description: "JSON-LD data" },
   // --endpoint, --wikibase etc. are appended from QueryDbModules' dbParams below
@@ -543,15 +562,15 @@ async function findNodesAndValidate (loaded: any, parms: any, options: any, sche
 
   const ret: { shape?: any, results?: any } = {};
 
+  // A query map's selectors can expand to the same node more than once; drop
+  // repeated (node, shape) pairs, but keep a node paired with each of its shapes.
   const shapeMap = "queryMap" in parms
       ? parms.queryMap.reduce(
         (acc: any, pair: any) => acc.concat(_makeShapeMap(pair.node, pair.shape, null, schemaStart)), []
-      ).reduce(
-        (acc: any, pair: any) => acc.seen.indexOf(pair.node) === -1
-          ? {ret: acc.ret.concat(pair), seen: acc.seen.concat(pair.node)}
-        : acc,
-        {ret: [], seen: []}
-      ).ret
+      ).filter(
+        (pair: any, i: number, pairs: any[]) =>
+          pairs.findIndex(p => p.node === pair.node && p.shape === pair.shape) === i
+      )
       : _makeShapeMap(parms.node, parms.shape, parms["node-type"], schemaStart);
   if (cmds.verbose) {
     let tz = shapeMap.map((p: any) => { return p.node + " AS " + p.shape; });
@@ -599,6 +618,7 @@ async function findNodesAndValidate (loaded: any, parms: any, options: any, sche
 }
 
 async function loadSchemaAndData (valParms: any, validatorOptions: any, schemaOptions: any, cmds: Cmds) {
+  valParms.shexr = valParms.shexr || []; // a manifest's entry or a suite's test may not say
   if (valParms.schemaURL.length > 1 && valParms.dataURL.length === 0) {
     valParms.dataURL = valParms.schemaURL.splice(1); // push all but first into data
   }
@@ -606,7 +626,7 @@ async function loadSchemaAndData (valParms: any, validatorOptions: any, schemaOp
     valParms.dataURL = valParms.json.splice(1); // push all but first into data
   }
   if (!valParms.serve && !valParms["dry-run"]) {
-    if (valParms.schemaURL.length === 0 && valParms.json.length === 0) abort("No schemaURL specified", ExitCode.bad_argument);
+    if (valParms.schemaURL.length === 0 && valParms.json.length === 0 && valParms.shexr.length === 0) abort("No schemaURL specified", ExitCode.bad_argument);
     if (!valParms.diagnose) {
       if (valParms.dataURL.length === 0 && valParms.jsonld.length === 0 && !selectedQueryDbModule(valParms))
         abort("No dataURL specified", ExitCode.bad_argument);
@@ -622,16 +642,21 @@ async function loadSchemaAndData (valParms: any, validatorOptions: any, schemaOp
     ? {
       index: true,
       collisionPolicy: storeDuplicatesInstance,
-      loadController: new ProgressLoadController(valParms.schemaURL.concat(valParms.json)),
+      loadController: new ProgressLoadController(valParms.schemaURL.concat(valParms.json, valParms.shexr)),
       missingReferent: (error: any, yylloc: any) => { errors.push({error, yylloc}); },
       skipCycleCheck: true,
     }
     : {  }
   );
 
+  // a schema written as RDF (-r, or a manifest's Turtle schema) is read by
+  // validating its graph against ShExR.shex
+  if (valParms.shexr.length > 0)
+    loadOptions.graphParser = shexrGraphParser();
+
   // Loaded schema and data.
   const schemaAndDataP = ShExNode.load(
-    {shexc: valParms.schemaURL, json: valParms.json},
+    {shexc: valParms.schemaURL, json: valParms.json, turtle: valParms.shexr},
     {turtle: valParms.dataURL, jsonld: valParms.jsonld},
     loadOptions, undefined
   );
@@ -940,11 +965,12 @@ function getInvocation (parms: any) {
   }
   function shexFileArg (u: string) { return u ? "-x "+shortenFile(u) : ''; }
   function jsonFileArg (u: string) { return u ? "-j "+shortenFile(u) : ''; }
+  function shexrFileArg (u: string) { return u ? "-r "+shortenFile(u) : ''; }
   function dataFileArg (u: string) { return u ? "-d "+shortenFile(u) : ''; }
   function jsonldFileArg (u: string) { return u ? "-l "+shortenFile(u) : ''; }
   const res = [Path.relative(process.cwd(), Argv1),
              parms.schemaURL.map(shexFileArg).join(' '),
-             parms.json.map(jsonFileArg).join(' '),
+             parms.json.map(jsonFileArg).concat((parms.shexr || []).map(shexrFileArg)).join(' '),
              parms.dataURL.map(dataFileArg).join(' '),
              parms.jsonld.map(jsonldFileArg).join(' '),
              parms.shape ? "-s " + parms.shape : '',
@@ -1003,6 +1029,14 @@ async function runValidator (db: any, shapeMap: any, schema: any, options: any, 
   Object.keys(extensions).forEach(function (ext) {
     extensions[ext].register(validator, {ShExTerm});
   });
+  // An extension whose actions answer with promises (extension-shacl-sparql asks
+  // a query engine) says so, and gets the resumable driver that waits for
+  // them.  Everything else keeps the synchronous one, which costs nothing
+  // per node.
+  const asynchronous = Object.values(extensions).some((ext: any) => ext.asynchronous === true);
+  const validate = async (map: any) => asynchronous
+        ? validator.validateShapeMapAsync(map)
+        : validator.validateShapeMap(map);
 
   if (cmds["dry-run"])
     return 0;
@@ -1010,7 +1044,7 @@ async function runValidator (db: any, shapeMap: any, schema: any, options: any, 
   // run validator
   const res = cmds.grep
       ? await grep(shapeMap)
-      : resultMapToShapeExprTest(validator.validateShapeMap(shapeMap));
+      : resultMapToShapeExprTest(await validate(shapeMap));
 
   Object.keys(extensions).forEach(function (ext) {
     extensions[ext].done(validator);
@@ -1041,16 +1075,16 @@ async function runValidator (db: any, shapeMap: any, schema: any, options: any, 
   }
 
   async function grep (fixedMap: any): Promise<any> {
-    const passes = fixedMap.reduce((acc: any, row: any) => {
+    let passes: any[] = [];
+    for (const row of fixedMap) {
       if (cmds.verbose)
         process.stdout.write('checking ' + JSON.stringify(row))
-      const res = resultMapToShapeExprTest(validator.validateShapeMap([row]));
+      const res = resultMapToShapeExprTest(await validate([row]));
       if (cmds.verbose)
         process.stdout.write(' -> ' + !('errors' in res) + "\n")
-      return "errors" in res
-        ? acc
-        : acc.concat(cmds.list ? row.node : res);
-    }, []);
+      if (!("errors" in res))
+        passes = passes.concat(cmds.list ? row.node : res);
+    }
     return cmds.list
       ? passes
     :passes.length > 1
@@ -1072,6 +1106,13 @@ async function loadRDFmanifest (cmds: Cmds) {
       {turtle: cmds["turtle-manifest"] || [], jsonld: cmds["jsonld-manifest"] || []},
       SchemaOptions, undefined
     );
+    const manifestUrl = ((cmds["turtle-manifest"] || []).concat(cmds["jsonld-manifest"] || []))[0];
+    if (loaded.data.getQuads(null, mf+"action", null).length === 0) {
+      // not the test-suite format: an examples manifest as RDF (the graph
+      // tools/yamlld-to-nested-turtle.js writes), read back by predicate
+      const entries = await Manifest.entriesFromGraph(loaded.data, {loadContext});
+      return await runExampleEntries(entries, urlOf(manifestUrl), cmds);
+    }
     const testNodes = cmds["test-name"].length ?
         cmds["test-name"].reduce((ret: any[], testName) => {
           const pattern = RegExp(testName);
@@ -1134,9 +1175,131 @@ function injectCertainCommandLineArgs (run: any, cmds: Cmds) {
 }
 
 function relUrlOrFile (rel: string, base: string) {
+  if (rel.match(/^[a-z]+:\/\//))
+    return rel; // already absolute (an RDF manifest's resolved IRIs)
   if (base.match(/^[a-z]+:\/\//))
     return new URL(rel, base).href;
   return Path.join(base, base.endsWith('/') ? '.' : '..', rel);
+}
+
+/** a manifest's location as a URL, for resolving what it refers to */
+function urlOf (fileOrUrl: string): string {
+  return fileOrUrl.match(/^[a-z]+:\/\//) ? fileOrUrl : Url.pathToFileURL(Path.resolve(fileOrUrl)).href;
+}
+
+/** "does this URL name a resource?" -- @shexjs/manifest's probe, which
+ * settles whether an entry's `schema` (or data, queryMap, overlay) is a
+ * reference to rename `schemaURL` or the document's own text */
+async function resourceExists (url: string): Promise<boolean> {
+  try {
+    await ShExNode.GET(url);
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
+
+/** a context document by URL, for @shexjs/manifest's graph reader to
+ * spell a vocabulary's attributes the way its YAML writes them: the known
+ * roll-up first, then fetched */
+async function loadContext (url: string): Promise<any> {
+  return Manifest.loadContext(url, async (u: string) => (await ShExNode.GET(u)).text);
+}
+
+const arrayOf = (v: any): any[] => Array.isArray(v) ? v : [v];
+
+/** run an examples manifest's entries (the shape @shexjs/manifest gives,
+ * whether the manifest was YAML, JSON or RDF): each becomes a validation
+ * like a command line's, documents named by `x` as text and by `xURL` by
+ * reference, resolved against the manifest */
+async function runExampleEntries (d: any[], manifestUrl: string, cmds: Cmds) {
+  d = d.map((x: any) => injectCertainCommandLineArgs(x, cmds));
+
+  if (cmds["test-name"].length) // Include only tests listed in --test-name.
+    d = d.filter(function (elt: any) {
+      return cmds["test-name"].reduce(function (ret: any, n) {
+        const pattern = RegExp(n);
+        const name = "name" in elt
+              ? elt.name
+              : "".concat(elt.schemaLabel || '', '/', elt.dataLabel || '');
+        return ret || name.match(pattern);
+      }, false);
+    });
+
+  for (const elt of d) {
+    // change .shex as found in test manifest to .schema as found in demo manifests
+    if ("shex" in elt) {
+      elt["schema"] = elt["shex"]
+      delete elt["shex"];
+    }
+    if ("queryMapURL" in elt) {
+      elt["mapURL"] = elt["queryMapURL"]
+      delete elt["queryMapURL"];
+    }
+
+    // x holds a document's text and xURL says where it is; @shexjs/manifest
+    // has settled which is which (probing, for an old manifest that wrote a
+    // URL under x).  Both become the URL list the validator takes, text as
+    // {text, url: the manifest}.
+    for (const pair of [{text: "schema", asUrl: "schemaURL"},
+                        {text: "data"  , asUrl: "dataURL"  }]) {
+      const texts: string[] = pair.text in elt ? arrayOf(elt[pair.text]) : [];
+      const urls: string[] = pair.asUrl in elt ? arrayOf(elt[pair.asUrl]) : [];
+      delete elt[pair.text];
+      // a reference without an extension (the conformance suite's
+      // `../schemas/1dot`) is read in the first of its representations that
+      // is there: .shex, .json, .ttl, in that order
+      let found: string[] = await Promise.all(urls.map(async (u: string) =>
+        Manifest.representations(u).length > 1
+          ? (await Manifest.resolveRepresentation(u, resourceExists, manifestUrl)) || u
+          : u));
+      if (pair.text === "schema") {
+        // a ShExJ representation is loaded as the schema's JSON
+        const json = found.filter(u => /\.json$/.test(u));
+        if (json.length)
+          elt.json = arrayOf(elt.json || []).concat(json);
+        found = found.filter(u => !/\.json$/.test(u));
+        // a Turtle one as ShExR -- the schema may be one node, named by a
+        // fragment, of a document that is also the manifest and the data
+        const turtle = found.filter(u => /\.ttl(#.*)?$/.test(u));
+        if (turtle.length)
+          elt.shexr = arrayOf(elt.shexr || []).concat(turtle.map(u => relUrlOrFile(u, manifestUrl)));
+        found = found.filter(u => !turtle.includes(u));
+      }
+      elt[pair.asUrl] = (texts.map(text => ({ text, url: manifestUrl })) as any[])
+        .concat(found.map(u => relUrlOrFile(u, manifestUrl)));
+    }
+    // ShExJ and JSON-LD, which nothing probes: text if it has whitespace or
+    // a bracket, else a reference
+    ["json", "jsonld"].forEach(key => {
+      elt[key] = key in elt
+        ? arrayOf(elt[key]).map((text: string) => /[ <>]/.test(text) ? { text, url: manifestUrl } : relUrlOrFile(text, manifestUrl))
+        : [];
+    });
+
+    // Command like arguments override *each* manifest entry.
+    ["node", "shape", "queryMap", "mapURL"].forEach(function (attr) {
+      if (attr in cmds)
+        elt[attr] = cmds[attr];
+    });
+
+    // Resolve URL parameters.
+    ["mapURL"].forEach(function (attr) {
+      if (attr in elt) {
+        elt[attr] = relUrlOrFile(elt[attr], manifestUrl)
+      }
+    });
+
+    elt.schemaOptions = Object.assign({}, SchemaOptions);
+    if ("options" in elt) {
+      elt.validatorOptions = elt.options;
+      delete elt.options;
+    } else
+      elt.validatorOptions = ValidatorOptions;
+    if ("result" in elt && elt.result !== null && typeof elt.result !== "boolean")
+      elt.result = relUrlOrFile(elt.result, manifestUrl);
+  }
+  return await queueTests(d, cmds);
 }
 
 function loadJSONmanifest (jsonManifests: string[], parser: (text: string) => any, cmds: Cmds) {
@@ -1148,100 +1311,36 @@ function loadJSONmanifest (jsonManifests: string[], parser: (text: string) => an
       let d = parser(p.text);
 
         // normalize the input
-        if (!Array.isArray(d)) {
-          if ("@graph" in d) // Extract from the JSON-LD manifest format.
-            d = d["@graph"][0].entries.map(function (t: any) {
-              const options = Object.assign({}, ValidatorOptions);
-              (t.trait || []).forEach(function (tStr: string) {
-                tStr = tStr.substr(0, 1).toLowerCase() + tStr.substr(1);
-                if (tStr in TraitToOption)
-                  options[TraitToOption[tStr]] = tStr;
-              });
-              return Object.assign(
-                { name: t.name,
-                  schemaURL: t.action.schema,
-                  dataURL: t.action.data,
-                  options: options },
-                "shape" in t.action ? {shape: t.action.shape} : {},
-                "focus" in t.action ? {node: t.action.focus} : {},
-                "map" in t.action ? {queryMap: t.action.map} : {}
-              );
+        if (!Array.isArray(d) && "@graph" in d) { // Extract from the JSON-LD manifest format.
+          d = d["@graph"][0].entries.map(function (t: any) {
+            const options = Object.assign({}, ValidatorOptions);
+            (t.trait || []).forEach(function (tStr: string) {
+              tStr = tStr.substr(0, 1).toLowerCase() + tStr.substr(1);
+              if (tStr in TraitToOption)
+                options[TraitToOption[tStr]] = tStr;
             });
-          else // Hopefully an object like { schemaURL: "t.shex" , shape: "S", dataURL: "t.ttl", "node": "s" }
-            d = [d];
+            return Object.assign(
+              { name: t.name,
+                schemaURL: t.action.schema,
+                dataURL: t.action.data,
+                options: options },
+              "shape" in t.action ? {shape: t.action.shape} : {},
+              "focus" in t.action ? {node: t.action.focus} : {},
+              "map" in t.action ? {queryMap: t.action.map} : {}
+            );
+          });
+        } else {
+          // an examples manifest: @shexjs/manifest brings whatever was deployed
+          // (the classic list, one entry, a test manifest's `shex`) up to the
+          // canonical YAML-LD form, settles x/xURL, and reads it -- plainly
+          // when that is its JSON-LD reading, through jsonld when it is not --
+          // into flat entries with the scopes flattened and plugins collected
+          d = await Manifest.readJson(d, {
+            base: urlOf(p.url), probe: resourceExists, loadContext,
+            jsonld: async () => require("jsonld"), // only for a document that is JSON-LD but not framed
+          });
         }
-
-        d = d.map((x: any) => injectCertainCommandLineArgs(x, cmds));
-
-        if (cmds["test-name"].length) // Include only tests listed in --test-name.
-          d = d.filter(function (elt: any) {
-            return cmds["test-name"].reduce(function (ret: any, n) {
-              const pattern = RegExp(n);
-              const name = "name" in elt
-                    ? elt.name
-                    : "".concat(elt.schemaLabel || '', '/', elt.dataLabel || '');
-              return ret || name.match(pattern);
-            }, false);
-          });
-
-        d.forEach(function (elt: any) {
-          // change .shex as found in test manifest to .schema as found in demo manifests
-          if ("shex" in elt) {
-            elt["schema"] = elt["shex"]
-            delete elt["shex"];
-          }
-          if ("queryMapURL" in elt) {
-            elt["mapURL"] = elt["queryMapURL"]
-            delete elt["queryMapURL"];
-          }
-
-          // Turn test manifest format into common ShEx manifest format.
-          ([{from: "schema", asText: "schemaP", mediaType: "text/shex"  , asUrl: "schemaURL"},
-            {from: "json"  , asText: "schemaP", mediaType: "text/json"  , asUrl: "json"},
-            {from: "data"  , asText: "dataP"  , mediaType: "text/turtle", asUrl: "dataURL"  },
-            {from: "jsonld", asText: "dataP"  , mediaType: "text/jsonld", asUrl: "jsonld"  }])
-            .forEach(pair => {
-              if (pair.from in elt) { // looks URL-ish
-                const values = Array.isArray(elt[pair.from])
-                      ? elt[pair.from]
-                      : [elt[pair.from]];
-                delete elt[pair.from];
-                elt[pair.asUrl] = values.map(
-                  (text: string) =>
-                    /[ <>]/.test(text)
-                    ? { text, /*mediaType: pair.mediaType,*/ url: p.url }
-                  : relUrlOrFile(text, p.url)
-                );
-              } else if (pair.asUrl in elt) {
-                elt[pair.asUrl] = [relUrlOrFile(elt[pair.asUrl], p.url)];
-              } else {
-                elt[pair.asUrl] = [];
-              }
-            });
-
-          // Command like arguments override *each* manifest entry.
-          ["node", "shape", "queryMap", "mapURL"].forEach(function (attr) {
-            if (attr in cmds)
-              elt[attr] = cmds[attr];
-          });
-
-          // Resolve URL parameters.
-          ["mapURL"].forEach(function (attr) {
-            if (attr in elt) {
-              elt[attr] = relUrlOrFile(elt[attr], p.url)
-            }
-          });
-
-          elt.schemaOptions = Object.assign({}, SchemaOptions);
-          if ("options" in elt) {
-            elt.validatorOptions = elt.options;
-            delete elt.options;
-          } else
-            elt.validatorOptions = ValidatorOptions;
-          if ("result" in elt && elt.result !== null && typeof elt.result !== "boolean")
-            elt.result = relUrlOrFile(elt.result, p.url);
-        });
-        return await queueTests(d, cmds);
+        return await runExampleEntries(d, urlOf(p.url), cmds);
     } catch (e: any) {
       console.error(`failed to ${curAct} json manifest: ` + (e.stack || e));
       return errorCode;

@@ -2,7 +2,7 @@
  * The app page under jsdom, booted the way every browser suite boots it.
  *
  *   const Harness = require("./harness");
- *   ({dom, $, shared} = await Harness.boot("packages/shex-webapp/doc/shex-simple.html", "?editors=1"));
+ *   ({dom, $, shared} = await Harness.boot("packages/shex-webapp/doc/shex.html", "?editors=1"));
  *   $("#validate").trigger("click");
  *   await shared.promise;               // the app's settled(): everything it started
  *
@@ -41,8 +41,9 @@ const jsdom = require("jsdom");
 const {makeWorkerClass} = require("./fakeWorker");
 
 const ROOT = Path.join(__dirname, "../../..");
+const {testPort} = require("../../../tools/testPorts");
 const [[RepoServer]] = require("../../../tools/testServer")
-      .startServer([{url: "http://localhost:9999/shex.js/", fromDir: ROOT}]);
+      .startServer([{url: `http://localhost:${testPort(9999)}/shex.js/`, fromDir: ROOT}]);
 
 /** subresources jsdom would fetch from the network, served from a local copy */
 const StaticResources = {
@@ -60,7 +61,7 @@ const ResourceConfig = {
 };
 
 /**
- * @param page repo-relative path of the page (packages/shex-webapp/doc/shex-simple.html)
+ * @param page repo-relative path of the page (packages/shex-webapp/doc/shex.html)
  * @param search the query string, "?" included
  * @param options.worker `true` or `[{prefix, dir}]`: give the page a fake Worker
  * @param options.trust origins whose plugins load without asking
@@ -106,8 +107,8 @@ async function boot (page, search = "", options = {}) {
   const shared = await new Promise((resolve, reject) => {
     dom.window._testCallback = parm => parm instanceof Error ? reject(parm) : resolve(parm);
   });
-  await shared.promise;               // drag-and-drop init + search-parameter loads
-  return {dom, window: dom.window, $: dom.window.$, shared, app: shared.app, errors};
+  const {loads} = await shared.promise; // drag-and-drop init + search-parameter loads
+  return {dom, window: dom.window, $: dom.window.$, shared, app: shared.app, errors, loads};
 }
 
 /** pick a schema entry and a data entry by their labels in the manifest lists */

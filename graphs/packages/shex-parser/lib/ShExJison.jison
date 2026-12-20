@@ -449,6 +449,7 @@ shexDoc:
           shexj._sourceMap = yy._sourceMap;
           shexj._locations = yy.locations;
           shexj._exprLocations = yy._exprLocations;
+          shexj._shapeExprLocations = yy._shapeExprLocations;
         }
         return shexj;
       }
@@ -580,7 +581,7 @@ _O_QshapeExpression_E_Or_QshapeRef_E_Or_QIT_EXTERNAL_E_C:
 shapeExpression:
       _QIT_NOT_E_Opt shapeAtomNoRef _QshapeOr_E_Opt	{
         if ($1)
-          $2 = { type: "ShapeNot", "shapeExpr": nonest($2) };	// t: 1NOTNOTIRI
+          $2 = yy.addShapeExprLocation({ type: "ShapeNot", "shapeExpr": nonest($2) }, @1, @2);	// t: 1NOTNOTIRI
         if ($3) { // If there were disjuncts or conjuncts,
           //           shapeOr will have $3.set needsAtom.
           //           Prepend $3.needsAtom with $2.
@@ -595,20 +596,20 @@ shapeExpression:
             $3.needsAtom.unshift(nonest($2)); // t: focusbnode0ORfocusPattern0
           }
           delete $3.needsAtom;
-          $$ = $3;	// t: 1NOT_literalANDvs_
+          $$ = yy.addShapeExprLocation($3, $1 ? @1 : @2, @$);	// t: 1NOT_literalANDvs_
         } else {
           $$ = $2;	// t: 0
         }
       }
     | IT_NOT shapeRef _QshapeOr_E_Opt	{
-        $2 = { type: "ShapeNot", "shapeExpr": nonest($2) }	// t: focusNOTRefOR1dot !!! opt
+        $2 = yy.addShapeExprLocation({ type: "ShapeNot", "shapeExpr": nonest($2) }, @1, @2)	// t: focusNOTRefOR1dot !!! opt
         if ($3) { // If there were disjuncts,
           //           shapeOr will have $3.set needsAtom.
           //           Prepend $3.needsAtom with $2.
           //           Note that $3 may be a ShapeOr or a ShapeAnd.
           $3.needsAtom.unshift(nonest($2));
           delete $3.needsAtom;
-          $$ = $3;	// t: focusNOTRefOR1dot
+          $$ = yy.addShapeExprLocation($3, @1, @$);	// t: focusNOTRefOR1dot
         } else {
           $$ = $2;	// t: TwoNegation
         }
@@ -616,7 +617,7 @@ shapeExpression:
     | shapeRef shapeOr	{
         $2.needsAtom.unshift(nonest($1));
         delete $2.needsAtom;
-        $$ = $2; // { type: "ShapeOr", "shapeExprs": [$1].concat($2) };
+        $$ = yy.addShapeExprLocation($2, @1, @$); // { type: "ShapeOr", "shapeExprs": [$1].concat($2) };
       }	// t: 1val1vExprRefAND3
     ;
 
@@ -673,7 +674,7 @@ _Q_O_QIT_OR_E_S_QshapeAnd_E_C_E_Star:
     ;
 
 inlineShapeOr:
-      inlineShapeAnd _Q_O_QIT_OR_E_S_QinlineShapeAnd_E_C_E_Star	-> shapeJunction("ShapeOr", $1, $2) // t: 1dot
+      inlineShapeAnd _Q_O_QIT_OR_E_S_QinlineShapeAnd_E_C_E_Star	-> yy.addShapeExprLocation(shapeJunction("ShapeOr", $1, $2), @1, @$) // t: 1dot
     ;
 
 _O_QIT_OR_E_S_QinlineShapeAnd_E_C:
@@ -686,7 +687,7 @@ _Q_O_QIT_OR_E_S_QinlineShapeAnd_E_C_E_Star:
     ;
 
 shapeAnd:
-      shapeNot _Q_O_QIT_AND_E_S_QshapeNot_E_C_E_Star	-> shapeJunction("ShapeAnd", $1, $2)	// t: focusbnode0ORfocusPattern0
+      shapeNot _Q_O_QIT_AND_E_S_QshapeNot_E_C_E_Star	-> yy.addShapeExprLocation(shapeJunction("ShapeAnd", $1, $2), @1, @$)	// t: focusbnode0ORfocusPattern0
     ;
 
 _Q_O_QIT_AND_E_S_QshapeNot_E_C_E_Star:
@@ -695,7 +696,7 @@ _Q_O_QIT_AND_E_S_QshapeNot_E_C_E_Star:
     ;
 
 inlineShapeAnd:
-      inlineShapeNot _Q_O_QIT_AND_E_S_QinlineShapeNot_E_C_E_Star	-> shapeJunction("ShapeAnd", $1, $2)	// t: 1iriRef1
+      inlineShapeNot _Q_O_QIT_AND_E_S_QinlineShapeNot_E_C_E_Star	-> yy.addShapeExprLocation(shapeJunction("ShapeAnd", $1, $2), @1, @$)	// t: 1iriRef1
     ;
 
 _O_QIT_AND_E_S_QinlineShapeNot_E_C:
@@ -708,7 +709,7 @@ _Q_O_QIT_AND_E_S_QinlineShapeNot_E_C_E_Star:
     ;
 
 shapeNot:
-      _QIT_NOT_E_Opt shapeAtom	-> $1 ? { type: "ShapeNot", "shapeExpr": nonest($2) } : $2 // t: 1val1vExprRefAND3 : OneNegation
+      _QIT_NOT_E_Opt shapeAtom	-> $1 ? yy.addShapeExprLocation({ type: "ShapeNot", "shapeExpr": nonest($2) }, @1, @$) : $2 // t: 1val1vExprRefAND3 : OneNegation
     ;
 
 _QIT_NOT_E_Opt:
@@ -717,15 +718,15 @@ _QIT_NOT_E_Opt:
     ;
 
 inlineShapeNot:
-      _QIT_NOT_E_Opt inlineShapeAtom	-> $1 ? { type: "ShapeNot", "shapeExpr": nonest($2) } /* t: 1NOTNOTdot, 1NOTNOTIRI, 1NOTNOTvs */ : $2 // t: 1NOTIRI : 1dot
+      _QIT_NOT_E_Opt inlineShapeAtom	-> $1 ? yy.addShapeExprLocation({ type: "ShapeNot", "shapeExpr": nonest($2) }, @1, @$) /* t: 1NOTNOTdot, 1NOTNOTIRI, 1NOTNOTvs */ : $2 // t: 1NOTIRI : 1dot
     ;
 
 shapeAtom:
       nonLitNodeConstraint _QshapeOrRef_E_Opt	
-        -> $2 ? { type: "ShapeAnd", shapeExprs: [ extend({ type: "NodeConstraint" }, $1), $2 ] } : $1 // t: focusbnode0ORfocusPattern0 : focusvsANDIRI
+        -> $2 ? yy.addShapeExprLocation({ type: "ShapeAnd", shapeExprs: [ yy.sameShapeExprLocation(extend({ type: "NodeConstraint" }, $1), $1), $2 ] }, @1, @$) : $1 // t: focusbnode0ORfocusPattern0 : focusvsANDIRI
     | litNodeConstraint	// t: 1NOT_literalANDvs_
     | shapeOrRef _QnonLitNodeConstraint_E_Opt	
-        -> $2 ? shapeJunction("ShapeAnd", $1, [$2]) /* t: 1dotRef1 */ : $1 // t: @@ : 1val1vExprRefAND3
+        -> $2 ? yy.addShapeExprLocation(shapeJunction("ShapeAnd", $1, [$2]), @1, @$) /* t: 1dotRef1 */ : $1 // t: @@ : 1val1vExprRefAND3
     | '(' shapeExpression ')'	-> Object.assign($2, {nested: true}) // t: NOT1dotOR2dotX3
     | '.'	-> yy.EmptyShape // t: @@
     ;
@@ -742,17 +743,17 @@ _QnonLitNodeConstraint_E_Opt:
 
 shapeAtomNoRef:
       nonLitNodeConstraint _QshapeOrRef_E_Opt	
-        -> $2 ? { type: "ShapeAnd", shapeExprs: [ extend({ type: "NodeConstraint" }, $1), $2 ] } : $1 // t: 0focusIRI : 1NOTNOTIRI
+        -> $2 ? yy.addShapeExprLocation({ type: "ShapeAnd", shapeExprs: [ yy.sameShapeExprLocation(extend({ type: "NodeConstraint" }, $1), $1), $2 ] }, @1, @$) : $1 // t: 0focusIRI : 1NOTNOTIRI
     | litNodeConstraint	// t: 1val1refvsMinusiri3
     | shapeDefinition _QnonLitNodeConstraint_E_Opt	
-	-> $2 ? shapeJunction("ShapeAnd", $1, [$2]) : $1	 // t: @@ : 0 // 1dotRef1 -- use _QnonLitNodeConstraint_E_Opt like below?
+	-> $2 ? yy.addShapeExprLocation(shapeJunction("ShapeAnd", $1, [$2]), @1, @$) : $1	 // t: @@ : 0 // 1dotRef1 -- use _QnonLitNodeConstraint_E_Opt like below?
     | '(' shapeExpression ')'	-> Object.assign($2, {nested: true}) // t: NOT1dotOR2dotX3
     | '.'	-> yy.EmptyShape // t: 1NOTNOTdot
     ;
 
 inlineShapeAtom:
       nonLitInlineNodeConstraint _QinlineShapeOrRef_E_Opt	
-        -> $2 ? { type: "ShapeAnd", shapeExprs: [ extend({ type: "NodeConstraint" }, $1), $2 ] } : $1 // t: 1iriRef1 : 1iri
+        -> $2 ? yy.addShapeExprLocation({ type: "ShapeAnd", shapeExprs: [ yy.sameShapeExprLocation(extend({ type: "NodeConstraint" }, $1), $1), $2 ] }, @1, @$) : $1 // t: 1iriRef1 : 1iri
     | litInlineNodeConstraint	// t: 1literal
     | inlineShapeOrRef _QnonLitInlineNodeConstraint_E_Opt	
         -> $2 ? { type: "ShapeAnd", shapeExprs: [ extend({ type: "NodeConstraint" }, $1), $2 ] } : $1 // t: @@ : 1dotRef1
@@ -815,17 +816,17 @@ nonLitNodeConstraint:
     ;
 
 litInlineNodeConstraint:
-      IT_LITERAL _QxsFacet_E_Star	-> extend({ type: "NodeConstraint", nodeKind: "literal" }, $2) // t: 1literal
+      IT_LITERAL _QxsFacet_E_Star	-> yy.addShapeExprLocation(extend({ type: "NodeConstraint", nodeKind: "literal" }, $2), @1, @$) // t: 1literal
     | datatype _QxsFacet_E_Star	{
         if (numericDatatypes.indexOf($1) === -1)
           numericFacets.forEach(function (facet) {
             if (facet in $2) // 1unknowndatatypeMaxInclusive
               yy.error(new Error("Parse error: facet " + facet + " not allowed for unknown datatype " + $1));
           });
-        $$ = extend({ type: "NodeConstraint", datatype: $1 }, $2) // t: 1datatype
+        $$ = yy.addShapeExprLocation(extend({ type: "NodeConstraint", datatype: $1 }, $2), @1, @$) // t: 1datatype
       }
-    | valueSet _QxsFacet_E_Star	-> { type: "NodeConstraint", values: $1 } // t: 1val1IRIREF
-    | _QnumericFacet_E_Plus	-> extend({ type: "NodeConstraint"}, $1) // @@
+    | valueSet _QxsFacet_E_Star	-> yy.addShapeExprLocation({ type: "NodeConstraint", values: $1 }, @1, @$) // t: 1val1IRIREF
+    | _QnumericFacet_E_Plus	-> yy.addShapeExprLocation(extend({ type: "NodeConstraint"}, $1), @1, @$) // @@
     ;
 
 _QxsFacet_E_Star:
@@ -850,8 +851,8 @@ _QnumericFacet_E_Plus:
 
 nonLitInlineNodeConstraint:
       nonLiteralKind _QstringFacet_E_Star	
-        -> extend({ type: "NodeConstraint" }, $1, $2 ? $2 : {}) // t: 1iriPattern
-    | _QstringFacet_E_Plus	-> extend({ type: "NodeConstraint" }, $1) // t: 1Length
+        -> yy.addShapeExprLocation(extend({ type: "NodeConstraint" }, $1, $2 ? $2 : {}), @1, @$) // t: 1iriPattern
+    | _QstringFacet_E_Plus	-> yy.addShapeExprLocation(extend({ type: "NodeConstraint" }, $1), @1, @$) // t: 1Length
     ;
 
 _QstringFacet_E_Star:
@@ -929,7 +930,7 @@ numericLength:
 
 shapeDefinition:
       inlineShapeDefinition _Qannotation_E_Star semanticActions	{ // t: 1dotExtend3
-        $$ = $1 === yy.EmptyShape ? { type: "Shape" } : $1; // t: @@ : 1dot
+        $$ = $1 === yy.EmptyShape ? yy.addShapeExprLocation({ type: "Shape" }, @1, @1) : $1; // t: @@ : 1dot
         if ($2.length) { $$.annotations = $2; } // t: 1dotShapeAnnotIRIREF : 0
         if ($3) { $$.semActs = $3.semActs; } // t: 1dotShapeCode1 : 0
       }
@@ -940,7 +941,7 @@ inlineShapeDefinition:
         const exprObj = $3 ? { expression: $3 } : yy.EmptyObject; // t: 1dot : 1focusMissingRefdot
         $$ = (exprObj === yy.EmptyObject && $1 === yy.EmptyObject)
 	  ? yy.EmptyShape
-	  : extend({ type: "Shape" }, exprObj, $1); // t: @@ : 1dot
+	  : yy.addShapeExprLocation(extend({ type: "Shape" }, exprObj, $1), $1 === yy.EmptyObject ? @2 : @1, @4); // t: @@ : 1dot
       }
     ;
 
