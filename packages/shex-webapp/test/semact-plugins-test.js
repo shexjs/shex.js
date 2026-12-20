@@ -48,7 +48,7 @@ if (!TEST_browser) {
    [{app: "shex.html", search: "?editors=1", options: undefined},
     // the worker flavour: the handler registers over there, and the worker
     // thread awaits every plugin's `ready` before serving any request
-    {app: "shex.html?worker=1", search: "?editors=1&worker=1", options: {worker: true}},
+    {app: "shex.html?executor=worker", search: "?editors=1&executor=worker", options: {worker: true}},
    ].forEach(({app, search, options}) =>
     describe(`${app} with the ${label} extension's manifest`, function () {
       this.timeout(20000);

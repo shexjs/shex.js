@@ -13,12 +13,12 @@ package's manifest.
 
 | parameter | values | meaning |
 | --- | --- | --- |
-| `worker=1` | | validate in a Web Worker rather than on the page's thread: the page stays responsive, and a validation can be interrupted |
+| `executor=` | `worker` *(default)*, `simple` | where validation runs: in a Web Worker (the page stays responsive, and a validation can be interrupted), or on the page's own thread. The select beside the page's title switches it live. `worker=1` in an old link means the default |
 | `editors=` | *(default)*, `textarea` | the language-aware editors, or plain textareas. `editors=1` in an old link means the default |
 | `regexpEngine=` | `eval-threaded-nerr` *(default, thorough)*, `eval-simple-1err` *(fast)* | which matcher: every way a shape could match, or the first error |
 
 Examples:
-[`?worker=1`](https://shex.js.org/packages/shex-webapp/doc/shex.html?worker=1),
+[`?executor=simple`](https://shex.js.org/packages/shex-webapp/doc/shex.html?executor=simple),
 [`?editors=textarea`](https://shex.js.org/packages/shex-webapp/doc/shex.html?editors=textarea).
 
 ## What it opens on
@@ -69,7 +69,7 @@ Example: [`?interface=minimal`](https://shex.js.org/packages/shex-webapp/doc/she
 
 The page was `shex-simple.html` until 2026, and that URL still answers: it
 redirects to `shex.html` with the same query string and hash.
-`shex-worker.html` redirects to `shex.html?worker=1`, and
+`shex-worker.html` redirects to `shex.html?executor=worker`, and
 `packages/extension-map/doc/shexmap-simple.html` and `shexmap-worker.html`
 to `shex.html` with the ShExMap plugin and its manifest, every parameter
 they were given carried along.

@@ -1258,7 +1258,7 @@ if (!TEST_browser) {
           + "&manifestURL=" + encodeURIComponent("../../extension-map/examples/manifest.json");
     let dom, $, shared;
     before(async function () {
-      ({dom, $, shared} = await Harness.boot(page, "?editors=1&worker=1" + asShExMap, {worker: true}));
+      ({dom, $, shared} = await Harness.boot(page, "?editors=1&executor=worker" + asShExMap, {worker: true}));
     });
     after(function () { if (dom) dom.window.close(); });
 

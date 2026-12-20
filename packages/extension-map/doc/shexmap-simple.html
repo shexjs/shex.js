@@ -12,7 +12,8 @@
       // it keeps working: whatever it was asked for goes along.
       redirectToPlugin("../../shex-webapp/doc/shex.html",
                        "./ShExMapPlugin.js",
-                       "../examples/manifest.json");
+                       "../examples/manifest.json",
+                       {executor: "simple"}); // the page's own thread, as it always was
     </script>
   </head>
   <body>

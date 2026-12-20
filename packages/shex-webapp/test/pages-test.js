@@ -24,11 +24,11 @@ const shared = "shex-app.css";
 const pages = [
   {file: "../doc/shex.html", href: shared},
 ];
-// the map pages, redirecting to the app page with ShExMap; the worker one
-// says worker=1, as the app's own old worker page does
+// the map pages, redirecting to the app page with ShExMap; each says where
+// it validates, as the app's own old worker page does
 const redirects = [
-  {file: "../../extension-map/doc/shexmap-simple.html", to: "shex.html"},
-  {file: "../../extension-map/doc/shexmap-worker.html", to: "shex.html", worker: true},
+  {file: "../../extension-map/doc/shexmap-simple.html", to: "shex.html", executor: "simple"},
+  {file: "../../extension-map/doc/shexmap-worker.html", to: "shex.html", executor: "worker"},
 ];
 const read = f => Fs.readFileSync(Path.join(__dirname, f), "utf8");
 
@@ -95,19 +95,18 @@ describe("the app pages", () => {
    * were asked for.  A parameter is relative to the page it was written
    * for, so the redirect makes URLs absolute on the way. */
   it("should redirect the map pages to an app page with the plugin", () => {
-    for (const {file, to, worker} of redirects) {
+    for (const {file, to, executor} of redirects) {
       const text = read(file);
       expect(text, file).to.include('redirectToPlugin("../../shex-webapp/doc/' + to + '"');
       expect(text, file + " names ShExMap").to.include('"./ShExMapPlugin.js"');
       expect(text, file + " keeps the manifest it always opened with")
         .to.include('"../examples/manifest.json"');
-      expect(text.includes('{worker: "1"}'), file + (worker ? " asks for the worker" : " does not"))
-        .to.equal(!!worker);
+      expect(text, file + " says where it validates").to.include(`{executor: "${executor}"}`);
     }
   });
 
   /* shex-worker.html is a published URL too; the worker app is the one
-   * page with ?worker=1, and whatever the old page was asked for carries. */
+   * page with ?executor=worker, and whatever the old page was asked for carries. */
   /** where one of the app's own old pages sends a reader who arrived with `search` */
   function oldPage (page, search, hash = "") {
     const from = "http://x.example/packages/shex-webapp/doc/" + page;
@@ -119,10 +118,10 @@ describe("the app pages", () => {
     return new URL(sandbox.went);
   }
 
-  it("should redirect the old worker page to the app page with worker=1", () => {
+  it("should redirect the old worker page to the app page with executor=worker", () => {
     const to = oldPage("shex-worker.html", "?editors=1&manifestURL=..%2Fexamples%2Fmanifest.yaml");
     expect(to.pathname).to.equal("/packages/shex-webapp/doc/shex.html");
-    expect(to.searchParams.get("worker")).to.equal("1");
+    expect(to.searchParams.get("executor")).to.equal("worker");
     expect(to.searchParams.get("editors"), "carried").to.equal("1");
     expect(to.searchParams.get("manifestURL"), "as written: same directory").to.equal("../examples/manifest.yaml");
   });
@@ -130,9 +129,9 @@ describe("the app pages", () => {
   /* shex-simple.html was the page's name for years, so every link to it
    * still works: the same directory, the same parameters, the same hash. */
   it("should redirect the old page name to the app page, as asked", () => {
-    const to = oldPage("shex-simple.html", "?worker=1&manifestURL=..%2Fexamples%2Fmanifest.yaml", "#results");
+    const to = oldPage("shex-simple.html", "?executor=simple&manifestURL=..%2Fexamples%2Fmanifest.yaml", "#results");
     expect(to.pathname).to.equal("/packages/shex-webapp/doc/shex.html");
-    expect(to.search).to.equal("?worker=1&manifestURL=..%2Fexamples%2Fmanifest.yaml");
+    expect(to.search).to.equal("?executor=simple&manifestURL=..%2Fexamples%2Fmanifest.yaml");
     expect(to.hash).to.equal("#results");
     expect(oldPage("shex-simple.html", "").href).to.equal("http://x.example/packages/shex-webapp/doc/shex.html");
   });

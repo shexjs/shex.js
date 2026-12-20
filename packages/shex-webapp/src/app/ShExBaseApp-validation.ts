@@ -11,7 +11,7 @@
 /** What this file adds to the app, declared here since the methods are
  * mixed in rather than written in the class body. */
 interface ShExBaseApp {
-  /** what the concrete app provides (ShExApp, ShExInWorkerApp): the validator to run */
+  /** what the concrete app provides (ShExApp): the validator to run, in the page or in the worker */
   // TODO(B1): callValidator passes a renderer too, which no getValidator reads (each makes its own)
   getValidator (loaded: any, base: string, inputData: any, _renderer?: ShExResultsRenderer): DirectShExValidator | RemoteShExValidator;
   fixValidationShapeMapEntry (node: any, shape: any): any;

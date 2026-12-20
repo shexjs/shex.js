@@ -163,8 +163,21 @@ from disk.
 
 ## Debugger and workers
 
-- `?worker=1` makes the app validate in `ShExWorkerThread.js`
-  (`WorkerUrl`). `ShExWorker` is `null` without it.
+- **Where validation runs is a live choice**: the `#executor` select in the
+  title (`?executor=worker`, the default, or `?executor=simple`). The page
+  head starts `ShExWorker` (`ShExWorkerThread.js`, `WorkerUrl`) unless the
+  URL says `simple`. `setExecutor()` makes the global agree with the select
+  after that: it starts a worker, or aborts any `WorkerTask.current` and
+  terminates the worker, leaving `ShExWorker = null`. There is one app class,
+  `ShExApp`. Its `remote` getter reads `ShExWorker`, and `getValidator`
+  makes a `RemoteShExValidator` or a `DirectShExValidator` accordingly, so
+  code that needs to know asks `this.remote` at call time (ShExMap's
+  materializer does). The old `?worker=1` means the default. Without
+  `Worker` (jsdom unless a suite boots with `{worker: true}`), the page
+  falls back to `simple` and disables the worker option.
+- The editors are a live choice too: the controls menu's `#editors` select
+  (`?editors=textarea` for plain textareas; the language-aware editors are
+  the default) calls `setEditors()`.
 - Live whole-validation stepping (🐞▶, `#debugValidateLive`) runs in a
   **dedicated** `new Worker(WorkerUrl)`, the same `ShExWorkerThread.js` and
   the same bundle (its `debugValidate` case). There's no separate debugger
@@ -182,9 +195,10 @@ These are published URLs, kept as redirects to `shex.html`:
 - `extension-map/doc/shexmap-simple.html` and `shexmap-worker.html` call
   `redirectToPlugin(...)` (`redirect-to-plugin.js`). It adds
   `plugin=<absolute ShExMapPlugin.js>` and a default `manifestURL`, makes
-  `plugin`/`*URL` params absolute, and sets `worker=1` for the worker page.
+  `plugin`/`*URL` params absolute, and sets `executor=worker` or
+  `executor=simple` for what the page's name promised.
 - `shex-webapp/doc/shex-simple.html` → `shex.html` (same query string and
-  hash), and `shex-worker.html` → `shex.html?worker=1`. The page was
+  hash), and `shex-worker.html` → `shex.html?executor=worker`. The page was
   `shex-simple.html` until 2026-09; both old names are published URLs.
 - The repo-root `doc/shex.html` is a legacy "has moved" page.
 
@@ -202,7 +216,7 @@ npm run serve -- --coi   # cross-origin isolated, for 🐞▶ live stepping
 
 Pages use relative paths across `packages/*`, so serve the **repo root**.
 `file://` and a server rooted at a package don't work. Useful query params:
-`?worker=1`, `?editors=textarea` (plain textareas), `?plugin=<url>`,
+`?executor=simple` (validate on the page's thread), `?editors=textarea` (plain textareas), `?plugin=<url>`,
 `?manifestURL=<url>`.
 
 ## Publishing (gh-pages)
@@ -224,7 +238,7 @@ working.
   `webapps-site.yml`, or it won't be published. (`tools/sync-webpacks.sh`
   then picks it up by itself.)
 - A new examples manifest needs a way in from `/index.html`: a link in a
-  box, or a box of its own (the shexjs-extensions skill has the checklist).
+  box (the shexjs-extensions skill has the checklist).
   Otherwise the site never shows it.
 - **A new or changed examples manifest is copied into
   `doc/tests-manifest.yaml`** by `node tools/aggregate-manifests.js` (its

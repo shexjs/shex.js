@@ -26,6 +26,9 @@
  * doc/); edit here and run `npm run build`.
  */
 class WorkerTask {
+    /** the task the worker is on, if any: a switch to the page's own thread
+     * (setExecutor) aborts it */
+    static { this.current = null; }
     constructor({ button, onCancel, abortText, request, handlers, workerUrl }) {
         this.button = button;
         this.restoreText = button.text();
@@ -41,6 +44,7 @@ class WorkerTask {
             this.button.addClass("stoppable").text("abort (ctl-enter)");
             this.button.off();
             this.button.on("click", (evt) => this.cancel(evt));
+            WorkerTask.current = this;
             ShExWorker.onmessage = (msg) => this.receive(msg);
             ShExWorker.postMessage(Object.assign({ plugins: pluginWorkerUrls() }, this.request));
         });
@@ -64,7 +68,10 @@ class WorkerTask {
     }
     /** the task is over: the worker's next message is nobody's, the button is itself again */
     finish() {
-        ShExWorker.onmessage = false;
+        if (WorkerTask.current === this)
+            WorkerTask.current = null;
+        if (ShExWorker)
+            ShExWorker.onmessage = false;
         this.button.removeClass("stoppable").text(this.restoreText);
         this.button.off("click");
         this.button.on("click", this.onCancel);

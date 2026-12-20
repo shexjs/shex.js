@@ -148,8 +148,8 @@
         <p>Validate RDF data against a ShEx schema (ShExC, ShExJ or ShExR).
           One page; the query string says how it runs and what it opens on.</p>
         <ul>
-          <li><span class="tag try">try</span><a href="packages/shex-webapp/doc/shex.html">open it</a> <span class="variant">— validation on the page's thread, language-aware editors</span></li>
-          <li><span class="tag try">try</span><a href="packages/shex-webapp/doc/shex.html?worker=1">in a Web Worker</a> <span class="variant">— the page stays responsive, and a validation can be interrupted</span></li>
+          <li><span class="tag try">try</span><a href="packages/shex-webapp/doc/shex.html">open it</a> <span class="variant">— validation in a Web Worker (the page stays responsive, and a validation can be interrupted), language-aware editors</span></li>
+          <li><span class="tag try">try</span><a href="packages/shex-webapp/doc/shex.html?executor=simple">on the page's own thread</a> <span class="variant">— also picked live, beside the page's title</span></li>
           <li><span class="tag try">try</span><a href="packages/shex-webapp/doc/shex.html?manifestURL=..%2F..%2F..%2Fdoc%2Ftests-manifest.yaml">every example at once</a> <span class="variant">— one manifest of all the examples below; each entry brings the plugin it needs</span></li>
         </ul>
         <p style="margin-top: 1em"><strong>Calling convention.</strong> Parameters combine, so a link can say all of it: where to validate, which documents to open, what to load.</p>
@@ -157,8 +157,8 @@
         <table class="params">
           <thead><tr><th>parameter</th><th>what it does</th><th>example</th></tr></thead>
           <tbody>
-            <tr><td>worker=1</td><td>validate in a Web Worker instead of on the page's thread</td>
-                <td><a href="packages/shex-webapp/doc/shex.html?worker=1&amp;manifestURL=..%2F..%2Fextension-map%2Fexamples%2Fmanifest.yaml">?worker=1<br/>&amp;manifestURL=…</a></td></tr>
+            <tr><td>executor=simple</td><td>validate on the page's own thread instead of in a Web Worker (the default; <code>worker=1</code> in an old link means the default)</td>
+                <td><a href="packages/shex-webapp/doc/shex.html?executor=simple&amp;manifestURL=..%2F..%2Fextension-map%2Fexamples%2Fmanifest.yaml">?executor=simple<br/>&amp;manifestURL=…</a></td></tr>
             <tr><td>editors=textarea</td><td>plain textareas in place of the language-aware editors (the default; <code>editors=1</code> in an old link means the default)</td>
                 <td><a href="packages/shex-webapp/doc/shex.html?editors=textarea">?editors=textarea</a></td></tr>
           </tbody>

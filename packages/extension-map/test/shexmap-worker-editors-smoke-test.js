@@ -37,7 +37,7 @@ if (!TEST_browser) {
 
     let dom, $, shared;
     before(async function () {
-      ({dom, $, shared} = await Harness.boot(page, "?editors=1&worker=1" + asShExMap, {worker: true}));
+      ({dom, $, shared} = await Harness.boot(page, "?editors=1&executor=worker" + asShExMap, {worker: true}));
     });
 
     after(function () {

@@ -14,10 +14,13 @@
       #inputarea { overflow-x: visible; }
     </style>
     <script>
-      // ?worker=1 validates in a Web Worker; started early, and named once so
-      // a plugin with a worker half can restart it (see unloadPlugin)
+      // Validation runs in a Web Worker unless ?executor=simple asks for the
+      // page's own thread (the title's #executor select switches it live;
+      // setExecutor).  Started early, and named once so a plugin with a
+      // worker half can restart it (see unloadPlugin).
       const WorkerUrl = "ShExWorkerThread.js";
-      var ShExWorker = new URLSearchParams(location.search).has("worker") ? new Worker(WorkerUrl) : null;
+      var ShExWorker = new URLSearchParams(location.search).get("executor") !== "simple"
+          && typeof Worker !== "undefined" ? new Worker(WorkerUrl) : null;
     </script>
   </head>
 
@@ -33,7 +36,7 @@
     </svg>
 
     <div id="title">
-      <img src="ShEx-bones-min.svg" class="ShExLogo" alt="ShEx Icon"/><h1 style="float:left;">ShEx — <span class="screenName">Validator</span><span id="screenTabs" role="tablist" aria-label="screen" style="display:none;"></span></h1><input type="hidden" id="screen" value=""/>
+      <img src="ShEx-bones-min.svg" class="ShExLogo" alt="ShEx Icon"/><h1 style="float:left;">ShEx<select id="executor" title="where validation runs: in a Web Worker (the page stays responsive, and a validation can be aborted), or on the page's own thread"><option value="worker">Worker</option><option value="simple">Simple</option></select> — <span class="screenName">Validator</span><span id="screenTabs" role="tablist" aria-label="screen" style="display:none;"></span></h1><input type="hidden" id="screen" value=""/>
       <span id="dataSource" style="float:right; padding-right:1em;"><label for="neighborhood">data source: </label><select id="neighborhood" title="where the data to validate comes from"></select></span>
       <!-- <ul id="navlist" style="float:left; padding-left: 1em;"> -->
       <!--   <li>‣ <span class="heading">drag and drop to:</span> <input type="file" id="schema-upload" class="inputfile" data-target="#inputSchema textarea"/> <label for="schema-upload" class="schema">ShEx schema</label>, <input type="file" id="data-upload" class="inputfile" data-target="#inputData textarea"/> <label for="data-upload" class="data">RDF data</label></li> -->
@@ -290,16 +293,15 @@
     <script src="./ShExBaseApp-tokens.js"></script>
     <script src="./ShExBaseApp-layout.js"></script>
     <script src="./ShExApp.js"></script>
-    <script src="./ShExInWorkerApp.js"></script>
     <script src="./WorkerTask.js"></script>
     <script src="./RemoteShExValidator.js"></script>
     <script src="./WorkerMarshalling.js"></script>
     <script>
-      const shExAppInstance = new (ShExWorker ? ShExInWorkerApp : ShExApp)(DefaultBase);
+      const shExAppInstance = new ShExApp(DefaultBase);
       shExAppInstance.start();
       const isRealBrowser = Object.getOwnPropertyDescriptor(globalThis, 'window')?.get?.toString().includes('[native code]') ?? false;
       if (isRealBrowser) // quiet in tests
-        console.log(ShExWorker ? 'ShExApp with worker instance:' : 'ShExApp instance:', shExAppInstance);
+        console.log('ShExApp instance:', shExAppInstance);
     </script>
   </body>
 </html>

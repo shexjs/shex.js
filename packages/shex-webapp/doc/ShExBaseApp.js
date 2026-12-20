@@ -1,6 +1,6 @@
 /**
  * The app: one object over the page, constructed by shex.html and
- * extended by ShExApp (manifests) and ShExInWorkerApp (validation in a
+ * extended by ShExApp (manifests, and validating in the page or in a
  * worker).  This file holds what it is -- the caches it owns, its
  * controls, its key handlers -- and the files beside it add what it does,
  * one concern each: ShExBaseApp-plugins.js hosts plugins,
@@ -17,9 +17,9 @@ const ShExLoader = ShExWebApp.Loader({
     fetch: window.fetch.bind(window), rdfjs: RdfJs, jsonld: null
 });
 class ShExBaseApp {
-    /** whether this app validates in a worker: a plugin with a worker half
-     * has one thing to do here and another there */
-    get remote() { return false; }
+    /** whether this app validates in a worker (the #executor select): a
+     * plugin with a worker half has one thing to do here and another there */
+    get remote() { return typeof ShExWorker !== "undefined" && !!ShExWorker; }
     /** where this app's results are written.  A plugin with results of its
      * own puts them in a tab beside these, and this becomes the first of
      * them (buildPluginResultsTabs). */
@@ -94,6 +94,11 @@ class ShExBaseApp {
             // turn them off mean that now, and the ones that turned them on mean
             // the default and ride free -- ?editors=1 was in every link anyone
             // wrote when they were the thing you had to ask for.
+            // where validation runs: in a Web Worker (the page stays responsive,
+            // and a validation can be aborted), or on the page's own thread.
+            // ?worker=1, the old way to ask for the worker, asks for the default.
+            { queryStringParm: "executor", location: $("#executor"), deflt: "worker",
+                normalize: v => v === "simple" ? "simple" : "worker" },
             { queryStringParm: "editors", location: $("#editors"), deflt: "",
                 normalize: v => /^(textarea|textareas|plain|0|false|no|off)$/i.test(v)
                     ? "textarea" : "" },
@@ -195,6 +200,7 @@ class ShExBaseApp {
         const dndPromise = this.prepareDragAndDrop(); // async 'cause it calls Cache.X.set("")
         const loads = this.loadSearchParameters();
         const ready = Promise.all([dndPromise, loads]).then(resolved => {
+            this.setExecutor(); // after ?executor=... has reached its select
             this.setEditors(); // after ?editors=... has reached the menu select
             this.schemaImports.schedule(); // ...and what the schema that arrived imports
             // ...and after the editors exist, so the screen's panes can measure
@@ -239,6 +245,7 @@ class ShExBaseApp {
         $("#explain").on("change", this.setInterface.bind(this));
         $("#regexpEngine").on("change", this.toggleControls.bind(this));
         $("#editors").on("change", () => this.setEditors());
+        $("#executor").on("change", () => this.setExecutor());
         /* A Fixed Map check mark links to its result, and a link to a fragment
          * is the browser's business: it sets the location and scrolls to the
          * element with that id.  Where every result is an element that is the

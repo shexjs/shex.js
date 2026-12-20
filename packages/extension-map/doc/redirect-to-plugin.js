@@ -26,7 +26,7 @@ function redirectToPlugin (appPage, pluginUrl, defaultManifestUrl, extra = {}) {
   // the manifest this page has always opened with, unless one was asked for
   if (defaultManifestUrl && !asked.has("manifest") && !asked.has("manifestURL"))
     parms.append("manifestURL", new URL(defaultManifestUrl, location.href).href);
-  // ...and whatever this page stands for beyond the plugin (worker=1)
+  // ...and whatever this page stands for beyond the plugin (executor=worker)
   Object.entries(extra).forEach(([key, value]) => parms.set(key, value));
   location.replace(new URL(appPage, location.href).href + "?" + parms);
 }
