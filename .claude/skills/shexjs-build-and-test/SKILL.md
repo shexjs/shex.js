@@ -125,6 +125,12 @@ prints a `Skipping …` warning or shows up as a pending test.
   (case-insensitive); anything else throws. **A new gate should use it**:
   `require("../../shex-cli/test/testGate.js")("TEST_x")` (an optional second
   argument is the default when the variable is unset).
+- **Never `nock.cleanAll()` in a test.** mocha runs every suite in one
+  process, and the remote hosts that `tools/testServer.js` stands in for
+  (`https://shex.io/webapps/` in the loader tests, say) are nock scopes
+  too: clear them and a later suite fetches the real site, passing or
+  failing by whether the network is up. Take down only your own:
+  `removeScopes(scope, ...)` from `tools/testServer.js`.
 - `npm run test-sparql` runs only the SPARQL suites.
 - CI (`.github/workflows/ci.yml`) runs `npm ci`, `npm run compile`,
   `npm run webpacks-all` and `npm run test-all` on Node 22/24/26, and

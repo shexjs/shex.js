@@ -57,6 +57,8 @@ const ShExAnalysis = {
     "#analysisShapes .pickers { padding: 0 .5em .25em; }",
     "#analysisShapes .pickers button { font-size: 80%; }",
     "/* what was found */",
+    "/* (the app puts every pane's status line away; this one says what the report came to) */",
+    "#analysisReport > .status { display: block; font-size: 105%; font-weight: normal; margin: .25em 0 .5em; }",
     "#analysisReport .finding { margin: .25em 0; padding: .25em .5em; border-left: 3px solid #bbb; }",
     "#analysisReport .finding.bad { border-color: #c22; }",
     "#analysisReport .finding.good { border-color: #2a2; }",

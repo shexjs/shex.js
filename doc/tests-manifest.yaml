@@ -1617,3 +1617,121 @@
   comment: 'Synthesized for Order.  The customer and its address are shapes from parties.shex, which the schema IMPORTs and which has a tab of its own beside the schema.'
   plugins:
   - ../packages/shex-schema-analysis/doc/ShExAnalysisPlugin.js
+
+# --- packages/shex-schema-lint/examples/manifest.yaml
+# schema lint: a schema that says things its author did not mean, for the Lint plugin
+# A schema to ask the Lint plugin about (packages/shex-schema-lint): one
+# that parses and validates, and says things its author did not mean.
+# "lint" lists them, "fix" applies the fixes that change no data's
+# conformance, and "fix all" those that do as well -- which is why the
+# second entry fails as the schema is written and conforms once it is
+# fixed.  Each entry names the plugin.
+
+- schemaLabel: a schema with things to fix
+  schemaURL: ../packages/shex-schema-lint/examples/contacts.shex
+  dataLabel: a phone number alone
+  data: |
+    PREFIX : <http://a.example/>
+
+    :c1 :phone <tel:+1-555-0100> .
+  queryMap: |
+    <http://a.example/c1>@<http://a.example/Contact>
+  status: conformant
+  comment: 'A contact with no name conforms: the `|` in :Contact divides the whole shape, so a phone number alone is one of its two alternatives.  "lint" on the Lint screen says so.'
+  plugins:
+  - ../packages/shex-schema-lint/doc/ShExLintPlugin.js
+- schemaLabel: a schema with things to fix
+  schemaURL: ../packages/shex-schema-lint/examples/contacts.shex
+  dataLabel: a contact with an address
+  data: |
+    PREFIX : <http://a.example/>
+
+    :c2 :name "Bob" ;
+      :email <mailto:bob@a.example> ;
+      :address [ :street "1 Main St" ; :city "Springfield" ] .
+  queryMap: |
+    <http://a.example/c2>@<http://a.example/Contact>
+  status: nonconformant
+  comment: 'Fails as written: `:address :Address` asks for a literal of datatype :Address.  "fix all" on the Lint screen writes `@:Address`, and then it conforms.'
+  plugins:
+  - ../packages/shex-schema-lint/doc/ShExLintPlugin.js
+
+# --- packages/shex-schema-repair/examples/manifest.yaml
+# schema repair: a schema and the data it was not written for, for the Repair plugin
+# A schema to hand the Repair plugin (packages/shex-schema-repair), with
+# the data it was not written for.  The nodes in the shape map are the
+# reference nodes: "repair" on the Repair screen changes the schema until
+# they conform, and lists each change with the nodes that called for it.
+# The entry fails as the schema is written, which is the point.  It names
+# the plugin.
+
+- schemaLabel: a schema written from one order
+  schemaURL: ../packages/shex-schema-repair/examples/orders.shex
+  dataLabel: four orders
+  data: |
+    PREFIX : <http://a.example/>
+    PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+
+    # the order the schema was written from
+    :order1 :number 1 ; :placed "2026-11-02"^^xsd:date ; :status :open ;
+      :line [ :item :widget ; :quantity 2 ] .
+
+    # two lines
+    :order2 :number 2 ; :placed "2026-11-05"^^xsd:date ; :status :shipped ;
+      :line [ :item :widget ; :quantity 1 ] , [ :item :gadget ; :quantity 4 ] .
+
+    # not yet placed, and a quantity by weight
+    :order3 :number 3 ; :status :open ;
+      :line [ :item :flour ; :quantity 2.5 ] .
+
+    # a status the schema hadn't heard of
+    :order4 :number 4 ; :placed "2026-11-09"^^xsd:date ; :status :cancelled ;
+      :line [ :item :gadget ; :quantity 1 ] .
+  queryMap: |
+    <http://a.example/order1>@<http://a.example/Order>,
+    <http://a.example/order2>@<http://a.example/Order>,
+    <http://a.example/order3>@<http://a.example/Order>,
+    <http://a.example/order4>@<http://a.example/Order>
+  status: nonconformant
+  comment: 'One order in four conforms.  "repair" on the Repair screen makes four changes -- :placed optional, more than one :line, :cancelled a status, a decimal :quantity -- and "use as schema" puts the result in the schema pane, where all four conform.'
+  plugins:
+  - ../packages/shex-schema-repair/doc/ShExRepairPlugin.js
+
+# --- packages/shex-schema-wikibase/examples/manifest.yaml
+# the Wikibase rules: an entity schema for the Lint and Repair plugins
+# An entity schema to ask the Lint and Repair plugins about with the
+# Wikibase rules loaded (packages/shex-schema-wikibase): nothing in it is
+# wrong ShEx, and it takes knowing how a Wikibase writes a statement to see
+# what is wrong with it.  The entry names the three plugins; it fails as
+# the schema is written and conforms once "fix all" has been pressed.
+
+- schemaLabel: a coin, as entity schemas are written
+  schemaURL: ../packages/shex-schema-wikibase/examples/coin.shex
+  dataLabel: a coin, as a Wikibase writes one
+  data: |
+    PREFIX wd: <http://www.wikidata.org/entity/>
+    PREFIX wds: <http://www.wikidata.org/entity/statement/>
+    PREFIX wdt: <http://www.wikidata.org/prop/direct/>
+    PREFIX p: <http://www.wikidata.org/prop/>
+    PREFIX ps: <http://www.wikidata.org/prop/statement/>
+    PREFIX pq: <http://www.wikidata.org/prop/qualifier/>
+    PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+
+    # A coin as a Wikibase writes one: the mass has no normalized value (grams
+    # of a thing weighed in grams), and "applies to part" hangs off the
+    # statement it qualifies.  Made up, in Wikidata's vocabulary.
+    wd:Q1 wdt:P31 wd:Q41207 ;
+      p:P2067 wds:Q1-mass ;
+      p:P186 wds:Q1-core , wds:Q1-ring .
+
+    wds:Q1-mass ps:P2067 8.5 .
+    wds:Q1-core ps:P186 wd:Q1090 ; pq:P518 wd:Q5 .
+    wds:Q1-ring ps:P186 wd:Q897 ; pq:P518 wd:Q6 .
+  queryMap: |
+    <http://www.wikidata.org/entity/Q1>@<coin>
+  status: nonconformant
+  comment: 'Fails as written: the schema requires a normalized mass, which a Wikibase writes only where there is something to normalize.  "lint" on the Lint screen lists that and two more ("rules: core, wikibase"); "fix all" mends them, moving the qualifier into its statement, and then the coin conforms.'
+  plugins:
+  - ../packages/shex-schema-lint/doc/ShExLintPlugin.js
+  - ../packages/shex-schema-repair/doc/ShExRepairPlugin.js
+  - ../packages/shex-schema-wikibase/doc/ShExWikibasePlugin.js

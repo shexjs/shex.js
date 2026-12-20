@@ -34,12 +34,20 @@ mixin(ShExBaseApp, {
         // QueryParams before the walk below reads QueryParams.  ?plugin= and
         // ?pluginURL= are the same thing said two ways; a permalink writes the
         // second, and a person writes whichever they remember.
-        await this.loadPlugins([].concat(iface.pluginURL || [], iface.plugin || []));
-        const loadedAsArray = await Promise.all(this.QueryParams.map(async (input) => {
+        const plugins = await this.loadPlugins([].concat(iface.pluginURL || [], iface.plugin || []));
+        // (A pane a plugin adds for what it makes -- a repaired schema, a
+        // materialized graph -- is in this list for what else the list is for,
+        // dropping a file on it, and has no parameter to be filled from.)
+        const loadedAsArray = await Promise.all(this.QueryParams.filter(input => input.queryStringParm).map(async (input) => {
             const label = input.queryStringParm;
             const parm = label;
-            if (input.earlyLoad)
-                return [label, { skipped: "skipped" }];
+            if (input.earlyLoad) {
+                // loaded above: say what became of them, as for anything else that came from a URL
+                const failed = plugins.filter(p => "loadFailure" in p);
+                return [label, plugins.length === 0 ? { skipped: "skipped" }
+                        : failed.length ? { loadFailure: failed[0].loadFailure, fromUrl: plugins.filter(p => "fromUrl" in p).map(p => p.fromUrl) }
+                            : { fromUrl: plugins.length === 1 ? plugins[0].fromUrl : plugins.map(p => p.fromUrl) }];
+            }
             if (parm + "URL" in iface) {
                 const url = iface[parm + "URL"][0];
                 if (url.length > 0) { // manifest= loads no manifest
@@ -162,6 +170,8 @@ mixin(ShExBaseApp, {
         }
         parms = parms.concat(this.QueryParams.reduce((acc, input) => {
             let parm = input.queryStringParm;
+            if (!parm) // a pane for what a plugin makes: nothing a link could fill
+                return acc;
             let val = input.location.val();
             // more than one plugin may be loaded, and the link has to bring
             // them all back

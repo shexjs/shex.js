@@ -32,6 +32,7 @@ const ShExParser = require('@shexjs/parser')
 let SharedForTests = null // gets set by the app page's scripts
 
 const {testPort} = require('../../../tools/testPorts')
+const {removeScopes} = require('../../../tools/testServer')
 const [[GitRootServer]] = require('../../../tools/testServer')
       .startServer(
         [ { url: `http://localhost:${testPort(9999)}/shex.js/`,
@@ -607,7 +608,12 @@ if (!TEST_browser) {
       linkIsLocalOnly = dom.window.linkIsLocalOnly
       dom.window.linkIsLocalOnly = () => false
     })
-    afterEach(() => nock.cleanAll())
+    // the stand-ins these tests put up for the shorteners, taken down by name
+    // after each (one a test left unasked would answer the next): not
+    // nock.cleanAll(), which takes other suites' stand-ins with it
+    const scopes = []
+    const mock = host => { const scope = nock(host); scopes.push(scope); return scope }
+    afterEach(() => removeScopes(...scopes.splice(0)))
 
     // press "shorten" on a page holding `schema`; answers the long link
     async function shorten (schema) {
@@ -626,7 +632,7 @@ if (!TEST_browser) {
 
     it("should ask is.gd, with a request a browser sends without a preflight", async function () {
       let asked, contentType
-      nock('https://is.gd')
+      mock('https://is.gd')
         .post('/create.php', body => { asked = body; return true })
         .reply(200, function () {
           contentType = this.req.headers['content-type']
@@ -640,9 +646,9 @@ if (!TEST_browser) {
 
     it("should ask da.gd when is.gd won't have the link", async function () {
       let asked
-      nock('https://is.gd').post('/create.php')
+      mock('https://is.gd').post('/create.php')
         .reply(200, '{ "errorcode": 1, "errormessage": "Please enter a valid URL to shorten" }', CORS)
-      nock('https://da.gd').post('/s', body => { asked = body; return true })
+      mock('https://da.gd').post('/s', body => { asked = body; return true })
         .reply(200, 'https://da.gd/Short2\n', CORS)
       const long = await shorten('PREFIX : <http://a.example/>\n:S { :p . }')
       expect(asked).to.deep.equal({url: long})
@@ -650,9 +656,9 @@ if (!TEST_browser) {
     })
 
     it("should not offer is.gd a link longer than it takes", async function () {
-      const isGd = nock('https://is.gd').post('/create.php')
+      const isGd = mock('https://is.gd').post('/create.php')
             .reply(200, '{ "shorturl": "https://is.gd/unasked" }', CORS)
-      nock('https://da.gd').post('/s').reply(200, 'https://da.gd/Short3', CORS)
+      mock('https://da.gd').post('/s').reply(200, 'https://da.gd/Short3', CORS)
       const long = await shorten('PREFIX : <http://a.example/>\n'
                                  + Array.from({length: 400}, (_, i) => `:S${i} { :p${i} . }`).join('\n'))
       expect(long.length).to.be.above(5000)
@@ -663,8 +669,8 @@ if (!TEST_browser) {
     it("should keep the long link, and say why, when nobody will shorten it", async function () {
       require("./harness").expectConsole(/shortening the permalink failed/)
       // what TinyURL did to this button: an answer the browser withholds
-      nock('https://is.gd').post('/create.php').replyWithError('Failed to fetch')
-      nock('https://da.gd').post('/s').reply(200, 'Blacklisted long URL.', CORS)
+      mock('https://is.gd').post('/create.php').replyWithError('Failed to fetch')
+      mock('https://da.gd').post('/s').reply(200, 'Blacklisted long URL.', CORS)
       await shorten('PREFIX : <http://a.example/>\n:S { :p . }')
       expect(shown()).to.deep.equal({button: 'shorten failed', link: undefined, row: false})
       const why = $('#shortenPermalink').attr('title')
@@ -675,7 +681,7 @@ if (!TEST_browser) {
     it("should say why, and ask nobody, for a link only this machine can follow", async function () {
       require("./harness").expectConsole(/shortening the permalink failed/)
       dom.window.linkIsLocalOnly = linkIsLocalOnly
-      const isGd = nock('https://is.gd').post('/create.php')
+      const isGd = mock('https://is.gd').post('/create.php')
             .reply(200, '{ "shorturl": "https://is.gd/unasked" }', CORS)
       const long = await shorten('PREFIX : <http://a.example/>\n:S { :p . }')
       expect(new URL(long).hostname).to.equal('localhost')
@@ -702,7 +708,11 @@ if (!TEST_browser) {
       ({ dom, $, loaded } = await loadPage(SHEX_SIMPLE, '?manifest=[]'))
       dom.window.localStorage.setItem('githubGistToken', 'test-token')
     })
-    after(() => nock.cleanAll())
+    // the scopes these tests put up, taken down by name: nock.cleanAll() would
+    // take other suites' stand-ins for remote hosts (tools/testServer) with them
+    const scopes = []
+    const mock = host => { const scope = nock(host); scopes.push(scope); return scope }
+    after(() => removeScopes(...scopes))
 
     it("should publish a gist and point manifestURL at it", async function () {
       // schema over 15 lines becomes a separate schema.shex; short data and
@@ -717,7 +727,7 @@ if (!TEST_browser) {
       dom.window.prompt = () => 'EJP-RD-LOVD' // the gist-title prompt
 
       let postedBody, patchedBody
-      nock('https://api.github.com')
+      mock('https://api.github.com')
         .post('/gists', body => { postedBody = body; return true })
         .reply(201, {
           id: 'abc123',
@@ -859,7 +869,7 @@ if (!TEST_browser) {
 
         // pasted with the stray white space a copy brings
         let authorization
-        const github = nock('https://api.github.com').get('/user').reply(function () {
+        const github = mock('https://api.github.com').get('/user').reply(function () {
           authorization = this.req.headers.authorization
           return [200, {login: 'tester'}]
         })
@@ -891,7 +901,7 @@ if (!TEST_browser) {
     it("should not add a token github doesn't know, and add one it can't ask about", async function () {
       await withTokens([], null, async (storage, stored) => {
         $('#gistTokens').trigger('click')
-        nock('https://api.github.com').get('/user').reply(401, {message: 'Bad credentials'})
+        mock('https://api.github.com').get('/user').reply(401, {message: 'Bad credentials'})
         $('#gistTokenInput').val('ghp_TESTnotatoken')
         $('#gistTokenAdd').trigger('click')
         expect(await SharedForTests.promise).to.equal(null)
@@ -902,7 +912,7 @@ if (!TEST_browser) {
         expect($('#gistTokenAdd').prop('disabled')).to.equal(false)
 
         // github out of sorts is no reason to refuse a token
-        nock('https://api.github.com').get('/user').reply(503, 'later')
+        mock('https://api.github.com').get('/user').reply(503, 'later')
         $('#gistTokenInput').val('ghp_TESTtoken5678')
         // Enter does what the button does
         $('#gistTokenInput').trigger($.Event('keydown', {key: 'Enter'}))
@@ -982,7 +992,7 @@ if (!TEST_browser) {
       await withTokens([mine, theirs], mine.token, async (storage, stored) => {
         dom.window.prompt = () => 'a title'
         require("./harness").expectConsole(/POST https:\/\/api\.github\.com\/gists → 401/)
-        nock('https://api.github.com').post('/gists').reply(401, {message: 'Bad credentials'})
+        mock('https://api.github.com').post('/gists').reply(401, {message: 'Bad credentials'})
         $('#createGist').trigger('click')
         expect(await SharedForTests.promise).to.equal(null)
         expect(stored()).to.deep.equal({selected: null, tokens: [theirs]})
@@ -993,7 +1003,7 @@ if (!TEST_browser) {
 
     it("should offer Update Gist for a gist's manifest loaded from the menu, and only for one", async function () {
       const rawManifest = 'https://gist.githubusercontent.com/tester/abc123/raw/0123abcd/.manifest.yaml'
-      const github = nock('https://gist.githubusercontent.com')
+      const github = mock('https://gist.githubusercontent.com')
             .get('/tester/abc123/raw/0123abcd/.manifest.yaml')
             .reply(200, '[]', {'Content-Type': 'text/plain', 'Access-Control-Allow-Origin': '*'})
       const load = async url => {
@@ -1020,7 +1030,7 @@ if (!TEST_browser) {
 
     it("should update the gist a manifestURL was loaded from", async function () {
       const rawManifestPath = '/tester/abc123/raw/sha-1/.manifest.yaml'
-      nock('https://gist.githubusercontent.com')
+      mock('https://gist.githubusercontent.com')
         .get(rawManifestPath)
         .reply(200, '[]', {'Content-Type': 'text/plain'})
       const { dom: gDom, $: g$ } = await loadPage(
@@ -1036,7 +1046,7 @@ if (!TEST_browser) {
       await set(g$, '#queryMap', '<http://a.example/x>@<http://a.example/S>')
 
       let patchedBody
-      nock('https://api.github.com')
+      mock('https://api.github.com')
         .get('/gists/abc123')
         .reply(200, {
           html_url: 'https://gist.github.com/tester/abc123',

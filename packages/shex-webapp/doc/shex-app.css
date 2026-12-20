@@ -160,6 +160,40 @@ body {
 #schemaDocument > .importedSchema.showing { display: flex; }
 .importedSchema > textarea { flex: 1 1 auto; box-sizing: border-box; width: 100%; background-color: #f4f4f4; }
 .importedSchema > .shexjs-editor-pane { flex: 1 1 auto; min-height: 0; }
+/* ...and so has a document that is beside the schema without being imported
+   by it: the linted and the repaired schema (ShExSchemaRevision) */
+#schemaDocument > .schemaTabDocument { display: none; flex: 1 1 auto; min-height: 0; flex-direction: column; }
+#schemaDocument > .schemaTabDocument.showing { display: flex; }
+.schemaTabDocument > textarea { flex: 1 1 auto; box-sizing: border-box; width: 100%; }
+.schemaTabDocument > .shexjs-editor-pane { flex: 1 1 auto; min-height: 0; }
+#schemaTabs .closeTab { align-self: center; margin: 0 6px 0 -1px; padding: 0 3px; cursor: pointer; color: #777; font-size: 85%; }
+#schemaTabs .closeTab:hover { color: #a00; }
+.revisedSchema, .revisedSchema > textarea { background-color: #f4fff4; }
+/* a change the mouse is on, in such a schema: lit, and the rest dimmed */
+.revisedSchema .repair-dimmed { opacity: .55; }
+.revisedSchema .repair-changed { border-bottom: 1px dotted #2a2; }
+.revisedSchema .repair-lit { background-color: #c8f0c8; border-radius: 2px; }
+.revisedSchema .repair-going { background-color: #ffcdcd; text-decoration: line-through; border-radius: 2px; }
+/* ...and its line in a report, with the button that takes it back */
+.schemaChange { position: relative; }
+.schemaChange.focused { background: #f3faf3; }
+.schemaChange.reverted { border-color: #bbb !important; color: #999; }
+.schemaChange.reverted .title { text-decoration: line-through; }
+.schemaChange > .revert {
+    float: right; margin: 0 0 0 .5em; padding: 0 .35em; font-size: 110%; line-height: 1.2; cursor: pointer;
+    border: 1px solid #bbb; border-radius: .3em; background: #fff;
+}
+.schemaChange > .revert:disabled { cursor: default; color: #bbb; border-color: #ddd; }
+.schemaChange.reverted > .revert { visibility: hidden; }
+/* what taking a change back would put back: shown while the mouse is on the button */
+.schemaChange > .was {
+    display: none; position: absolute; right: 0; top: 100%; z-index: 5; max-width: 95%; box-sizing: border-box;
+    background: #fffbe8; border: 1px solid #c9b458; border-radius: .3em; padding: .25em .5em;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, .2); font-size: 85%; color: #333;
+}
+.schemaChange.showWas > .was { display: block; }
+.schemaChange > .was pre { margin: .15em 0; max-height: 12em; overflow: hidden; white-space: pre-wrap; background: #fff; padding: 0 .25em; }
+.schemaChange > .was .nothing { font-style: italic; color: #777; }
 /* ...and inside the results, the tab strip is fixed and the panel takes the
    rest, so what is in it scrolls rather than the page growing.
 
@@ -408,6 +442,15 @@ h2.status { margin: 0; }
     border: thin solid buttontext;
     /* box-shadow: -.3ex .3ex grey; */
 }
+/* A dialog goes over the open menu.  jQuery UI stacks what it calls
+   .ui-front at 100 and a dialog one above that, under the menu's 127 (set in
+   the page), and two dialogs open while the menu is up: the load form, from
+   its own items, and the question a plugin from another site raises.  The
+   overlay of a modal one goes over the menu too, which a modal dialog means. */
+.ui-widget-overlay.ui-front { z-index: 128; }
+.ui-dialog.ui-front { z-index: 129; }
+/* what the load form says of a failed load: a URL, then lines of why */
+.validateTips { white-space: pre-line; overflow-wrap: anywhere; }
 #controls div {
     border: 10px solid buttonface;
 }

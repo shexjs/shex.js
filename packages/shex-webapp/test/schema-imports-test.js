@@ -76,6 +76,105 @@ if (!TEST_browser) {
         expect($("#schemaDocument").hasClass("showingImport")).to.equal(false);
       });
 
+      // A copy of the schema (ShExSchemaRevision) is a document beside the
+      // schema that the schema doesn't import: a plugin that changes the
+      // schema writes there, with a trail that says where each change is
+      // (@shexjs/schema-lint's, which this page has no copy of: a stand-in
+      // does here, with one change that puts a comment at the top).
+      const NOTE = "# noted\n";
+      const noting = by => text => ({
+        text: NOTE + text, back: false,
+        state (k) { return k !== by ? "none" : this.back ? "reverted" : "live"; },
+        where (k) { return k === by && !this.back ? [{start: 0, end: NOTE.length, was: "", own: true}] : []; },
+        over () { return []; },
+        goesWith (k) { return k === by && !this.back ? [by] : []; },
+        revert (k) {
+          if (k !== by || this.back) return [];
+          this.back = true;
+          this.text = this.text.slice(NOTE.length);
+          return [by];
+        },
+      });
+
+      it("should give a copy of the schema a tab between the schema's and its imports', and take it away with the ×", async function () {
+        const revisions = shared.app.schemaRevisions;
+        const linted = revisions.of("linted"), repaired = revisions.of("repaired");
+        const own = shared.Caches.inputSchema.selection.val();
+        const by = {};
+        // what is up is the schema: that is what a plugin starts from
+        const shown = revisions.showing();
+        expect(shown).to.deep.equal({key: "", text: own});
+        const trail = repaired.trailFor(shown, noting(by));
+        expect(repaired.exists(), "nothing said of it yet").to.equal(false);
+        expect(tabs()).to.deep.equal(["schema", "parties.shex"]);
+        const told = [];
+        repaired.on("test", event => { told.push(event.type + " by " + event.origin); });
+        await repaired.commit(shown, trail, [{by, source: "test", kind: "noted", title: "say it was repaired"}], "test");
+        expect(repaired.exists()).to.equal(true);
+        expect(repaired.text()).to.equal(NOTE + own);
+        expect(repaired.from).to.equal("");
+        expect(tabs()).to.deep.equal(["schema", "repaired", "parties.shex"]);
+        expect($("#schemaTabs button[aria-selected=true]").text()).to.equal("repaired");
+        expect($("#schemaDocument > .schemaTabDocument.showing").attr("id")).to.equal("repairedSchema");
+        expect($("#schemaDocument").hasClass("showingImport"), "the schema's own editor is put away").to.equal(true);
+        // the schema pane is what it was
+        expect(shared.Caches.inputSchema.selection.val()).to.equal(own);
+        // now the copy is what is up, and what another copy is made of: its tab stands where it was given one
+        expect(revisions.showing()).to.deep.equal({key: "repaired", text: NOTE + own});
+        const again = {};
+        const up = revisions.showing();
+        await linted.commit(up, linted.trailFor(up, noting(again)), [{by: again, source: "test", kind: "noted", title: "and linted"}], "test");
+        expect(tabs()).to.deep.equal(["schema", "linted", "repaired", "parties.shex"]);
+        expect($("#schemaTabs button[aria-selected=true]").text()).to.equal("linted");
+        expect(linted.text()).to.equal(NOTE + NOTE + own);
+        expect(linted.from).to.equal("repaired");
+        // ...asked of a copy that is up, a plugin goes on with it
+        expect(linted.trailFor(revisions.showing(), noting({}))).to.equal(linted.trail);
+        // with an import up, it is the schema that is taken
+        $("#schemaTabs button").eq(3).trigger("click");
+        expect(revisions.showing()).to.deep.equal({key: "", text: own});
+        // a report's line for the change: the button that takes it back, which brings its copy forward
+        const line = $("<div/>").appendTo("body");
+        repaired.wire(line, by);
+        expect(line.children(".revert").prop("disabled")).to.equal(false);
+        line.children(".revert").triggerHandler("mouseenter");
+        expect($("#schemaTabs button[aria-selected=true]").text()).to.equal("repaired");
+        expect(line.children(".was").text()).to.equal("take this change back, to:(nothing: this was added)");
+        line.children(".revert").trigger("click");
+        await shared.promise;
+        expect(repaired.text()).to.equal(own);
+        expect(repaired.reverted()).to.equal(1);
+        expect(line.hasClass("reverted")).to.equal(true);
+        // what was made of it earlier is a copy of what it was then
+        expect(linted.text()).to.equal(NOTE + NOTE + own);
+        // an import's tab still works beside them, and a × throws its copy away
+        $("#schemaTabs button").eq(3).trigger("click");
+        expect($("#schemaDocument > .importedSchema.showing").length).to.equal(1);
+        expect($("#schemaDocument > .schemaTabDocument.showing").length).to.equal(0);
+        $("#schemaTabs .closeTab[data-closes=repaired]").trigger("click");
+        await shared.promise;
+        expect(tabs()).to.deep.equal(["schema", "linted", "parties.shex"]);
+        expect($("#schemaTabs button[aria-selected=true]").text()).to.equal("parties.shex");
+        expect(repaired.exists()).to.equal(false);
+        expect(told).to.deep.equal(["changed by test", "changed by revert", "closed by discarded"]);
+        repaired.off("test");
+        line.remove();
+      });
+
+      it("should make the copy that is up the schema when asked, and have no copy left of the schema as it was", async function () {
+        const revisions = shared.app.schemaRevisions;
+        const own = shared.Caches.inputSchema.selection.val();
+        const base = shared.Caches.inputSchema.docBase;
+        $("#schemaTabs button").eq(1).trigger("click");
+        expect(await revisions.useAsSchema()).to.equal(true);
+        expect(shared.Caches.inputSchema.selection.val()).to.equal(NOTE + NOTE + own);
+        expect(revisions.of("linted").exists()).to.equal(false);
+        expect(await revisions.useAsSchema(), "nothing left to use").to.equal(false);
+        await shared.Caches.inputSchema.set(own, base);
+        await shared.app.schemaImports.refresh();
+        expect(tabs()).to.deep.equal(["schema", "parties.shex"]);
+      });
+
       it("should validate against the imported shapes", async function () {
         $("#inputData .passes li").first().trigger("click");
         await shared.promise;

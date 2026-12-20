@@ -49,6 +49,7 @@ class ShExBaseApp {
   Caches: AppCaches;
   neighborhoods: NeighborhoodConfig;
   schemaImports: SchemaImports;      // the documents the schema IMPORTs, each in a tab beside it
+  schemaRevisions: SchemaRevisions;  // the linted and the repaired schema, in tabs beside it: what plugins made of the schema
   Getables: AppInput[];              // the inputs a URL can fill
   QueryParams: AppInput[];           // ...and every query parameter, those first
   keyDownHandlers: KeyDownHandler[];
@@ -106,6 +107,7 @@ constructor (base: string) {
       });
     inputData.neighborhoods = this.neighborhoods;
     this.schemaImports = new SchemaImports(this);
+    this.schemaRevisions = new SchemaRevisions(this);
     // normalize: bring a query parameter's value into the range its control
     // accepts, so a permalink can say what a reader would write.
     // manifest: how this input corresponds to a manifest entry: key (the

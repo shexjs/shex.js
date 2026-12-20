@@ -12,6 +12,10 @@
  * schema document (ShExReduce's, the analysis plugin's) borrows them with
  * it.  A schema with no IMPORT has no tabs, and looks as it always did.
  *
+ * A document that is beside the schema without being imported by it has a
+ * tab here too (`setTab`): the linted and the repaired schema
+ * (ShExSchemaRevision).
+ *
  * This is doc/ShExSchemaImports.js's source (tsconfig.app.json compiles
  * src/app/ into doc/); edit here and run `npm run build`.
  */
@@ -28,11 +32,29 @@ interface ImportedSchema {
   error: string | null;
 }
 
+/** a document beside the schema that the schema doesn't import */
+interface SchemaTab {
+  /** what `show` and `paneOf` know it by; no URL, so that it is no import's */
+  key: string;
+  label: string;
+  title: string;
+  /** what is shown while its tab is up: kept, and put back when the tabs are rebuilt */
+  panel: any;
+  /** the pane in it to point into, where the editors are on */
+  pane: any;
+  /** a × on the tab, and what it does */
+  close?: {title: string, run: () => void};
+  /** where it stands among such tabs: the lowest first, whenever each was added */
+  order?: number;
+}
+
 class SchemaImports {
   app: ShExBaseApp;
   /** every document the schema imports, directly or not, in the order met */
   docs: ImportedSchema[];
-  /** which tab is up: "" for the schema itself, else an import's URL */
+  /** the documents beside the schema that are not imports, in the order added */
+  tabs: SchemaTab[];
+  /** which tab is up: "" for the schema itself, else an import's URL or another tab's key */
   showing: string;
   /** the imports the tabs were last built for, so an edit that changes none
    * of them rebuilds nothing */
@@ -46,6 +68,7 @@ class SchemaImports {
   constructor (app: ShExBaseApp) {
     this.app = app;
     this.docs = [];
+    this.tabs = [];
     this.showing = "";
     this.builtFor = "";
     this.generation = 0;
@@ -154,18 +177,44 @@ class SchemaImports {
     return decodeURIComponent(path.substring(path.lastIndexOf("/") + 1)) || url;
   }
 
-  /** the tabs and the documents under them, rebuilt when the set of imports changed */
+  /** give a document that is no import a tab beside the schema, or replace the one it has */
+  setTab (tab: SchemaTab): void {
+    const at = this.tabs.findIndex(t => t.key === tab.key);
+    if (at === -1)
+      this.tabs.push(tab);
+    else
+      this.tabs[at] = tab;
+    this.tabs.sort((a, b) => (a.order || 0) - (b.order || 0));
+    this.builtFor = "";
+    this.render();
+  }
+
+  /** ...and take it away again */
+  dropTab (key: string): void {
+    const at = this.tabs.findIndex(t => t.key === key);
+    if (at === -1)
+      return;
+    const [tab] = this.tabs.splice(at, 1);
+    tab.panel.detach();
+    this.builtFor = "";
+    this.render();
+  }
+
+  /** the tabs and the documents under them, rebuilt when the set of documents changed */
   render (): void {
     const signature = this.docs.map(d => d.url + (d.error ? "!" : "")).join("\n")
+          + "\n" + this.tabs.map(t => t.key).join("\n")
           + "\n" + (this.app.editorSupport ? "editors" : "textareas");
     if (signature === this.builtFor)
       return;
     this.builtFor = signature;
     const doc = $("#schemaDocument");
     doc.children(".importedSchema").remove();
+    // (detached, not removed: these are their owners' to keep, with whatever is wired to them)
+    doc.children(".schemaTabDocument").detach();
     doc.children("#schemaTabs").remove();
     this.panes = {};
-    if (this.docs.length === 0) {
+    if (this.docs.length === 0 && this.tabs.length === 0) {
       this.showing = "";
       doc.removeClass("showingImport");
       return;
@@ -175,6 +224,19 @@ class SchemaImports {
           $("<button/>", {type: "button", role: "tab", "data-url": url, title})
           .text(label).on("click", () => this.show(url)).appendTo(tabs);
     tab("", "schema", "the schema itself");
+    for (const other of this.tabs) {
+      tab(other.key, other.label, other.title);
+      if (other.close) {
+        const close = other.close;
+        // (no button: what `#schemaTabs button` counts is documents)
+        $("<span/>", {role: "button", tabindex: 0, "data-closes": other.key, title: close.title, "aria-label": close.title})
+          .addClass("closeTab").text("\u00D7")
+          .on("click", () => close.run())
+          .on("keydown", (evt: any) => { if (evt.key === "Enter" || evt.key === " ") close.run(); })
+          .appendTo(tabs);
+      }
+      other.panel.addClass("schemaTabDocument").attr("data-url", other.key).appendTo(doc);
+    }
     for (const imported of this.docs) {
       tab(imported.url, this.labelFor(imported.url),
           "IMPORT <" + imported.url + ">" + (imported.importedBy === this.docs[0].importedBy ? "" : "\nimported by <" + imported.importedBy + ">"))
@@ -190,7 +252,7 @@ class SchemaImports {
                      .addClass("schema imported").val(text));
       }
     }
-    if (!this.docs.some(d => d.url === this.showing))
+    if (!this.docs.some(d => d.url === this.showing) && !this.tabs.some(t => t.key === this.showing))
       this.showing = "";
     this.show(this.showing);
   }
@@ -202,10 +264,10 @@ class SchemaImports {
     doc.toggleClass("showingImport", url !== "");
     doc.children("#schemaTabs").children().each(
       (i: any, b: any) => $(b).attr("aria-selected", String($(b).attr("data-url") === url)));
-    doc.children(".importedSchema").each(
+    doc.children(".importedSchema, .schemaTabDocument").each(
       (i: any, p: any) => $(p).toggleClass("showing", $(p).attr("data-url") === url));
     // a pane measures nothing while it is hidden
-    const pane = url === "" ? (this.app.editorSupport && this.app.editorSupport.panes.inputSchema) : this.panes[url];
+    const pane = this.paneOf(url);
     if (pane && pane.requestMeasure)
       pane.requestMeasure();
   }
@@ -219,7 +281,9 @@ class SchemaImports {
   /** the pane a document is in -- "" for the schema's own -- or null where
    * there is none to point into (the editors are off, or it never loaded) */
   paneOf (url: string): any {
-    const pane = url === "" ? (this.app.editorSupport && this.app.editorSupport.panes.inputSchema) : this.panes[url];
+    const other = this.tabs.find(t => t.key === url);
+    const pane = url === "" ? (this.app.editorSupport && this.app.editorSupport.panes.inputSchema)
+          : other ? other.pane : this.panes[url];
     return pane || null;
   }
 

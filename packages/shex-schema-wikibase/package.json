@@ -1,0 +1,67 @@
+{
+  "name": "@shexjs/schema-wikibase",
+  "version": "1.0.0-alpha.33",
+  "description": "Wikibase knowledge for the ShEx schema linter and repairer: lint rules and repair idioms for Wikidata entity schemas.",
+  "author": {
+    "name": "Eric Prud'hommeaux",
+    "email": "eric@w3.org",
+    "url": "http://www.w3.org/People/Eric/"
+  },
+  "keywords": [
+    "shex",
+    "shape expressions",
+    "wikidata",
+    "wikibase",
+    "entity schema",
+    "lint"
+  ],
+  "license": "MIT",
+  "main": "./lib/schema-wikibase.js",
+  "types": "./src/schema-wikibase.ts",
+  "engines": {
+    "node": ">=18"
+  },
+  "files": [
+    "lib",
+    "src",
+    "doc",
+    "tsconfig.json"
+  ],
+  "scripts": {
+    "test": "cd ../.. && mocha -C -R dot packages/shex-schema-wikibase/test/*test.js",
+    "build": "tsc -b tsconfig.json tsconfig.plugin.json",
+    "watch": "tsc -b tsconfig.json tsconfig.plugin.json --watch",
+    "webpack": "webpack --config webpack.config.js --mode production",
+    "prepublishOnly": "npm run webpack"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/shexjs/shex.js.git"
+  },
+  "bugs": {
+    "url": "https://github.com/shexjs/shex.js/issues"
+  },
+  "homepage": "https://github.com/shexjs/shex.js/tree/main/packages/shex-schema-wikibase#readme",
+  "dependencies": {
+    "@shexjs/schema-lint": "^1.0.0-alpha.33"
+  },
+  "devDependencies": {
+    "@shexjs/neighborhood-rdfjs": "^1.0.0-alpha.33",
+    "@shexjs/schema-repair": "^1.0.0-alpha.33",
+    "@shexjs/webapp": "^1.0.0-alpha.33",
+    "terser-webpack-plugin": "*",
+    "webpack": "*",
+    "webpack-cli": "*"
+  },
+  "peerDependencies": {
+    "@shexjs/schema-repair": "^1.0.0-alpha.33"
+  },
+  "peerDependenciesMeta": {
+    "@shexjs/schema-repair": {
+      "optional": true
+    }
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

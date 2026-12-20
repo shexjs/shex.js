@@ -311,6 +311,48 @@ for a column that is not a pane -- the analysis plugin's list of shapes.
 And a results tab it renders into itself is `app.resultsTabFor(id, label)`,
 handed back with `app.removeResultsTab(id)` in `unload`.
 
+Two more plugins are about the schema, and *change* it: the lint plugin
+(`packages/shex-schema-lint`) and the repair plugin
+(`packages/shex-schema-repair`).  Both read the pane's text rather than its
+parse -- a schema that doesn't parse is the first thing a linter is for --
+and neither writes over it.  Each writes a copy, in a tab beside the
+schema's own: the linter's fixes are in *linted*, the repairer's changes
+in *repaired* (`app.schemaRevisions`, below).  What either starts from is
+whichever schema is up when it is asked -- the schema, or one of the
+copies -- so a repair of the linted schema is "repair" with the linted
+schema up.  Repair's
+reference nodes are the validator's fixed shape map, and
+its data is `await app.Caches.inputData.refresh()`: the db a validation
+would read (one whose `getNeighborhoodAsync` is a function is fetched as it
+goes, and repair, which is synchronous, says so and stops).  The shape map
+is there for a schema that doesn't parse, too: resolving one takes the
+names a schema declares, which the app then reads off the text
+(`Caches.inputSchema.readDirectives()`), and nothing of its shapes.
+
+`app.schemaRevisions` is what a plugin that changes the schema writes
+through.  A copy is `app.schemaRevisions.of(name)` -- its name is its
+tab's label -- and where each change is in it, in a text that later
+changes wrote into, is a trail's to say (`@shexjs/schema-lint`'s `Trail`,
+which the plugin brings: the app has no copy of it, and asks only for
+`text`, `step`, `state`, `where`, `over`, `goesWith` and `revert`):
+
+| | |
+| --- | --- |
+| `app.schemaRevisions.showing()` | `{key, text}`: the schema that is up, which is what to start from -- `""` and the schema pane's text, or a copy's name and its text |
+| `.textOf(key)` | a schema by its key as it now reads, or null for a copy there is none of: what says whether something found in a text is still there to point at |
+| `await .useAsSchema()` | the copy that is up becomes the schema (with the schema itself up, the copy last written) |
+| `copy.trailFor(shown, text => new Trail(text))` | the trail to step: the copy's own when the copy is what is up (the plugin goes on with it), else a new one of `shown.text`.  Step it (`trail.step([{by, edits}])`, or hand it to `fixWith` or `repair`), then: |
+| `await copy.commit(shown, trail, [{by, source, kind, title, quote}], origin)` | say what was done, for the reports to list: `by` is what the trail knows the change by, `kind` a word for the list ("linted", "round 2").  A trail made of another schema becomes the copy's, in place of what the copy was.  The copy's tab appears and comes forward, and whoever asked is told |
+| `copy.exists()`, `copy.text()`, `copy.changes` | whether there is such a copy, its text, and every change made in it, in the order made |
+| `copy.wire(line, by)` | make a report's line (a jQuery element) the change's: the mouse on it brings the copy forward, lights what the change wrote and dims the rest, and it gets the button that takes the change back, which shows on the way what it would put back |
+| `copy.on(id, event => …)`, `.off(id)` | be told: `{type: "changed", origin}` when a change was made or taken back (`origin` is who called `commit`, or `"revert"`), `{type: "closed", origin}` when the copy is no more -- the schema was `"edited"`, the copy was `"used"` as the schema, or it was `"discarded"` with the × on its tab |
+
+A copy is of the schema as it was when the copy was made: one whose
+schema was edited since is closed.  A copy made of another copy is of
+what that one was then, and nothing done to the other afterwards reaches
+it.  A copy's pane is `app.schemaImports.paneOf(name)`, for a plugin that
+points into it (the linter, for a finding).
+
 One name to stay off: a descriptor's `schema` is the hook below (a turn at
 what is about to be validated), so a helper that *fetches* the schema is
 called something else.
@@ -406,6 +448,11 @@ module loads do enforce it.
 `doc/plugin-skeleton/` from a second port and loads it from there, which is
 the case this contract is for.
 
+A browser tells the console why a fetch failed and the page only that it
+did.  So when a module from another origin can't be fetched, the app's
+report (in the load form, or the results area for `?plugin=`) adds the
+likeliest reason: the header above, with the origin it has to name.
+
 ## Trust
 
 Loading a plugin runs its author's JavaScript in the page, with everything
@@ -432,6 +479,27 @@ change the `id` to something of yours, and add what yours does.
 ```
 shex.html?plugin=https://your.example/hello-plugin.js
 ```
+
+## A plugin for other plugins
+
+A plugin needn't put anything on the page.  The Wikibase plugin
+(`packages/shex-schema-wikibase`) is a rule pack for the linter and an
+idiom pack for the repairer, and what it does shows on their screens: its
+descriptor is an `id`, a `label`, the `scripts` it runs on, an `init` and
+an `unload`.
+
+The three meet in one place, `ShExWebApp.SchemaPacks`: a list of
+`{name, lintRules?, repairIdioms?}`.  `init` adds this plugin's entry and
+`unload` takes it out; the lint and repair plugins read the list each time
+they are asked something, so the order the three load in doesn't matter
+and nothing has to be told that another arrived.  A plugin with rules for
+some other vocabulary joins the same way.  That it is a global on the core
+bundle's object rather than something in the contract is deliberate: the
+app has no part in it, and the contract is what the app promises.
+
+A plugin that needs another's bundle lists it in its own `scripts`, ahead
+of its own -- the repair and Wikibase plugins list the linter's -- and the
+page loads it once however many ask.
 
 ## What is not in the contract
 
