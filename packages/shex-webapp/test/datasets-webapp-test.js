@@ -8,7 +8,7 @@ const TEST_browser = "TEST_browser" in process.env ? JSON.parse(process.env["TES
 
 const expect = require("chai").expect;
 
-const PAGE = "packages/shex-webapp/doc/shex-simple.html";
+const PAGE = "packages/shex-webapp/doc/shex.html";
 
 const SCHEMA = `PREFIX ex: <http://ex.example/#>
 <#gene> { ex:chromosome GRAPH TERM @<#chromosome>* }
@@ -57,7 +57,7 @@ GRAPH <CardCatalog> {
           + "&shape-map=" + encodeURIComponent("<s1>@<#S1>");
 
     it("should light both ^ex:manages and ex:manages IRI", async function () {
-      const {dom, $, shared} = await Harness.boot(PAGE, catSearch);
+      const {dom, $, shared} = await Harness.boot(PAGE, catSearch + "&executor=simple");
       try {
         $("#validate").trigger("click");
         await shared.promise;
@@ -98,8 +98,8 @@ GRAPH <CardCatalog> {
     });
   });
 
-  [{app: "shex-simple", extra: "", options: undefined},
-   {app: "shex-worker", extra: "&worker=1", options: {worker: true}},
+  [{app: "shex.html on the page's thread", extra: "&executor=simple", options: undefined},
+   {app: "shex.html in a worker", extra: "&executor=worker", options: {worker: true}},
   ].forEach(({app, extra, options}) =>
     describe(`${app} with a dataset (TriG) and GRAPH TERM`, function () {
       this.timeout(20000);
