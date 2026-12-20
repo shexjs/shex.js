@@ -1,0 +1,37 @@
+PREFIX fhir: <http://hl7.org/fhir-rdf/>
+PREFIX sct: <http://snomed.info/sct/>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+PREFIX bp: <http://shex.io/extensions/Map/#BPDAM->
+PREFIX Map: <http://shex.io/extensions/Map/#>
+
+start = @<BPfhir>
+
+<Patient> {
+  fhir:givenName xsd:string %Map:{ bp:given %};
+  fhir:familyName xsd:string %Map:{ bp:family %}
+}
+
+# One component shape, binding once.  Its variable names take the role the call site
+# assigns to the parameter bp:compRole: "sys" makes bp:sysVal and bp:sysUnits.
+<component> {
+  a [fhir:Observation]?;
+  fhir:coding { fhir:code . };
+  fhir:valueQuantity {
+    a [fhir:Quantity]?;
+    fhir:value xsd:float  %Map:{ bp:{bp:compRole}Val %};
+    fhir:units xsd:string %Map:{ bp:{bp:compRole}Units %}
+  }
+}
+
+# Each call site constrains the component's code with a conjunct and assigns its role.
+# Compare BPfhir-schema.shex (a shape per role) and BPfhir-conjunct-schema.shex (the
+# bindings restated at each call site).
+<BPfhir> {
+  a [fhir:Observation]?;
+  fhir:subject @<Patient>;
+  fhir:coding { fhir:code [sct:Blood_Pressure] };
+  fhir:component @<component> AND { fhir:coding { fhir:code [sct:Systolic_Blood_Pressure] } }
+    %Map:{ bp:compRole = "sys" %};
+  fhir:component @<component> AND { fhir:coding { fhir:code [sct:Diastolic_Blood_Pressure] } }
+    %Map:{ bp:compRole = "dia" %}
+}

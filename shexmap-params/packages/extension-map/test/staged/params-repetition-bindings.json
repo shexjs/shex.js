@@ -1,0 +1,17 @@
+[
+  {},
+  [
+    {
+      "@node": "_:b0",
+      "http://v.example/aVal": {
+        "value": "1"
+      }
+    },
+    {
+      "@node": "_:b1",
+      "http://v.example/aVal": {
+        "value": "2"
+      }
+    }
+  ]
+]

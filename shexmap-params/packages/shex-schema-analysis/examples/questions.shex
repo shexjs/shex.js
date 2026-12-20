@@ -1,0 +1,43 @@
+PREFIX : <http://a.example/>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+BASE <http://a.example/>
+
+# Shapes to ask the Analysis screen about.  Pick shapes in the list beside
+# the schema (or put a dot in the gutter beside one), then press a button.
+
+# -- unsatisfiable: nothing can conform to these ------------------------------
+
+# one :p arc, which would have to be both 1 and 2
+<S1> { :p [ 1 ] } AND { :p [ 2 ] }
+
+# a number at least 5 and less than 5
+<S2> { :size xsd:integer MININCLUSIVE 5 MAXEXCLUSIVE 5 }
+
+# CLOSED allows :a alone; the other shape needs a :b
+<S3> CLOSED { :a . } AND { :b . }
+
+# fine itself -- but it needs an <S1>, and there are none
+<S4> { :part @<S1> }
+
+# satisfiable, with a constraint in it that nothing can ever match
+<S5> { :name xsd:string ; :mark [ "a" ] AND [ "b" ] ? }
+
+# satisfiable by a :q -- the other alternative is <S1> again, and is dead
+<S6> { :q [ 1 ] } OR { :p [ 1 ] } AND { :p [ 2 ] }
+
+# -- ambiguous: one node can be both -------------------------------------------
+
+# <n> :foo 1 .  conforms to each, so nothing says which it is
+<S21> { :foo . ; :bar . ? }
+<S22> { :foo . ; :baz . ? }
+
+# ...where these two can't be confused: :says is one value or the other
+<Cat> { :says [ "meow" ] }
+<Dog> { :says [ "woof" ] }
+
+# -- connected: how data of one shape reaches data of another ----------------
+
+# pick <S51> and <S53>: @<S51>/:foo@<S52>/^:bar@<S53>, by way of <S52>
+<S51> { :foo @<S52> }
+<S52> { ^:bar @<S53> }
+<S53> { :bar . ; :baz . }

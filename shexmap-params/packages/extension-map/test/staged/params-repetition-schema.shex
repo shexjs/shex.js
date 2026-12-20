@@ -1,0 +1,9 @@
+PREFIX : <http://a.example/>
+PREFIX v: <http://v.example/>
+PREFIX Map: <http://shex.io/extensions/Map/#>
+
+start = @<O>
+
+# a repetition finds its list through a templated name: v:aVal is bound once per :item
+<O> { :item @<S>* %Map:{ v:r = "a" %} }
+<S> { :v . %Map:{ v:{v:r}Val %} }

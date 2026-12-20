@@ -1,0 +1,4 @@
+PREFIX : <http://a.example/>
+
+<tag:o> :a [ :y [ :z "1" ] ] ;
+  :b [ :y [ :z "1" ] ] .

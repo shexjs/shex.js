@@ -1,0 +1,10 @@
+PREFIX : <http://a.example/>
+PREFIX v: <http://v.example/>
+PREFIX Map: <http://shex.io/extensions/Map/#>
+
+start = @<O>
+
+# the innermost assignment wins, and a parameter reaches any depth
+<O> { :outer @<M> %Map:{ v:r = "outer", v:s = "keep" %} }
+<M> { :mid @<I> %Map:{ v:r = "inner" %} }
+<I> { :deep { :leaf . %Map:{ v:{v:r}-{v:s} %} } }

@@ -1,0 +1,24 @@
+{
+    "compilerOptions": {
+        "tsBuildInfoFile": "./node_modules/.cache/tsc/tsconfig.tsbuildinfo", // tsc -b (npm run build/watch)
+        "forceConsistentCasingInFileNames": true,
+        "module": "commonjs",
+        "esModuleInterop": true,
+        "outDir": "./lib",
+        "rootDir": "./src",
+        "target": "es6",
+        "sourceMap": true,
+        "skipLibCheck": true,
+        "strict": true,
+        "noUnusedParameters": true,
+        "lib": [
+            "ES2021.String",
+            "ES2019",
+            "DOM"
+        ]
+    },
+    "exclude": [
+        "node_modules",
+        "src/plugin"
+    ]
+}

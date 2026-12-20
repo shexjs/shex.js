@@ -1,0 +1,221 @@
+# Staged examples: entries in the format of ../../examples/manifest.yaml, run by
+# ../staged-manifest-test.js (validate, bindings, materialize, analyse), kept here until they
+# move into examples/.  On integration: move the fixture files beside the examples, shorten
+# the `../../examples/` references to bare names, add `plugins: [../doc/ShExMapPlugin.js]` to
+# each entry, regenerate manifest.json and run `node tools/aggregate-manifests.js`.
+#
+# conjunct-*: a call-site conjunct narrows a shared shape (doc/iteration-scopes.md §2.2)
+# params-*:   call-site parameters and templated variable names (§2.9)
+---
+- schemaLabel: conjunct shared constants
+  threadedOnly: true # conjunctions fold; the legacy materializer has no fold
+  schemaURL: ../../examples/BPfhir-conjunct-schema.shex
+  dataLabel: simple
+  dataURL: ../../examples/BPfhir-instance.ttl
+  queryMap: "<tag:BPfhir123>@START"
+  outputSchema: |
+    PREFIX : <http://dam.example/med#>
+    PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+    PREFIX bp: <http://shex.io/extensions/Map/#BPDAM->
+    PREFIX Map: <http://shex.io/extensions/Map/#>
+
+    start = @<BPunitsDAM>
+
+    # a shared shape of constants, and a conjunct of bindings at each call site
+    <measure> { a [:Measurement] }
+    <BPunitsDAM> {
+      :systolic  @<measure> AND { :value xsd:float %Map:{ bp:sysVal %}; :units xsd:string %Map:{ bp:sysUnits %} };
+      :diastolic @<measure> AND { :value xsd:float %Map:{ bp:diaVal %}; :units xsd:string %Map:{ bp:diaUnits %} }
+    }
+  outputShapeMap: "<tag:b0>@<BPunitsDAM>"
+  status: conformant
+  expectedBindingsURL: ../../examples/BP-simple-bindings.json
+  expectedOutputDataURL: conjunct-shared-constants-out.ttl
+- schemaLabel: conjunct shared profile
+  threadedOnly: true
+  schemaURL: ../../examples/BPfhir-conjunct-schema.shex
+  dataLabel: simple
+  dataURL: ../../examples/BPfhir-instance.ttl
+  queryMap: "<tag:BPfhir123>@START"
+  outputSchema: |
+    PREFIX : <http://dam.example/med#>
+    PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+    PREFIX bp: <http://shex.io/extensions/Map/#BPDAM->
+    PREFIX Map: <http://shex.io/extensions/Map/#>
+
+    start = @<BPunitsDAM>
+
+    # the profile says what :value and :units are; each call site says where they come from.
+    # One :value triple satisfies both, typed by the profile
+    <measure> { :value xsd:float ; :units xsd:string }
+    <BPunitsDAM> {
+      :systolic  @<measure> AND { :value . %Map:{ bp:sysVal %}; :units . %Map:{ bp:sysUnits %} };
+      :diastolic @<measure> AND { :value . %Map:{ bp:diaVal %}; :units . %Map:{ bp:diaUnits %} }
+    }
+  outputShapeMap: "<tag:b0>@<BPunitsDAM>"
+  status: conformant
+  expectedBindingsURL: ../../examples/BP-simple-bindings.json
+  expectedOutputDataURL: conjunct-shared-profile-out.ttl
+- schemaLabel: conjunct fold fallback
+  threadedOnly: true
+  schemaURL: ../../examples/BPfhir-conjunct-schema.shex
+  dataLabel: simple
+  dataURL: ../../examples/BPfhir-instance.ttl
+  queryMap: "<tag:BPfhir123>@START"
+  outputSchema: |
+    PREFIX : <http://dam.example/med#>
+    PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+    PREFIX bp: <http://shex.io/extensions/Map/#BPDAM->
+    PREFIX Map: <http://shex.io/extensions/Map/#>
+
+    start = @<O>
+
+    # a OneOf in a conjunct: no fold; each conjunct is built on the node and the first
+    # alternative is taken (schema order breaks the tie)
+    <kind> { :kind [:bp] }
+    <O> { :m @<kind> AND { :value . %Map:{ bp:sysVal %} | :value . %Map:{ bp:diaVal %} } }
+  outputShapeMap: "<tag:o>@<O>"
+  status: conformant
+  expectedBindingsURL: ../../examples/BP-simple-bindings.json
+  expectedOutputDataURL: conjunct-fold-fallback-out.ttl
+- schemaLabel: conjunct constant fold
+  threadedOnly: true
+  schema: |
+    PREFIX : <http://a.example/>
+    start = @<I>
+    <I> { :x . }
+  dataLabel: no bindings
+  data: |
+    PREFIX : <http://a.example/>
+    <tag:i> :x "y" .
+  queryMap: "<tag:i>@START"
+  outputSchema: |
+    PREFIX fhir: <http://hl7.org/fhir-rdf/>
+    PREFIX sct: <http://snomed.info/sct/>
+    PREFIX Map: <http://shex.io/extensions/Map/#>
+
+    start = @<O>
+
+    # the profile's node constraint and the call site's value set fold to the constant
+    <component> { fhir:coding { fhir:code IRI } }
+    <O> { fhir:component @<component> AND { fhir:coding { fhir:code [sct:Systolic_Blood_Pressure] } } }
+  outputShapeMap: "<tag:o>@<O>"
+  status: conformant
+  expectedBindingsURL: empty-bindings.json
+  expectedOutputDataURL: conjunct-constant-fold-out.ttl
+- schemaLabel: params nesting
+  threadedOnly: true # parameters: the legacy materializer's bindings do not resolve templated names
+  schemaURL: params-nesting-schema.shex
+  dataLabel: three deep
+  data: |
+    PREFIX : <http://a.example/>
+    <tag:o> :outer [ :mid [ :deep [ :leaf "x" ] ] ] .
+  queryMap: "<tag:o>@START"
+  outputSchemaURL: params-nesting-schema.shex
+  outputShapeMap: "<tag:o2>@<O>"
+  status: conformant
+  expectedBindingsURL: params-nesting-bindings.json
+  expectedOutputDataURL: params-nesting-out.ttl
+- schemaLabel: params own codes
+  threadedOnly: true
+  schemaURL: params-own-codes-schema.shex
+  dataLabel: named node
+  data: |
+    PREFIX : <http://a.example/>
+    <tag:o> :p <tag:n> .
+    <tag:n> :q "x" .
+  queryMap: "<tag:o>@START"
+  outputSchemaURL: params-own-codes-schema.shex
+  outputShapeMap: "<tag:o2>@<O>"
+  status: conformant
+  expectedBindingsURL: params-own-codes-bindings.json
+  expectedOutputDataURL: params-own-codes-out.ttl
+- schemaLabel: params id key
+  threadedOnly: true
+  schema: |
+    PREFIX : <http://a.example/>
+    PREFIX v: <http://v.example/>
+    PREFIX Map: <http://shex.io/extensions/Map/#>
+    start = @<O>
+    <O> { :k { :z . %Map:{ v:x %} } }
+  dataLabel: one
+  data: |
+    PREFIX : <http://a.example/>
+    <tag:o> :k [ :z "1" ] .
+  queryMap: "<tag:o>@START"
+  outputSchema: |
+    PREFIX : <http://a.example/>
+    PREFIX v: <http://v.example/>
+    PREFIX Map: <http://shex.io/extensions/Map/#>
+    start = @<O>
+    # an id() key template's placeholder may name a parameter, which takes part in the key
+    <O> { :k @<K> %Map:{ v:r = "b" %} %Map:{ id(<http://a.example/k/{v:r}/{v:x}>) %} }
+    <K> { :z . %Map:{ v:x %} }
+  outputShapeMap: "<tag:o2>@<O>"
+  status: conformant
+  expectedBindingsURL: one-x-bindings.json
+  expectedOutputDataURL: params-id-key-out.ttl
+- schemaLabel: params repetition
+  threadedOnly: true
+  schemaURL: params-repetition-schema.shex
+  dataLabel: two items
+  data: |
+    PREFIX : <http://a.example/>
+    <tag:o> :item [ :v "1" ], [ :v "2" ] .
+  queryMap: "<tag:o>@START"
+  outputSchemaURL: params-repetition-schema.shex
+  outputShapeMap: "<tag:o2>@<O>"
+  status: conformant
+  expectedBindingsURL: params-repetition-bindings.json
+  expectedOutputDataURL: params-repetition-out.ttl
+- schemaLabel: params mint subject
+  threadedOnly: true
+  schema: |
+    PREFIX : <http://a.example/>
+    PREFIX v: <http://v.example/>
+    PREFIX Map: <http://shex.io/extensions/Map/#>
+    start = @<I>
+    <I> { :z . %Map:{ v:z %} }
+  dataLabel: one
+  data: |
+    PREFIX : <http://a.example/>
+    <tag:i> :z "1" .
+  queryMap: "<tag:i>@START"
+  outputSchema: |
+    PREFIX : <http://a.example/>
+    PREFIX v: <http://v.example/>
+    PREFIX Map: <http://shex.io/extensions/Map/#>
+    start = @<O>
+    # one shared shape under two parents builds two nested nodes, not one
+    <O> { :a @<S> ; :b @<S> }
+    <S> { :y @<T> }
+    <T> { :z . %Map:{ v:z %} }
+  outputShapeMap: "<tag:o>@<O>"
+  status: conformant
+  expectedBindingsURL: one-z-bindings.json
+  expectedOutputDataURL: params-mint-subject-out.ttl
+- schemaLabel: params fold both assign
+  threadedOnly: true
+  schema: |
+    PREFIX : <http://a.example/>
+    PREFIX v: <http://v.example/>
+    PREFIX Map: <http://shex.io/extensions/Map/#>
+    start = @<I>
+    <I> { :v . %Map:{ v:aVal %} ; :w . %Map:{ v:bW %} }
+  dataLabel: one
+  data: |
+    PREFIX : <http://a.example/>
+    <tag:i> :v "1" ; :w "2" .
+  queryMap: "<tag:i>@START"
+  outputSchema: |
+    PREFIX : <http://a.example/>
+    PREFIX v: <http://v.example/>
+    PREFIX Map: <http://shex.io/extensions/Map/#>
+    start = @<O>
+    # conjuncts that both assign parameters still fold
+    <S> { :v . %Map:{ v:{v:r}Val %} }
+    <O> { :m @<S> AND { :w . %Map:{ v:{v:s}W %} } %Map:{ v:r = "a", v:s = "b" %} }
+  outputShapeMap: "<tag:o>@<O>"
+  status: conformant
+  expectedBindingsURL: params-fold-both-assign-bindings.json
+  expectedOutputDataURL: params-fold-both-assign-out.ttl

@@ -1,0 +1,4 @@
+PREFIX : <http://a.example/>
+
+<tag:o2> :k <http://a.example/k/b/1> .
+<http://a.example/k/b/1> :z "1" .

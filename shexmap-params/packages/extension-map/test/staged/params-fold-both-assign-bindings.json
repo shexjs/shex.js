@@ -1,0 +1,8 @@
+{
+  "http://v.example/aVal": {
+    "value": "1"
+  },
+  "http://v.example/bW": {
+    "value": "2"
+  }
+}

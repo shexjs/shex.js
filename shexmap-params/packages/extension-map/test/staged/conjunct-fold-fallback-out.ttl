@@ -1,0 +1,7 @@
+PREFIX : <http://dam.example/med#>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+
+<tag:o> :m [
+    :kind :bp;
+    :value "110"^^xsd:float
+  ].

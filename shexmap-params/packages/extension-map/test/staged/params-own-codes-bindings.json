@@ -1,0 +1,6 @@
+{
+  "http://v.example/aNode": "tag:n",
+  "http://v.example/aLeaf": {
+    "value": "x"
+  }
+}
