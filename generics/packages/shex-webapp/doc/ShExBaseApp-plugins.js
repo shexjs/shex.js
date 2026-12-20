@@ -823,16 +823,19 @@ mixin(ShExBaseApp, {
      */
     /** the plugin modules named by URL, loaded in the order they were named */
     async loadPlugins(urls) {
+        const loads = [];
         for (const url of urls) {
             if (url.length === 0)
                 continue;
             try {
-                await this.Caches.plugin.asyncGet(new URL(url, DefaultBase).href);
+                loads.push({ fromUrl: await this.Caches.plugin.asyncGet(new URL(url, DefaultBase).href) });
             }
             catch (e) {
                 this.resultsWidget.append($("<pre/>").text(e).addClass("error"));
+                loads.push({ loadFailure: e instanceof Error ? e : Error(e) });
             }
         }
+        return loads;
     },
     /**
      * The renderer, wrapped by whatever the plugins add to it (row 13).

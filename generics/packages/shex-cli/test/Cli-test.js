@@ -87,6 +87,12 @@ const AllTests = {
     { name: "extension-test-by-name" , args: ["-x", "cli/1dotTestFail.shex", "-s", "<http://a.example/S1>", "-d", "cli/p1.ttl", "-n", "<x>", "--extension", "@shexjs/extension-test"], resultMatch: "\"semActResults\"[\\s\\S]*http://shex.io/extensions/Test/", status: X.shape_test_fail },
     //   extension-wasi initializes asynchronously; validate must await its ready() before dispatching
     { name: "extension-wasi-ready" , args: ["-x", "../../extension-wasi/test/wasi/1dotCode3fail.shex", "-s", "<http://a.example/S1>", "-d", "cli/p1.ttl", "-n", "<x>", "--extension", "@shexjs/extension-wasi"], resultMatch: "\"SemActFailure\"[\\s\\S]*http://shex.io/extensions/WASI/", status: X.shape_test_fail },
+    //   extension-shacl-sparql answers asynchronously (asynchronous: true); validate must drive validateShapeMapAsync
+    { name: "extension-shacl-sparql-fail" , args: ["-x", "../../extension-shacl-sparql/test/cli/events.shex", "-s", "<http://a.example/Event>", "-d", "../../extension-shacl-sparql/test/cli/events-bad.ttl", "-n", "<http://a.example/conf>", "--extension", "@shexjs/extension-shacl-sparql"], resultMatch: "the event ends before it starts", status: X.shape_test_fail },
+    { name: "extension-shacl-sparql-pass" , args: ["-x", "../../extension-shacl-sparql/test/cli/events.shex", "-s", "<http://a.example/Event>", "-d", "../../extension-shacl-sparql/test/cli/events-ok.ttl", "-n", "<http://a.example/conf>", "--extension", "@shexjs/extension-shacl-sparql"], resultMatch: "\"ShapeTest\"", status: X.shape_test_pass },
+    //   extension-path-assert reads through the validator's db, so the synchronous CLI needs nothing more
+    { name: "extension-path-assert-fail" , args: ["-x", "../../extension-path-assert/test/cli/events.shex", "-s", "<http://a.example/Event>", "-d", "../../extension-path-assert/test/cli/events-bad.ttl", "-n", "<http://a.example/conf>", "--extension", "@shexjs/extension-path-assert"], resultMatch: "assertion failed: :end >= :start", status: X.shape_test_fail },
+    { name: "extension-path-assert-pass" , args: ["-x", "../../extension-path-assert/test/cli/events.shex", "-s", "<http://a.example/Event>", "-d", "../../extension-path-assert/test/cli/events-ok.ttl", "-n", "<http://a.example/conf>", "--extension", "@shexjs/extension-path-assert"], resultMatch: "\"ShapeTest\"", status: X.shape_test_pass },
     //   extension-map exports a factory function; map bindings appear in the passing result structure
     { name: "extension-map" , args: ["-x", "../../extension-map/examples/BPfhir-schema.shex", "-d", "../../extension-map/examples/BPfhir-instance.ttl", "-n", "tag:BPfhir123", "--extension", "../../extension-map/lib/shex-extension-map.js"], resultMatch: "http://shex.io/extensions/Map/#", status: X.shape_test_pass },
 
@@ -99,6 +105,14 @@ const AllTests = {
     { name: "json-override-fail" , args: ["--json-manifest", "cli/manifest-simple.json", "-n", "<x999>", "-s", "<http://a.example/S1>"], result: "cli/1dotOr2dot_fail_p1_p2_p3.val", status: X.shape_test_fail },
     { name: "turtle-override" , args: ["--turtle-manifest", "cli/manifest-simple.ttl", "-n", "<x>", "-s", "<http://a.example/S1>"], result: "cli/1dotOr2dot_pass_p1.val", status: X.val_match_pass },
     { name: "turtle-override-fail" , args: ["--turtle-manifest", "cli/manifest-simple.ttl", "-n", "<x999>", "-s", "<http://a.example/S1>"], result: "cli/1dotOr2dot_fail_p1_p2_p3.val", status: X.shape_test_fail },
+    // a manifest whose schema (as ShExR) and data are its own graph: the entry
+    // names the schema node with a fragment, the data with the document, and
+    // the focus and shape as shex:node and shex:shape
+    { name: "all-rdf-manifest", args: ["--turtle-manifest", "../../shex-webapp/examples/manifest-clinObs-allRdf.ttl"], resultMatch: '"type": "ShapeTest"', status: X.shape_test_pass },
+    { name: "all-rdf-override-fail", args: ["--turtle-manifest", "../../shex-webapp/examples/manifest-clinObs-allRdf.ttl", "-n", "<http://hl7.example/Practitioner7>"], resultMatch: '"type": "Failure"', status: X.shape_test_fail },
+    // the same document given as a ShExR schema (-r) and as data, the shape relative to the schema
+    { name: "shexr-schema", args: ["-r", "../../shex-webapp/examples/manifest-clinObs-allRdf.ttl", "-d", "../../shex-webapp/examples/manifest-clinObs-allRdf.ttl", "-n", "http://hl7.example/Obs1", "-s", "ObservationShape"], resultMatch: '"type": "ShapeTest"', status: X.shape_test_pass },
+    { name: "shexr-schema-fail", args: ["-r", "../../shex-webapp/examples/manifest-clinObs-allRdf.ttl", "-d", "../../shex-webapp/examples/manifest-clinObs-allRdf.ttl", "-n", "http://hl7.example/Practitioner7", "-s", "ObservationShape"], resultMatch: '"type": "Failure"', status: X.shape_test_fail },
     { name: "results", args: ["--json-manifest", "cli/manifest-results.json"], resultText: "true\ntrue\ntrue\ntrue\ntrue\ntrue\ntrue\n", status: X.val_match_pass },
     { name: "test-name", args: ["--json-manifest", "cli/manifest-results.json", "--test-name", "1dotOr2dot-someOf_pass_p1-p2p3"], resultText: "true\n", status: X.val_match_pass },
     { name: "shape-map", args: ["--json-manifest", "cli/manifest-results.json", "--queryMap", '[{"node":"x", "shape":"http://a.example/S1"}]'], resultText: "true\ntrue\ntrue\ntrue\ntrue\ntrue\ntrue\n", status: X.val_match_pass },
@@ -157,6 +171,11 @@ const AllTests = {
     { name: "grep-list", args: [...X1, "--grep", "--list"], resultMatch: "^\\[\\s*\"file:.*/cli/x\"\\s*\\]", status: X.shape_test_pass },
     { name: "grep-verbose", args: [...X1, "--grep", "--verbose"], resultMatch: "validating .* over 2 triples", status: X.shape_test_pass },
     { name: "grep-two-nodes", args: ["-x", "cli/1dotOr2dot.shex", "-d", "cli/p2p3.ttl", "-m", "<x>@<http://a.example/S1>,<y>@<http://a.example/S1>", "--grep"], resultMatch: "ShapeTest", status: X.shape_test_pass },
+    // one node, two shapes: each pair is validated, not just the node's first
+    { name: "map-one-node-two-shapes-pass", args: ["-x", "cli/S1S2.shex", "-d", "cli/p2p3p4.ttl", "-m", "<x>@<http://a.example/S1>,<x>@<http://a.example/S2>"], resultMatch: "\"SolutionList\"[^]*\"shape\": \"http://a.example/S1\"[^]*\"shape\": \"http://a.example/S2\"", status: X.shape_test_pass },
+    { name: "map-one-node-two-shapes-fail", args: ["-x", "cli/S1S2.shex", "-d", "cli/p2p3.ttl", "-m", "<x>@<http://a.example/S1>,<x>@<http://a.example/S2>"], resultMatch: "\"Failure\"[^]*\"shape\": \"http://a.example/S2\"", status: X.shape_test_fail },
+    // a repeated (node, shape) pair is still validated once
+    { name: "map-repeated-pair", args: ["-x", "cli/1dotOr2dot.shex", "-d", "cli/p1.ttl", "-m", "<x>@<http://a.example/S1>,<x>@<http://a.example/S1>"], result: "cli/1dotOr2dot_pass_p1.val", status: X.shape_test_pass },
     { name: "manifest-list", args: ["--json-manifest", "cli/manifest-results.json", "--list"], resultMatch: "true", status: X.val_match_pass },
     { name: "manifest-grep", args: ["--json-manifest", "cli/manifest-results.json", "--grep"], resultMatch: "false", status: X.val_match_fail },
     { name: "manifest-object", args: ["--json-manifest", "cli/manifest-object.json"], resultMatch: "ShapeTest", status: X.shape_test_pass },
@@ -372,6 +391,62 @@ if (!TEST_cli) {
         await server.close();
       }
     });
+  });
+
+  /* A SPARQL semantic action with the data behind an endpoint: the query
+   * goes to the endpoint, with $this written into it.  Hand-rolled for the
+   * same reason as above. */
+  describe("extension-shacl-sparql over an endpoint", function () {
+    const Path = require("path");
+    const Fs = require("fs");
+    const child_process = require("child_process");
+    const expect = require("chai").expect;
+    const N3 = require("n3");
+    const fixtures = Path.resolve(__dirname, "../../extension-shacl-sparql/test/cli");
+
+    function validate (args) {
+      return new Promise((resolve, reject) => {
+        const program = child_process.spawn("../bin/validate", args, {cwd: __dirname});
+        let stdout = "", stderr = "";
+        program.stdout.on("data", d => stdout += d);
+        program.stderr.on("data", d => stderr += d);
+        program.on("close", exitCode => resolve({stdout, stderr, exitCode}));
+        program.on("error", reject);
+      });
+    }
+
+    /* The focus and its shape, as a query map or as -n/-s.  An endpoint has
+     * no document base to resolve a node against; the <…> still comes off. */
+    const Focus = {
+      "-m": ["-m", "<http://a.example/conf>@<http://a.example/Event>"],
+      "-n": ["-n", "<http://a.example/conf>", "-s", "<http://a.example/Event>"],
+    };
+    [{data: "events-ok.ttl", focus: "-m", status: X.shape_test_pass, says: "\"ShapeTest\""},
+     {data: "events-bad.ttl", focus: "-m", status: X.shape_test_fail, says: "the event ends before it starts"},
+     {data: "events-ok.ttl", focus: "-n", status: X.shape_test_pass, says: "\"ShapeTest\""},
+    ].forEach(({data, focus, status, says}) =>
+      it(`should ask the endpoint about ${data} with ${focus}`, async function () {
+        this.timeout(60000);
+        const {startSparqlTestServer} = require("../../neighborhood-sparql/test/sparql-test-server");
+        const server = await startSparqlTestServer({});
+        try {
+          server.store.addQuads(new N3.Parser({baseIRI: "http://a.example/"})
+            .parse(Fs.readFileSync(Path.join(fixtures, data), "utf8")));
+          const {stdout, stderr, exitCode} = await validate([
+            "-x", Path.join(fixtures, "events.shex"), ...Focus[focus], "--endpoint", server.url,
+            "--extension", "@shexjs/extension-shacl-sparql"]);
+          expect(stderr).to.equal("");
+          expect(exitCode).to.equal(status);
+          expect(stdout).to.include(says);
+          // the focus went into every query as an IRI, never as <<…>>
+          expect(server.queryLog.join("\n")).to.not.include("<<");
+          // the SPARQL action's query reached the endpoint, $this written in
+          expect(server.queryLog.some(q => q.includes("<http://a.example/conf>") && q.includes("?message")))
+            .to.equal(true);
+        } finally {
+          await server.close();
+        }
+      }));
   });
 }
 

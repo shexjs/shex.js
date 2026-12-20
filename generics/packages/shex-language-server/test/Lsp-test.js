@@ -92,6 +92,153 @@ describe("shex language server", function () {
     expect((refs.result || []).length, "one reference").to.be.greaterThan(0);
   });
 
+  describe("lint", () => {
+    const open = (uri, text, version = 1) => {
+      const p = c.diagnostics(uri);
+      c.notify("textDocument/didOpen", { textDocument: { uri, languageId: "shexc", version, text } });
+      return p;
+    };
+    const everything = text => ({ start: { line: 0, character: 0 }, end: posAt(text, text.length) });
+    // what a client does with a WorkspaceEdit's edits for one document
+    const applyTo = (text, edits) => {
+      const at = p => { let o = 0; for (let l = 0; l < p.line; ++l) o = text.indexOf("\n", o) + 1; return o + p.character; };
+      return edits.map(e => ({ from: at(e.range.start), to: at(e.range.end), newText: e.newText }))
+        .sort((a, b) => b.from - a.from)
+        .reduce((t, e) => t.slice(0, e.from) + e.newText + t.slice(e.to), text);
+    };
+
+    it("advertises quick fixes and formatting", async () => {
+      const again = lspClient();
+      try {
+        const init = await again.request("initialize", { processId: process.pid, rootUri: null, capabilities: {} });
+        expect(init.result.capabilities.codeActionProvider.codeActionKinds).to.eql(["quickfix", "source.fixAll.shex"]);
+        expect(init.result.capabilities.documentFormattingProvider).to.equal(true);
+      } finally { again.kill(); }
+    });
+
+    it("says a syntax error once, with the fix that mends it", async () => {
+      const uri = "file:///lint-syntax.shex";
+      const text = "PREFIX : <http://x/>\n<S> {\n  :p .\n  :q .\n}\n";
+      const d = (await open(uri, text)).params.diagnostics;
+      expect(d.map(x => [x.source, x.code, x.severity, x.range.start.line])).to.eql([["shex-lint", "syntax", 1, 3]]);
+      expect(d[0].message).to.include("missing `;`");
+      const acts = (await c.request("textDocument/codeAction", { textDocument: { uri }, range: d[0].range, context: { diagnostics: d } })).result;
+      expect(acts.map(a => [a.title, a.kind, a.isPreferred])).to.eql([["add the missing `;`", "quickfix", true]]);
+      expect(applyTo(text, acts[0].edit.changes[uri])).to.equal("PREFIX : <http://x/>\n<S> {\n  :p . ;\n  :q .\n}\n");
+    });
+
+    it("reports findings a parser can't: unsatisfiable, a datatype in a value set, a near-miss reference", async () => {
+      const uri = "file:///lint-findings.shex";
+      const text = "PREFIX : <http://x/>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\n"
+        + "<Person> {\n  :name [ xsd:string ] ;\n  :knows @<Persn> * ;\n  :mark [ ] ?\n}\n";
+      const d = (await open(uri, text)).params.diagnostics;
+      expect(d.map(x => [x.code, x.severity, x.range.start.line]).sort()).to.eql([
+        ["datatype-in-value-set", 2, 3],
+        ["undefined-reference", 1, 4],
+        ["unsatisfiable", 2, 5],
+      ]);
+      const acts = (await c.request("textDocument/codeAction", { textDocument: { uri }, range: everything(text), context: { diagnostics: d } })).result;
+      // these change which data conforms: offered, labelled, never preferred
+      expect(acts.map(a => [a.title, a.isPreferred]).sort()).to.eql([
+        ["refer to <Person> (changes what conforms)", false],
+        ["write `.`, which admits any value (changes what conforms)", false],
+        ["write xsd:string (changes what conforms)", false],
+      ]);
+      const fixed = acts.reduce((t, a) => applyTo(t, a.edit.changes[uri]), text);  // they don't overlap
+      expect(fixed).to.include(":name xsd:string ;").and.to.include("@<Person> *");
+    });
+
+    it("a quick fix is offered only where its finding is", async () => {
+      const uri = "file:///lint-findings.shex";
+      const none = await c.request("textDocument/codeAction", { textDocument: { uri },
+        range: { start: { line: 0, character: 0 }, end: { line: 0, character: 5 } }, context: { diagnostics: [] } });
+      expect(none.result).to.eql([]);
+    });
+
+    it("fix-all applies the fixes that change no data's conformance, and only when asked for", async () => {
+      const uri = "file:///lint-fixall.shex";
+      const text = "PREFIX : <http://x/>\nPREFIX unused: <http://y/>\n<S> { :p [ <http://y/v> ] }\n";
+      const d = (await open(uri, text)).params.diagnostics;
+      expect(d.map(x => x.code).sort()).to.eql(["unused-prefix"]);
+      const range = everything(text);
+      const quick = (await c.request("textDocument/codeAction", { textDocument: { uri }, range, context: { diagnostics: d } })).result;
+      expect(quick.map(a => a.kind)).to.eql(["quickfix"]);
+      const all = (await c.request("textDocument/codeAction", { textDocument: { uri }, range, context: { diagnostics: d, only: ["source.fixAll"] } })).result;
+      expect(all.map(a => a.kind)).to.eql(["source.fixAll.shex"]);
+      expect(applyTo(text, all[0].edit.changes[uri])).to.equal("PREFIX : <http://x/>\n<S> { :p [ <http://y/v> ] }\n");
+    });
+
+    it("formats a document, and leaves a formatted one alone", async () => {
+      const uri = "file:///lint-format.shex";
+      const text = "PREFIX : <http://x/>\n<S>{:p [1 2]*;:q @<T>?}\n<T> {\n    :r .\n}\n";
+      await open(uri, text);
+      const edits = (await c.request("textDocument/formatting", { textDocument: { uri }, options: { tabSize: 4, insertSpaces: true } })).result;
+      const out = applyTo(text, edits);
+      expect(out).to.equal("PREFIX : <http://x/>\n<S> { :p [ 1 2 ] * ; :q @<T> ? }\n<T> {\n    :r .\n}\n");
+      const uri2 = "file:///lint-formatted.shex";
+      await open(uri2, out);
+      const again = (await c.request("textDocument/formatting", { textDocument: { uri: uri2 }, options: { tabSize: 4, insertSpaces: true } })).result;
+      expect(again).to.eql([]);
+    });
+
+    it("reads a file's IMPORTs before calling a reference undefined", async () => {
+      const dir = require("fs").mkdtempSync(path.join(require("os").tmpdir(), "shex-lsp-"));
+      try {
+        require("fs").writeFileSync(path.join(dir, "address.shex"), "PREFIX : <http://x/>\n:Address { :street . }\n");
+        const uri = require("url").pathToFileURL(path.join(dir, "person.shex")).href;
+        const text = "PREFIX : <http://x/>\nIMPORT <address>\n:Person { :home @:Address ; :work @:Adress }\n";
+        // first without the imports (nothing can be said of references), then with
+        const first = c.diagnostics(uri);
+        c.notify("textDocument/didOpen", { textDocument: { uri, languageId: "shexc", version: 1, text } });
+        expect((await first).params.diagnostics).to.eql([]);
+        const second = (await c.diagnostics(uri)).params.diagnostics;
+        expect(second.map(x => [x.code, x.message])).to.eql([["undefined-reference", ":Adress is not declared; did you mean :Address?"]]);
+      } finally {
+        require("fs").rmSync(dir, { recursive: true, force: true });
+      }
+    });
+
+    it("takes settings: a rule turned off, a plug-in's rules added, the lot turned off", async () => {
+      const uri = "file:///lint-settings.shex";
+      const text = "PREFIX unused: <http://y/>\nPREFIX ps: <http://www.wikidata.org/prop/statement/>\n"
+        + "PREFIX p: <http://www.wikidata.org/prop/>\n<S> { p:P31 { ps:P31 . * } }\n";
+      expect((await open(uri, text)).params.diagnostics.map(x => x.code)).to.eql(["unused-prefix"]);
+      let p = c.diagnostics(uri);
+      c.notify("workspace/didChangeConfiguration", { settings: { shex: { lint: { rules: { "unused-prefix": "off" }, plugins: ["@shexjs/schema-wikibase"] } } } });
+      expect((await p).params.diagnostics.map(x => x.code)).to.eql(["wikibase/statement-value-cardinality"]);
+      p = c.diagnostics(uri);
+      c.notify("workspace/didChangeConfiguration", { settings: { shex: { lint: { enable: false } } } });
+      expect((await p).params.diagnostics).to.eql([]);
+      p = c.diagnostics(uri);
+      c.notify("workspace/didChangeConfiguration", { settings: { shex: { lint: { enable: true, rules: {}, plugins: [] } } } });
+      expect((await p).params.diagnostics.map(x => x.code)).to.eql(["unused-prefix"]);
+    });
+  });
+
+  describe("repair command", () => {
+    const schema = "PREFIX : <http://x/>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\n<S> {\n  :name xsd:string ;\n  :age xsd:integer\n}\n";
+    const data = "PREFIX : <http://x/>\n<a> :name \"A\" , \"Ay\" .\n<b> :name \"B\" ; :age 3 .\n";
+    const run = (...args) => c.request("workspace/executeCommand", { command: "shex.repair", arguments: args }).then(r => r.result);
+    it("answers the repaired text and an account of it", async () => {
+      const r = await run(schema, data, "<a>@<S>\n<b>@<S>", "http://d/");
+      expect(r.changed).to.equal(true);
+      expect(r.text).to.equal(schema.replace("xsd:string ;", "xsd:string + ;").replace("xsd:integer\n", "xsd:integer ?\n"));
+      expect(r.applied.map(p => [p.title, p.line, p.evidence.failing, p.evidence.of])).to.eql([
+        ["allow more than one :name", 4, 1, 2], ["make :age optional", 5, 1, 2]]);
+      expect(r.before.map(s => s.conformant)).to.eql([false, true]);
+      expect(r.after.map(s => s.conformant)).to.eql([true, true]);
+    });
+    it("takes the repairer's options", async () => {
+      const r = await run(schema, data, "<a>@<S>\n<b>@<S>", "http://d/", { tolerance: 0.5 });
+      expect(r.changed).to.equal(false);
+      expect(r.held.map(p => p.title).sort()).to.eql(["allow more than one :name", "make :age optional"]);
+    });
+    it("says so when there is nothing to work on", async () => {
+      expect((await run(schema, data, "", "http://d/")).errors[0]).to.match(/no shape map/);
+      expect((await run("<S> { (((", data, "<a>@<S>", "http://d/")).errors[0]).to.match(/doesn't parse/);
+    });
+  });
+
   it("schemaMouseover: highlight gives no ShExJ tooltip; shexj does", async () => {
     const uri = "file:///hovercfg.shex";
     const text = "PREFIX : <http://x/>\n:S {\n  :p .\n}\n";

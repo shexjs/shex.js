@@ -81,8 +81,20 @@ class ShapeMapCache extends InterfaceCache {
             return [];
         this.resultsWidget.clear();
         let currentAction = "parsing input schema";
+        // A schema that doesn't parse still has a shape map.  Resolving one
+        // takes the names the schema declares -- its prefixes and base -- and
+        // nothing of its shapes, and there are readers of the map for which a
+        // broken schema is the point: a repair mends it for the nodes named
+        // here.  So the failure is reported, and the map is built regardless.
+        let schemaFailure = null;
         try {
-            await this.caches.inputSchema.refresh();
+            try {
+                await this.caches.inputSchema.refresh();
+            }
+            catch (e) {
+                schemaFailure = e;
+                this.caches.inputSchema.readDirectives();
+            }
             currentAction = "parsing input data";
             await this.caches.inputData.refresh();
             currentAction = "parsing Query Map";
@@ -100,6 +112,12 @@ class ShapeMapCache extends InterfaceCache {
             const ret = await this.copyEditMapToFixedMap();
             this.markEditMapClean();
             this.resultsWidget.clear();
+            if (schemaFailure) {
+                // not remembered as resolved: the names were read from a text that
+                // doesn't parse, and are read again when it does
+                this.resultsWidget.failMessage(schemaFailure, "parsing input schema");
+                return [schemaFailure].concat(ret);
+            }
             this.resolvedQueryMapText = written;
             return ret;
         }

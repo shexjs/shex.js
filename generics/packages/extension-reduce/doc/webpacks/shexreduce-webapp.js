@@ -1210,7 +1210,7 @@ Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.examples = exports.scripts = exports.Parser = exports.Ast = void 0;
 let to = (f) => '../' + f;
 if (typeof window === 'undefined') {
-    to = (f) => (__webpack_require__(476).join)(__webpack_dirname__, f);
+    to = (f) => (__webpack_require__(476)/* .join */ .fj)(__webpack_dirname__, f);
 }
 const Ast = __importStar(__webpack_require__(764));
 exports.Ast = Ast;
@@ -3030,12 +3030,12 @@ const join = (...parts) =>
       parts.filter(part => part !== undefined && part !== null && part !== "").join("/");
 
 module.exports = {
-  join,
-  resolve: join,
-  dirname: p => String(p).replace(/\/[^/]*$/, ""),
-  basename: p => String(p).replace(/^.*\//, ""),
-  extname: p => (String(p).match(/\.[^./]*$/) || [""])[0],
-  sep: "/",
+  fj: join,
+  ...(/* unused pure expression */ null && (join)),
+  ...(/* unused pure expression */ null && (p => String(p).replace(/\/[^/]*$/, ""))),
+  ...(/* unused pure expression */ null && (p => String(p).replace(/^.*\//, ""))),
+  ...(/* unused pure expression */ null && (p => (String(p).match(/\.[^./]*$/) || [""])[0])),
+  ...(/* unused pure expression */ null && ("/")),
 };
 
 

@@ -1,0 +1,36 @@
+# An entity schema to ask the Lint and Repair plugins about with the
+# Wikibase rules loaded (packages/shex-schema-wikibase): nothing in it is
+# wrong ShEx, and it takes knowing how a Wikibase writes a statement to see
+# what is wrong with it.  The entry names the three plugins; it fails as
+# the schema is written and conforms once "fix all" has been pressed.
+
+- schemaLabel: a coin, as entity schemas are written
+  schemaURL: coin.shex
+  dataLabel: a coin, as a Wikibase writes one
+  data: |
+    PREFIX wd: <http://www.wikidata.org/entity/>
+    PREFIX wds: <http://www.wikidata.org/entity/statement/>
+    PREFIX wdt: <http://www.wikidata.org/prop/direct/>
+    PREFIX p: <http://www.wikidata.org/prop/>
+    PREFIX ps: <http://www.wikidata.org/prop/statement/>
+    PREFIX pq: <http://www.wikidata.org/prop/qualifier/>
+    PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+
+    # A coin as a Wikibase writes one: the mass has no normalized value (grams
+    # of a thing weighed in grams), and "applies to part" hangs off the
+    # statement it qualifies.  Made up, in Wikidata's vocabulary.
+    wd:Q1 wdt:P31 wd:Q41207 ;
+      p:P2067 wds:Q1-mass ;
+      p:P186 wds:Q1-core , wds:Q1-ring .
+
+    wds:Q1-mass ps:P2067 8.5 .
+    wds:Q1-core ps:P186 wd:Q1090 ; pq:P518 wd:Q5 .
+    wds:Q1-ring ps:P186 wd:Q897 ; pq:P518 wd:Q6 .
+  queryMap: |
+    <http://www.wikidata.org/entity/Q1>@<coin>
+  status: nonconformant
+  comment: 'Fails as written: the schema requires a normalized mass, which a Wikibase writes only where there is something to normalize.  "lint" on the Lint screen lists that and two more ("rules: core, wikibase"); "fix all" mends them, moving the qualifier into its statement, and then the coin conforms.'
+  plugins:
+  - ../../shex-schema-lint/doc/ShExLintPlugin.js
+  - ../../shex-schema-repair/doc/ShExRepairPlugin.js
+  - ../doc/ShExWikibasePlugin.js

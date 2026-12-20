@@ -21,17 +21,18 @@ const node_fetch = globalThis.fetch;
 let Harness;
 
 const ROOT = Path.join(__dirname, "../../..");
+const {testPort} = require("../../../tools/testPorts");
 const [[GitRootServer, ElsewhereServer, ElsewhereRepoServer]] = require("../../../tools/testServer")
       .startServer(
-        [ { url: "http://localhost:9999/shex.js/", fromDir: ROOT },
+        [ { url: `http://localhost:${testPort(9999)}/shex.js/`, fromDir: ROOT },
           // somebody else's host, on somebody else's port
-          { url: "http://localhost:9994/extensions/", fromDir: Path.join(ROOT, "doc/plugin-skeleton") },
+          { url: `http://localhost:${testPort(9994)}/extensions/`, fromDir: Path.join(ROOT, "doc/plugin-skeleton") },
           // ...and a host serving a whole plugin with a worker half
-          { url: "http://localhost:9993/elsewhere/", fromDir: ROOT },
+          { url: `http://localhost:${testPort(9993)}/elsewhere/`, fromDir: ROOT },
         ]
       );
 
-const PAGE = "packages/shex-webapp/doc/shex-simple.html";
+const PAGE = "packages/shex-webapp/doc/shex.html";
 const HELLO_ID = "http://example.org/extensions/Hello/";
 const ELSEWHERE = ElsewhereServer.urlFor("hello-plugin.js");
 const ELSEWHERE_ORIGIN = new URL(ELSEWHERE).origin;
@@ -124,14 +125,14 @@ if (!TEST_browser) {
    * copy. */
   describe("a plugin whose worker half is on another origin", function () {
     this.timeout(20000);
-    const page = "packages/shex-webapp/doc/shex-simple.html";
+    const page = "packages/shex-webapp/doc/shex.html";
     const MAP_ELSEWHERE = ElsewhereRepoServer.urlFor("packages/extension-map/doc/ShExMapPlugin.js");
     let dom, $, shared;
 
     before(async function () {
       // the only served URLs this worker can resolve are the second
       // origin's, which is the point
-      ({dom, $, shared} = await Harness.boot(page, "?editors=1&worker=1&plugin=" + encodeURIComponent(MAP_ELSEWHERE),
+      ({dom, $, shared} = await Harness.boot(page, "?editors=1&executor=worker&plugin=" + encodeURIComponent(MAP_ELSEWHERE),
                                             {worker: [{prefix: ElsewhereRepoServer.urlFor(""), dir: ROOT}],
                                              trust: [new URL(MAP_ELSEWHERE).origin]}));
     });
@@ -243,6 +244,35 @@ if (!TEST_browser) {
       await tick();
       expect(asking()).to.equal(false);
       await loading;
+    });
+
+    // A fetch that fails says nothing of why to the page.  From another
+    // origin the usual reason is a host that doesn't permit the reader, so
+    // the report says what that host has to send (nobody listens on port 1).
+    it("should say what a host has to send when a fetch from another origin fails", async function () {
+      const nowhere = "http://127.0.0.1:1/no-plugin.js";
+      const getting = app.Caches.plugin.asyncGet(nowhere).then(() => null, e => e);
+      await tick();
+      expect(asking()).to.equal(true);
+      $("#trustOnce").trigger("click");
+      const failure = await getting;
+      expect(failure, "the fetch fails").to.be.an("error");
+      expect(failure.message).to.include("unable to fetch <" + nowhere + ">");
+      expect(failure.message).to.include("Access-Control-Allow-Origin: " + dom.window.location.origin);
+    });
+
+    it("should not say that of the page's own origin", async function () {
+      const origin = dom.window.location.origin;
+      // same origin means same port, so fail the fetch itself for this one
+      const fetch = dom.window.fetch;
+      dom.window.fetch = () => Promise.reject(new TypeError("Failed to fetch"));
+      try {
+        const failure = await app.Caches.plugin.asyncGet(origin + "/no-plugin.js").then(() => null, e => e);
+        expect(failure.message).to.include("unable to fetch <" + origin + "/no-plugin.js>");
+        expect(failure.message).to.not.include("Access-Control-Allow-Origin");
+      } finally {
+        dom.window.fetch = fetch;
+      }
     });
   });
 }

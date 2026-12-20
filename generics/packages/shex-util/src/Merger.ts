@@ -151,6 +151,11 @@ export class Merger {
     this.mergeArray("_prefixes");
 
     this.mergeMap("_sourceMap", () => false);
+    // where each expression is written, by the object itself: the merged
+    // schema holds the same objects, so what is said of one can still be
+    // traced to its text (and _locations[label].filename says which text)
+    this.mergeMap("_exprLocations", () => false);
+    this.mergeMap("_shapeExprLocations", () => false);
 
     if ("_locations" in this.left || "_locations" in this.right)
       this.ret._locations = this.left._locations || {};

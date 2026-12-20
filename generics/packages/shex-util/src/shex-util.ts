@@ -430,6 +430,7 @@ const ShExUtil = {
     delete schema["_locations"];
     delete schema["_sourceMap"];
     delete schema["_exprLocations"];
+    delete schema["_shapeExprLocations"];
     return schema;
   },
 
@@ -542,6 +543,7 @@ const ShExUtil = {
     delete ret._sourceMap;
     delete ret._locations;
     delete ret._exprLocations;
+    delete ret._shapeExprLocations;
     // Don't delete ret.productions as it's part of the AS.
 
     class MyVisitor extends ShExVisitor {
@@ -1759,11 +1761,14 @@ const ShExUtil = {
         return quoted + "^^" + new URL(rel, meta.base).href;
       return quoted;
     }
-    if (!meta)
-      return known!(passedValue) ? passedValue : this.UnknownIRI;
+    // <…> says "an IRI, not a prefixed name": the delimiters come off whether
+    // or not there is a base to resolve against (a query-backed data source
+    // such as a SPARQL endpoint has none)
     const relIRI = passedValue[0] === "<" && passedValue[passedValue.length-1] === ">";
     if (relIRI)
       passedValue = passedValue.substr(1, passedValue.length-2);
+    if (!meta)
+      return known!(passedValue) ? passedValue : this.UnknownIRI;
     const t = new URL(passedValue, (meta.base === "" || !meta.base ? undefined : meta.base)).href; // fall back to base-less mode
     if (known!(t))
       return t;
@@ -1846,6 +1851,22 @@ const ShExUtil = {
   },
 
   executeQueryPromise: function (query: string, endpoint: string, dataFactory: any): Promise<any[][]> {
+    return this.fetchSparqlJson(query, endpoint).then(
+      (jsonObject: any) => this.parseSparqlJsonResults(jsonObject, dataFactory));
+  },
+
+  /** Any query, answered as its variables and rows or, for an ASK, its
+   * boolean -- where executeQueryPromise answers only a SELECT's rows. */
+  executeSparqlPromise: function (query: string, endpoint: string, dataFactory: any)
+  : Promise<{vars: string[], rows: any[][]} | {boolean: boolean}> {
+    return this.fetchSparqlJson(query, endpoint).then((jsonObject: any) =>
+      "boolean" in jsonObject
+        ? {boolean: jsonObject.boolean === true}
+        : {vars: jsonObject.head.vars, rows: this.parseSparqlJsonResults(jsonObject, dataFactory)});
+  },
+
+  /** a query's application/sparql-results+json, over fetch() */
+  fetchSparqlJson: function (query: string, endpoint: string): Promise<any> {
     if (!endpoint)
       throw Error(`Can't execute a SPARQL query with no endpoint`);
 
@@ -1870,9 +1891,7 @@ const ShExUtil = {
                                    await resp.text().catch(() => ""), query,
                                    resp.headers && resp.headers.get("retry-after"));
       return resp.json();
-    }).then(jsonObject => {
-        return this.parseSparqlJsonResults(jsonObject, dataFactory);
-      }, (e: Error) => {
+    }).then(undefined, (e: Error) => {
         // a timeout arrives as an AbortError, which says nothing about what
         // was being waited on
         if (e && (e.name === "TimeoutError" || e.name === "AbortError"))

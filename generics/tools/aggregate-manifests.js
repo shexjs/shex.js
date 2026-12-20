@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * doc/tests-manifest.yaml: the three example manifests as one test suite.
+ * doc/tests-manifest.yaml: the example manifests as one test suite.
  *
  * Each package's examples are written to be read from that package -- the
  * validator's from packages/shex-webapp/examples/, ShExMap's from
@@ -45,6 +45,18 @@ const SOURCES = [
    what: "the WASI extension: WAT semantic actions, compiled in the page"},
   {file: "packages/extension-wasi-test/examples/manifest.yaml",
    what: "the Test extension in hand-written WebAssembly"},
+  {file: "packages/extension-shacl-sparql/examples/manifest.yaml",
+   what: "the SPARQL extension: SHACL-SPARQL constraints, with ShEx's semantics"},
+  {file: "packages/extension-path-assert/examples/manifest.yaml",
+   what: "the PathAssert extension: XPath-style path expressions over the focus node"},
+  {file: "packages/shex-schema-analysis/examples/manifest.yaml",
+   what: "schema analysis: shapes to ask the Analysis plugin about, and data it synthesized"},
+  {file: "packages/shex-schema-lint/examples/manifest.yaml",
+   what: "schema lint: a schema that says things its author did not mean, for the Lint plugin"},
+  {file: "packages/shex-schema-repair/examples/manifest.yaml",
+   what: "schema repair: a schema and the data it was not written for, for the Repair plugin"},
+  {file: "packages/shex-schema-wikibase/examples/manifest.yaml",
+   what: "the Wikibase rules: an entity schema for the Lint and Repair plugins"},
 ];
 
 /** the keys whose value is a document reference: what the runner and the
@@ -157,7 +169,7 @@ function build () {
 # they name moved to where this file can find them.
 #
 # Open it in the validator:
-#   packages/shex-webapp/doc/shex-simple.html?manifestURL=../../../${OUT}
+#   packages/shex-webapp/doc/shex.html?manifestURL=../../../${OUT}
 # ...where picking an entry loads whatever plugin that entry needs, so the
 # suite ends with the plugins loaded that its last entries asked for.
 `];

@@ -11,7 +11,7 @@
 const USE_INCREMENTAL_RESULTS = true;
 
 /** a data source the worker rebuilds rather than receives: the neighborhood
- * module's id, and what its fromParams takes (ShExInWorkerApp.getValidator) */
+ * module's id, and what its fromParams takes (ShExApp.getValidator) */
 interface RemoteSource {
   neighborhood: string;
   params: {[key: string]: any};

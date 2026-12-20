@@ -337,8 +337,9 @@ exports.JisonLexer = JisonLexer;
 (__unused_webpack_module, exports) {
 
 "use strict";
+var __webpack_unused_export__;
 
-Object.defineProperty(exports, "__esModule", ({ value: true }));
+__webpack_unused_export__ = ({ value: true });
 exports.JisonParser = void 0;
 var JisonParser = /** @class */ (function () {
     function JisonParser(yy, lexer) {
@@ -4076,9 +4077,10 @@ let dataFactoryCounter = 0;
  */
 class DataFactory {
     constructor(options) {
+        var _a;
         this.blankNodeCounter = 0;
-        options = options || {};
-        this.blankNodePrefix = options.blankNodePrefix || `df_${dataFactoryCounter++}_`;
+        options = options !== null && options !== void 0 ? options : {};
+        this.blankNodePrefix = (_a = options.blankNodePrefix) !== null && _a !== void 0 ? _a : `df_${dataFactoryCounter++}_`;
     }
     /**
      * @param value The IRI for the named node.
@@ -4096,7 +4098,7 @@ class DataFactory {
      * @see BlankNode
      */
     blankNode(value) {
-        return new BlankNode_1.BlankNode(value || `${this.blankNodePrefix}${this.blankNodeCounter++}`);
+        return new BlankNode_1.BlankNode(value !== null && value !== void 0 ? value : `${this.blankNodePrefix}${this.blankNodeCounter++}`);
     }
     /**
      * @param value              The literal value.
@@ -4138,7 +4140,7 @@ class DataFactory {
      * @see Quad
      */
     quad(subject, predicate, object, graph) {
-        return new Quad_1.Quad(subject, predicate, object, graph || this.defaultGraph());
+        return new Quad_1.Quad(subject, predicate, object, graph !== null && graph !== void 0 ? graph : this.defaultGraph());
     }
     /**
      * Create a deep copy of the given term using this data factory.
@@ -4150,22 +4152,30 @@ class DataFactory {
         //  https://github.com/microsoft/TypeScript/issues/26933
         switch (original.termType) {
             case 'NamedNode':
+                // eslint-disable-next-line ts/no-unsafe-return
                 return this.namedNode(original.value);
             case 'BlankNode':
+                // eslint-disable-next-line ts/no-unsafe-return
                 return this.blankNode(original.value);
             case 'Literal':
                 if (original.language) {
+                    // eslint-disable-next-line ts/no-unsafe-return
                     return this.literal(original.value, original.language);
                 }
                 if (!original.datatype.equals(Literal_1.Literal.XSD_STRING)) {
+                    // eslint-disable-next-line ts/no-unsafe-return
                     return this.literal(original.value, this.fromTerm(original.datatype));
                 }
+                // eslint-disable-next-line ts/no-unsafe-return
                 return this.literal(original.value);
             case 'Variable':
+                // eslint-disable-next-line ts/no-unsafe-return
                 return this.variable(original.value);
             case 'DefaultGraph':
+                // eslint-disable-next-line ts/no-unsafe-return
                 return this.defaultGraph();
             case 'Quad':
+                // eslint-disable-next-line ts/no-unsafe-return
                 return this.quad(this.fromTerm(original.subject), this.fromTerm(original.predicate), this.fromTerm(original.object), this.fromTerm(original.graph));
         }
     }
@@ -4211,6 +4221,7 @@ class DefaultGraph {
     }
 }
 exports.DefaultGraph = DefaultGraph;
+// eslint-disable-next-line ts/naming-convention
 DefaultGraph.INSTANCE = new DefaultGraph();
 //# sourceMappingURL=DefaultGraph.js.map
 
@@ -4231,10 +4242,11 @@ const NamedNode_1 = __webpack_require__(8963);
  */
 class Literal {
     constructor(value, languageOrDatatype) {
+        var _a;
         this.termType = 'Literal';
         this.value = value;
         if (typeof languageOrDatatype === 'string') {
-            this.language = languageOrDatatype;
+            this.language = languageOrDatatype.toLowerCase();
             this.datatype = Literal.RDF_LANGUAGE_STRING;
             this.direction = '';
         }
@@ -4245,11 +4257,11 @@ class Literal {
                 this.direction = '';
             }
             else {
-                this.language = languageOrDatatype.language;
+                this.language = languageOrDatatype.language.toLowerCase();
                 this.datatype = languageOrDatatype.direction ?
                     Literal.RDF_DIRECTIONAL_LANGUAGE_STRING :
                     Literal.RDF_LANGUAGE_STRING;
-                this.direction = languageOrDatatype.direction || '';
+                this.direction = (_a = languageOrDatatype.direction) !== null && _a !== void 0 ? _a : '';
             }
         }
         else {
@@ -4266,8 +4278,11 @@ class Literal {
     }
 }
 exports.Literal = Literal;
+// eslint-disable-next-line ts/naming-convention
 Literal.RDF_LANGUAGE_STRING = new NamedNode_1.NamedNode('http://www.w3.org/1999/02/22-rdf-syntax-ns#langString');
+// eslint-disable-next-line ts/naming-convention
 Literal.RDF_DIRECTIONAL_LANGUAGE_STRING = new NamedNode_1.NamedNode('http://www.w3.org/1999/02/22-rdf-syntax-ns#dirLangString');
+// eslint-disable-next-line ts/naming-convention
 Literal.XSD_STRING = new NamedNode_1.NamedNode('http://www.w3.org/2001/XMLSchema#string');
 //# sourceMappingURL=Literal.js.map
 
@@ -6365,8 +6380,8 @@ exports.sparqlOrder = sparqlOrder;
 exports.sparqlQuadOrder = sparqlQuadOrder;
 exports.ordered = ordered;
 const term_1 = __webpack_require__(2130);
-Object.defineProperty(exports, "Start", ({ enumerable: true, get: function () { return term_1.Start; } }));
-Object.defineProperty(exports, "isStart", ({ enumerable: true, get: function () { return term_1.isStart; } }));
+Object.defineProperty(exports, "Start", { enumerable: true, get: function () { return term_1.Start; } });
+Object.defineProperty(exports, "isStart", { enumerable: true, get: function () { return term_1.isStart; } });
 /** the parameters a host renders as document panes, and as form fields */
 function paneParams(specs) {
     return specs.filter(spec => !!spec.pane);
@@ -6558,6 +6573,7 @@ function rdfjsDB(db, queryTracker) {
         getObjects: () => db.getObjects(),
         getQuads: (...args) => db.getQuads(...args),
         get size() { return db.size; },
+        querySource: () => ({ kind: "rdfjs", dataset: db }),
     };
 }
 exports.name = "neighborhood-rdfjs";
@@ -6687,7 +6703,7 @@ exports.fromParams = fromParams;
 exports.claimPaneText = claimPaneText;
 const ShExUtil = __importStar(__webpack_require__(5590));
 const visitor_1 = __webpack_require__(2818);
-const N3 = __importStar(__webpack_require__(7714)); // TODO: set global externally
+const N3 = __importStar(__webpack_require__(5383)); // TODO: set global externally
 const rate_limit_1 = __webpack_require__(6006);
 var rate_limit_2 = __webpack_require__(6006);
 Object.defineProperty(exports, "RateLimiter", ({ enumerable: true, get: function () { return rate_limit_2.RateLimiter; } }));
@@ -6735,6 +6751,8 @@ function sparqlDB(endpoint, queryTracker, options = {}) {
         : new rate_limit_1.RateLimiter(options.rateLimit || {});
     const execute = (q, ep, df) => rateLimit.runSync(() => askSync(q, ep, df));
     const executeAsync = (q, ep, df) => rateLimit.run(() => askAsync(q, ep, df));
+    const askAny = options.executeSparqlAsync ||
+        ((q, ep, df) => ShExUtil.executeSparqlPromise(q, ep, df));
     const queryCache = options.cacheQueries === false ? null : new Map();
     /**
      * Ask the endpoint, without saying how to wait for it.
@@ -7372,6 +7390,10 @@ function sparqlDB(endpoint, queryTracker, options = {}) {
         setSchema: function (schema) { schemaIndex = schema._index || visitor_1.ShExIndexVisitor.index(schema); },
         executeSelect: (query) => driveSync(runQuery(query)),
         executeSelectAsync: (query) => driveAsync(runQuery(query)),
+        querySource: () => ({
+            kind: "endpoint", endpoint,
+            query: (text) => rateLimit.run(() => askAny(text, endpoint, DataFactory)),
+        }),
         rateLimit,
     };
 }
@@ -7805,7 +7827,7 @@ exports.RateLimiter = RateLimiter;
 
 /***/ },
 
-/***/ 7714
+/***/ 5383
 (__unused_webpack_module, __webpack_exports__, __webpack_require__) {
 
 "use strict";
@@ -7831,7 +7853,7 @@ __webpack_require__.d(__webpack_exports__, {
   StreamWriter: () => (/* reexport */ N3StreamWriter),
   Term: () => (/* reexport */ Term),
   Triple: () => (/* reexport */ Quad),
-  Util: () => (/* reexport */ src_N3Util_namespaceObject),
+  Util: () => (/* reexport */ N3Util_namespaceObject),
   Variable: () => (/* reexport */ Variable),
   Writer: () => (/* reexport */ N3Writer),
   "default": () => (/* binding */ src),
@@ -7840,8 +7862,744 @@ __webpack_require__.d(__webpack_exports__, {
   termToId: () => (/* reexport */ termToId)
 });
 
+// EXTERNAL MODULE: ../../node_modules/abort-controller/browser.js
+var browser_namespaceFn = () => {
+	return __webpack_require__(7083);
+};
+
+// EXTERNAL MODULE: ../../node_modules/buffer/index.js
+var buffer_namespaceFn = () => {
+	return __webpack_require__(1048);
+};
+
+// EXTERNAL MODULE: ../neighborhood-sparql/node_modules/readable-stream/lib/internal/streams/add-abort-signal.js
+var add_abort_signal_namespaceFn = () => {
+	return __webpack_require__(8352);
+};
+
+// MODULE: ../neighborhood-sparql/node_modules/readable-stream/lib/internal/streams/compose.js
+var compose_namespaceFn = /*#__PURE__*/__webpack_require__.cw((module) => {
+
+
+const { pipeline } = (pipeline_namespaceFn())
+const Duplex = (duplex_namespaceFn())
+const { destroyer } = (destroy_namespaceFn())
+const {
+  isNodeStream,
+  isReadable,
+  isWritable,
+  isWebStream,
+  isTransformStream,
+  isWritableStream,
+  isReadableStream
+} = (utils_namespaceFn())
+const {
+  AbortError,
+  codes: { ERR_INVALID_ARG_VALUE, ERR_MISSING_ARGS }
+} = (errors_namespaceFn())
+const eos = (end_of_stream_namespaceFn())
+module.exports = function compose(...streams) {
+  if (streams.length === 0) {
+    throw new ERR_MISSING_ARGS('streams')
+  }
+  if (streams.length === 1) {
+    return Duplex.from(streams[0])
+  }
+  const orgStreams = [...streams]
+  if (typeof streams[0] === 'function') {
+    streams[0] = Duplex.from(streams[0])
+  }
+  if (typeof streams[streams.length - 1] === 'function') {
+    const idx = streams.length - 1
+    streams[idx] = Duplex.from(streams[idx])
+  }
+  for (let n = 0; n < streams.length; ++n) {
+    if (!isNodeStream(streams[n]) && !isWebStream(streams[n])) {
+      // TODO(ronag): Add checks for non streams.
+      continue
+    }
+    if (
+      n < streams.length - 1 &&
+      !(isReadable(streams[n]) || isReadableStream(streams[n]) || isTransformStream(streams[n]))
+    ) {
+      throw new ERR_INVALID_ARG_VALUE(`streams[${n}]`, orgStreams[n], 'must be readable')
+    }
+    if (n > 0 && !(isWritable(streams[n]) || isWritableStream(streams[n]) || isTransformStream(streams[n]))) {
+      throw new ERR_INVALID_ARG_VALUE(`streams[${n}]`, orgStreams[n], 'must be writable')
+    }
+  }
+  let ondrain
+  let onfinish
+  let onreadable
+  let onclose
+  let d
+  function onfinished(err) {
+    const cb = onclose
+    onclose = null
+    if (cb) {
+      cb(err)
+    } else if (err) {
+      d.destroy(err)
+    } else if (!readable && !writable) {
+      d.destroy()
+    }
+  }
+  const head = streams[0]
+  const tail = pipeline(streams, onfinished)
+  const writable = !!(isWritable(head) || isWritableStream(head) || isTransformStream(head))
+  const readable = !!(isReadable(tail) || isReadableStream(tail) || isTransformStream(tail))
+
+  // TODO(ronag): Avoid double buffering.
+  // Implement Writable/Readable/Duplex traits.
+  // See, https://github.com/nodejs/node/pull/33515.
+  d = new Duplex({
+    // TODO (ronag): highWaterMark?
+    writableObjectMode: !!(head !== null && head !== undefined && head.writableObjectMode),
+    readableObjectMode: !!(tail !== null && tail !== undefined && tail.readableObjectMode),
+    writable,
+    readable
+  })
+  if (writable) {
+    if (isNodeStream(head)) {
+      d._write = function (chunk, encoding, callback) {
+        if (head.write(chunk, encoding)) {
+          callback()
+        } else {
+          ondrain = callback
+        }
+      }
+      d._final = function (callback) {
+        head.end()
+        onfinish = callback
+      }
+      head.on('drain', function () {
+        if (ondrain) {
+          const cb = ondrain
+          ondrain = null
+          cb()
+        }
+      })
+    } else if (isWebStream(head)) {
+      const writable = isTransformStream(head) ? head.writable : head
+      const writer = writable.getWriter()
+      d._write = async function (chunk, encoding, callback) {
+        try {
+          await writer.ready
+          writer.write(chunk).catch(() => {})
+          callback()
+        } catch (err) {
+          callback(err)
+        }
+      }
+      d._final = async function (callback) {
+        try {
+          await writer.ready
+          writer.close().catch(() => {})
+          onfinish = callback
+        } catch (err) {
+          callback(err)
+        }
+      }
+    }
+    const toRead = isTransformStream(tail) ? tail.readable : tail
+    eos(toRead, () => {
+      if (onfinish) {
+        const cb = onfinish
+        onfinish = null
+        cb()
+      }
+    })
+  }
+  if (readable) {
+    if (isNodeStream(tail)) {
+      tail.on('readable', function () {
+        if (onreadable) {
+          const cb = onreadable
+          onreadable = null
+          cb()
+        }
+      })
+      tail.on('end', function () {
+        d.push(null)
+      })
+      d._read = function () {
+        while (true) {
+          const buf = tail.read()
+          if (buf === null) {
+            onreadable = d._read
+            return
+          }
+          if (!d.push(buf)) {
+            return
+          }
+        }
+      }
+    } else if (isWebStream(tail)) {
+      const readable = isTransformStream(tail) ? tail.readable : tail
+      const reader = readable.getReader()
+      d._read = async function () {
+        while (true) {
+          try {
+            const { value, done } = await reader.read()
+            if (!d.push(value)) {
+              return
+            }
+            if (done) {
+              d.push(null)
+              return
+            }
+          } catch {
+            return
+          }
+        }
+      }
+    }
+  }
+  d._destroy = function (err, callback) {
+    if (!err && onclose !== null) {
+      err = new AbortError()
+    }
+    onreadable = null
+    ondrain = null
+    onfinish = null
+    if (onclose === null) {
+      callback(err)
+    } else {
+      onclose = callback
+      if (isNodeStream(tail)) {
+        destroyer(tail, err)
+      }
+    }
+  }
+  return d
+}
+
+});
+
+// EXTERNAL MODULE: ../neighborhood-sparql/node_modules/readable-stream/lib/internal/streams/destroy.js
+var destroy_namespaceFn = () => {
+	return __webpack_require__(2965);
+};
+
+// EXTERNAL MODULE: ../neighborhood-sparql/node_modules/readable-stream/lib/internal/streams/duplex.js
+var duplex_namespaceFn = () => {
+	return __webpack_require__(1885);
+};
+
+// EXTERNAL MODULE: ../neighborhood-sparql/node_modules/readable-stream/lib/internal/streams/end-of-stream.js
+var end_of_stream_namespaceFn = () => {
+	return __webpack_require__(9907);
+};
+
+// EXTERNAL MODULE: ../neighborhood-sparql/node_modules/readable-stream/lib/internal/streams/legacy.js
+var legacy_namespaceFn = () => {
+	return __webpack_require__(6788);
+};
+
+// MODULE: ../neighborhood-sparql/node_modules/readable-stream/lib/internal/streams/operators.js
+var operators_namespaceFn = /*#__PURE__*/__webpack_require__.cw((module) => {
+
+
+const AbortController = globalThis.AbortController || (browser_namespaceFn().AbortController)
+const {
+  codes: { ERR_INVALID_ARG_VALUE, ERR_INVALID_ARG_TYPE, ERR_MISSING_ARGS, ERR_OUT_OF_RANGE },
+  AbortError
+} = (errors_namespaceFn())
+const { validateAbortSignal, validateInteger, validateObject } = (validators_namespaceFn())
+const kWeakHandler = (primordials_namespaceFn().Symbol)('kWeak')
+const kResistStopPropagation = (primordials_namespaceFn().Symbol)('kResistStopPropagation')
+const { finished } = (end_of_stream_namespaceFn())
+const staticCompose = (compose_namespaceFn())
+const { addAbortSignalNoValidate } = (add_abort_signal_namespaceFn())
+const { isWritable, isNodeStream } = (utils_namespaceFn())
+const { deprecate } = (util_namespaceFn())
+const {
+  ArrayPrototypePush,
+  Boolean,
+  MathFloor,
+  Number,
+  NumberIsNaN,
+  Promise,
+  PromiseReject,
+  PromiseResolve,
+  PromisePrototypeThen,
+  Symbol
+} = (primordials_namespaceFn())
+const kEmpty = Symbol('kEmpty')
+const kEof = Symbol('kEof')
+function compose(stream, options) {
+  if (options != null) {
+    validateObject(options, 'options')
+  }
+  if ((options === null || options === undefined ? undefined : options.signal) != null) {
+    validateAbortSignal(options.signal, 'options.signal')
+  }
+  if (isNodeStream(stream) && !isWritable(stream)) {
+    throw new ERR_INVALID_ARG_VALUE('stream', stream, 'must be writable')
+  }
+  const composedStream = staticCompose(this, stream)
+  if (options !== null && options !== undefined && options.signal) {
+    // Not validating as we already validated before
+    addAbortSignalNoValidate(options.signal, composedStream)
+  }
+  return composedStream
+}
+function map(fn, options) {
+  if (typeof fn !== 'function') {
+    throw new ERR_INVALID_ARG_TYPE('fn', ['Function', 'AsyncFunction'], fn)
+  }
+  if (options != null) {
+    validateObject(options, 'options')
+  }
+  if ((options === null || options === undefined ? undefined : options.signal) != null) {
+    validateAbortSignal(options.signal, 'options.signal')
+  }
+  let concurrency = 1
+  if ((options === null || options === undefined ? undefined : options.concurrency) != null) {
+    concurrency = MathFloor(options.concurrency)
+  }
+  let highWaterMark = concurrency - 1
+  if ((options === null || options === undefined ? undefined : options.highWaterMark) != null) {
+    highWaterMark = MathFloor(options.highWaterMark)
+  }
+  validateInteger(concurrency, 'options.concurrency', 1)
+  validateInteger(highWaterMark, 'options.highWaterMark', 0)
+  highWaterMark += concurrency
+  return async function* map() {
+    const signal = (util_namespaceFn()/* AbortSignalAny */.x4)(
+      [options === null || options === undefined ? undefined : options.signal].filter(Boolean)
+    )
+    const stream = this
+    const queue = []
+    const signalOpt = {
+      signal
+    }
+    let next
+    let resume
+    let done = false
+    let cnt = 0
+    function onCatch() {
+      done = true
+      afterItemProcessed()
+    }
+    function afterItemProcessed() {
+      cnt -= 1
+      maybeResume()
+    }
+    function maybeResume() {
+      if (resume && !done && cnt < concurrency && queue.length < highWaterMark) {
+        resume()
+        resume = null
+      }
+    }
+    async function pump() {
+      try {
+        for await (let val of stream) {
+          if (done) {
+            return
+          }
+          if (signal.aborted) {
+            throw new AbortError()
+          }
+          try {
+            val = fn(val, signalOpt)
+            if (val === kEmpty) {
+              continue
+            }
+            val = PromiseResolve(val)
+          } catch (err) {
+            val = PromiseReject(err)
+          }
+          cnt += 1
+          PromisePrototypeThen(val, afterItemProcessed, onCatch)
+          queue.push(val)
+          if (next) {
+            next()
+            next = null
+          }
+          if (!done && (queue.length >= highWaterMark || cnt >= concurrency)) {
+            await new Promise((resolve) => {
+              resume = resolve
+            })
+          }
+        }
+        queue.push(kEof)
+      } catch (err) {
+        const val = PromiseReject(err)
+        PromisePrototypeThen(val, afterItemProcessed, onCatch)
+        queue.push(val)
+      } finally {
+        done = true
+        if (next) {
+          next()
+          next = null
+        }
+      }
+    }
+    pump()
+    try {
+      while (true) {
+        while (queue.length > 0) {
+          const val = await queue[0]
+          if (val === kEof) {
+            return
+          }
+          if (signal.aborted) {
+            throw new AbortError()
+          }
+          if (val !== kEmpty) {
+            yield val
+          }
+          queue.shift()
+          maybeResume()
+        }
+        await new Promise((resolve) => {
+          next = resolve
+        })
+      }
+    } finally {
+      done = true
+      if (resume) {
+        resume()
+        resume = null
+      }
+    }
+  }.call(this)
+}
+function asIndexedPairs(options = undefined) {
+  if (options != null) {
+    validateObject(options, 'options')
+  }
+  if ((options === null || options === undefined ? undefined : options.signal) != null) {
+    validateAbortSignal(options.signal, 'options.signal')
+  }
+  return async function* asIndexedPairs() {
+    let index = 0
+    for await (const val of this) {
+      var _options$signal
+      if (
+        options !== null &&
+        options !== undefined &&
+        (_options$signal = options.signal) !== null &&
+        _options$signal !== undefined &&
+        _options$signal.aborted
+      ) {
+        throw new AbortError({
+          cause: options.signal.reason
+        })
+      }
+      yield [index++, val]
+    }
+  }.call(this)
+}
+async function some(fn, options = undefined) {
+  for await (const unused of filter.call(this, fn, options)) {
+    return true
+  }
+  return false
+}
+async function every(fn, options = undefined) {
+  if (typeof fn !== 'function') {
+    throw new ERR_INVALID_ARG_TYPE('fn', ['Function', 'AsyncFunction'], fn)
+  }
+  // https://en.wikipedia.org/wiki/De_Morgan%27s_laws
+  return !(await some.call(
+    this,
+    async (...args) => {
+      return !(await fn(...args))
+    },
+    options
+  ))
+}
+async function find(fn, options) {
+  for await (const result of filter.call(this, fn, options)) {
+    return result
+  }
+  return undefined
+}
+async function forEach(fn, options) {
+  if (typeof fn !== 'function') {
+    throw new ERR_INVALID_ARG_TYPE('fn', ['Function', 'AsyncFunction'], fn)
+  }
+  async function forEachFn(value, options) {
+    await fn(value, options)
+    return kEmpty
+  }
+  // eslint-disable-next-line no-unused-vars
+  for await (const unused of map.call(this, forEachFn, options));
+}
+function filter(fn, options) {
+  if (typeof fn !== 'function') {
+    throw new ERR_INVALID_ARG_TYPE('fn', ['Function', 'AsyncFunction'], fn)
+  }
+  async function filterFn(value, options) {
+    if (await fn(value, options)) {
+      return value
+    }
+    return kEmpty
+  }
+  return map.call(this, filterFn, options)
+}
+
+// Specific to provide better error to reduce since the argument is only
+// missing if the stream has no items in it - but the code is still appropriate
+class ReduceAwareErrMissingArgs extends ERR_MISSING_ARGS {
+  constructor() {
+    super('reduce')
+    this.message = 'Reduce of an empty stream requires an initial value'
+  }
+}
+async function reduce(reducer, initialValue, options) {
+  var _options$signal2
+  if (typeof reducer !== 'function') {
+    throw new ERR_INVALID_ARG_TYPE('reducer', ['Function', 'AsyncFunction'], reducer)
+  }
+  if (options != null) {
+    validateObject(options, 'options')
+  }
+  if ((options === null || options === undefined ? undefined : options.signal) != null) {
+    validateAbortSignal(options.signal, 'options.signal')
+  }
+  let hasInitialValue = arguments.length > 1
+  if (
+    options !== null &&
+    options !== undefined &&
+    (_options$signal2 = options.signal) !== null &&
+    _options$signal2 !== undefined &&
+    _options$signal2.aborted
+  ) {
+    const err = new AbortError(undefined, {
+      cause: options.signal.reason
+    })
+    this.once('error', () => {}) // The error is already propagated
+    await finished(this.destroy(err))
+    throw err
+  }
+  const ac = new AbortController()
+  const signal = ac.signal
+  if (options !== null && options !== undefined && options.signal) {
+    const opts = {
+      once: true,
+      [kWeakHandler]: this,
+      [kResistStopPropagation]: true
+    }
+    options.signal.addEventListener('abort', () => ac.abort(), opts)
+  }
+  let gotAnyItemFromStream = false
+  try {
+    for await (const value of this) {
+      var _options$signal3
+      gotAnyItemFromStream = true
+      if (
+        options !== null &&
+        options !== undefined &&
+        (_options$signal3 = options.signal) !== null &&
+        _options$signal3 !== undefined &&
+        _options$signal3.aborted
+      ) {
+        throw new AbortError()
+      }
+      if (!hasInitialValue) {
+        initialValue = value
+        hasInitialValue = true
+      } else {
+        initialValue = await reducer(initialValue, value, {
+          signal
+        })
+      }
+    }
+    if (!gotAnyItemFromStream && !hasInitialValue) {
+      throw new ReduceAwareErrMissingArgs()
+    }
+  } finally {
+    ac.abort()
+  }
+  return initialValue
+}
+async function toArray(options) {
+  if (options != null) {
+    validateObject(options, 'options')
+  }
+  if ((options === null || options === undefined ? undefined : options.signal) != null) {
+    validateAbortSignal(options.signal, 'options.signal')
+  }
+  const result = []
+  for await (const val of this) {
+    var _options$signal4
+    if (
+      options !== null &&
+      options !== undefined &&
+      (_options$signal4 = options.signal) !== null &&
+      _options$signal4 !== undefined &&
+      _options$signal4.aborted
+    ) {
+      throw new AbortError(undefined, {
+        cause: options.signal.reason
+      })
+    }
+    ArrayPrototypePush(result, val)
+  }
+  return result
+}
+function flatMap(fn, options) {
+  const values = map.call(this, fn, options)
+  return async function* flatMap() {
+    for await (const val of values) {
+      yield* val
+    }
+  }.call(this)
+}
+function toIntegerOrInfinity(number) {
+  // We coerce here to align with the spec
+  // https://github.com/tc39/proposal-iterator-helpers/issues/169
+  number = Number(number)
+  if (NumberIsNaN(number)) {
+    return 0
+  }
+  if (number < 0) {
+    throw new ERR_OUT_OF_RANGE('number', '>= 0', number)
+  }
+  return number
+}
+function drop(number, options = undefined) {
+  if (options != null) {
+    validateObject(options, 'options')
+  }
+  if ((options === null || options === undefined ? undefined : options.signal) != null) {
+    validateAbortSignal(options.signal, 'options.signal')
+  }
+  number = toIntegerOrInfinity(number)
+  return async function* drop() {
+    var _options$signal5
+    if (
+      options !== null &&
+      options !== undefined &&
+      (_options$signal5 = options.signal) !== null &&
+      _options$signal5 !== undefined &&
+      _options$signal5.aborted
+    ) {
+      throw new AbortError()
+    }
+    for await (const val of this) {
+      var _options$signal6
+      if (
+        options !== null &&
+        options !== undefined &&
+        (_options$signal6 = options.signal) !== null &&
+        _options$signal6 !== undefined &&
+        _options$signal6.aborted
+      ) {
+        throw new AbortError()
+      }
+      if (number-- <= 0) {
+        yield val
+      }
+    }
+  }.call(this)
+}
+function take(number, options = undefined) {
+  if (options != null) {
+    validateObject(options, 'options')
+  }
+  if ((options === null || options === undefined ? undefined : options.signal) != null) {
+    validateAbortSignal(options.signal, 'options.signal')
+  }
+  number = toIntegerOrInfinity(number)
+  return async function* take() {
+    var _options$signal7
+    if (
+      options !== null &&
+      options !== undefined &&
+      (_options$signal7 = options.signal) !== null &&
+      _options$signal7 !== undefined &&
+      _options$signal7.aborted
+    ) {
+      throw new AbortError()
+    }
+    for await (const val of this) {
+      var _options$signal8
+      if (
+        options !== null &&
+        options !== undefined &&
+        (_options$signal8 = options.signal) !== null &&
+        _options$signal8 !== undefined &&
+        _options$signal8.aborted
+      ) {
+        throw new AbortError()
+      }
+      if (number-- > 0) {
+        yield val
+      }
+
+      // Don't get another item from iterator in case we reached the end
+      if (number <= 0) {
+        return
+      }
+    }
+  }.call(this)
+}
+module.exports.streamReturningOperators = {
+  asIndexedPairs: deprecate(asIndexedPairs, 'readable.asIndexedPairs will be removed in a future version.'),
+  drop,
+  filter,
+  flatMap,
+  map,
+  take,
+  compose
+}
+module.exports.promiseReturningOperators = {
+  every,
+  forEach,
+  reduce,
+  toArray,
+  some,
+  find
+}
+
+});
+
+// EXTERNAL MODULE: ../neighborhood-sparql/node_modules/readable-stream/lib/internal/streams/passthrough.js
+var passthrough_namespaceFn = () => {
+	return __webpack_require__(681);
+};
+
+// EXTERNAL MODULE: ../neighborhood-sparql/node_modules/readable-stream/lib/internal/streams/pipeline.js
+var pipeline_namespaceFn = () => {
+	return __webpack_require__(6153);
+};
+
+// EXTERNAL MODULE: ../neighborhood-sparql/node_modules/readable-stream/lib/internal/streams/readable.js
+var readable_namespaceFn = () => {
+	return __webpack_require__(8339);
+};
+
+// EXTERNAL MODULE: ../neighborhood-sparql/node_modules/readable-stream/lib/internal/streams/state.js
+var state_namespaceFn = () => {
+	return __webpack_require__(4982);
+};
+
+// EXTERNAL MODULE: ../neighborhood-sparql/node_modules/readable-stream/lib/internal/streams/transform.js
+var transform_namespaceFn = () => {
+	return __webpack_require__(1699);
+};
+
+// EXTERNAL MODULE: ../neighborhood-sparql/node_modules/readable-stream/lib/internal/streams/utils.js
+var utils_namespaceFn = () => {
+	return __webpack_require__(3166);
+};
+
+// EXTERNAL MODULE: ../neighborhood-sparql/node_modules/readable-stream/lib/internal/streams/writable.js
+var writable_namespaceFn = () => {
+	return __webpack_require__(9735);
+};
+
+// EXTERNAL MODULE: ../neighborhood-sparql/node_modules/readable-stream/lib/internal/validators.js
+var validators_namespaceFn = () => {
+	return __webpack_require__(6966);
+};
+
 // MODULE: ../neighborhood-sparql/node_modules/readable-stream/lib/ours/browser.js
-var browser_namespaceFn = /*#__PURE__*/__webpack_require__.cw(function(module, exports) {
+var ours_browser_namespaceFn = /*#__PURE__*/__webpack_require__.cw((module) => {
 
 
 const CustomStream = (stream_namespaceFn())
@@ -7880,32 +8638,218 @@ module.exports["default"] = module.exports
 
 });
 
-// EXTERNAL MODULE: ../neighborhood-sparql/node_modules/readable-stream/lib/stream.js
-var stream_namespaceFn = () => {
-	return __webpack_require__(2675);
+// EXTERNAL MODULE: ../neighborhood-sparql/node_modules/readable-stream/lib/ours/errors.js
+var errors_namespaceFn = () => {
+	return __webpack_require__(6760);
 };
 
-// EXTERNAL MODULE: ../neighborhood-sparql/node_modules/readable-stream/lib/stream/promises.js
-var promises_namespaceFn = () => {
-	return __webpack_require__(8740);
+// EXTERNAL MODULE: ../neighborhood-sparql/node_modules/readable-stream/lib/ours/primordials.js
+var primordials_namespaceFn = () => {
+	return __webpack_require__(7379);
 };
 
-// NAMESPACE OBJECT: ../neighborhood-sparql/node_modules/n3/src/N3Util.js
-var src_N3Util_namespaceObject = {};
-__webpack_require__.r(src_N3Util_namespaceObject);
-__webpack_require__.d(src_N3Util_namespaceObject, {
-  inDefaultGraph: () => (inDefaultGraph),
-  isBlankNode: () => (isBlankNode),
-  isDefaultGraph: () => (isDefaultGraph),
-  isLiteral: () => (isLiteral),
-  isNamedNode: () => (isNamedNode),
-  isQuad: () => (isQuad),
-  isVariable: () => (isVariable),
-  prefix: () => (prefix),
-  prefixes: () => (prefixes)
+// EXTERNAL MODULE: ../neighborhood-sparql/node_modules/readable-stream/lib/ours/util.js
+var util_namespaceFn = () => {
+	return __webpack_require__(3503);
+};
+
+// MODULE: ../neighborhood-sparql/node_modules/readable-stream/lib/stream.js
+var stream_namespaceFn = /*#__PURE__*/__webpack_require__.cw((module) => {
+// Copyright Joyent, Inc. and other Node contributors.
+//
+// Permission is hereby granted, free of charge, to any person obtaining a
+// copy of this software and associated documentation files (the
+// "Software"), to deal in the Software without restriction, including
+// without limitation the rights to use, copy, modify, merge, publish,
+// distribute, sublicense, and/or sell copies of the Software, and to permit
+// persons to whom the Software is furnished to do so, subject to the
+// following conditions:
+//
+// The above copyright notice and this permission notice shall be included
+// in all copies or substantial portions of the Software.
+//
+// THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS
+// OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+// MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN
+// NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM,
+// DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR
+// OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE
+// USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+
+
+/* replacement start */
+
+const { Buffer } = (buffer_namespaceFn())
+
+/* replacement end */
+
+const { ObjectDefineProperty, ObjectKeys, ReflectApply } = (primordials_namespaceFn())
+const {
+  promisify: { custom: customPromisify }
+} = (util_namespaceFn())
+const { streamReturningOperators, promiseReturningOperators } = (operators_namespaceFn())
+const {
+  codes: { ERR_ILLEGAL_CONSTRUCTOR }
+} = (errors_namespaceFn())
+const compose = (compose_namespaceFn())
+const { setDefaultHighWaterMark, getDefaultHighWaterMark } = (state_namespaceFn())
+const { pipeline } = (pipeline_namespaceFn())
+const { destroyer } = (destroy_namespaceFn())
+const eos = (end_of_stream_namespaceFn())
+const internalBuffer = (/* unused pure expression or super */ null && ({}))
+const promises = (promises_namespaceFn())
+const utils = (utils_namespaceFn())
+const Stream = (module.exports = (legacy_namespaceFn().Stream))
+Stream.isDestroyed = utils.isDestroyed
+Stream.isDisturbed = utils.isDisturbed
+Stream.isErrored = utils.isErrored
+Stream.isReadable = utils.isReadable
+Stream.isWritable = utils.isWritable
+Stream.Readable = (readable_namespaceFn())
+for (const key of ObjectKeys(streamReturningOperators)) {
+  const op = streamReturningOperators[key]
+  function fn(...args) {
+    if (new.target) {
+      throw ERR_ILLEGAL_CONSTRUCTOR()
+    }
+    return Stream.Readable.from(ReflectApply(op, this, args))
+  }
+  ObjectDefineProperty(fn, 'name', {
+    __proto__: null,
+    value: op.name
+  })
+  ObjectDefineProperty(fn, 'length', {
+    __proto__: null,
+    value: op.length
+  })
+  ObjectDefineProperty(Stream.Readable.prototype, key, {
+    __proto__: null,
+    value: fn,
+    enumerable: false,
+    configurable: true,
+    writable: true
+  })
+}
+for (const key of ObjectKeys(promiseReturningOperators)) {
+  const op = promiseReturningOperators[key]
+  function fn(...args) {
+    if (new.target) {
+      throw ERR_ILLEGAL_CONSTRUCTOR()
+    }
+    return ReflectApply(op, this, args)
+  }
+  ObjectDefineProperty(fn, 'name', {
+    __proto__: null,
+    value: op.name
+  })
+  ObjectDefineProperty(fn, 'length', {
+    __proto__: null,
+    value: op.length
+  })
+  ObjectDefineProperty(Stream.Readable.prototype, key, {
+    __proto__: null,
+    value: fn,
+    enumerable: false,
+    configurable: true,
+    writable: true
+  })
+}
+Stream.Writable = (writable_namespaceFn())
+Stream.Duplex = (duplex_namespaceFn())
+Stream.Transform = (transform_namespaceFn())
+Stream.PassThrough = (passthrough_namespaceFn())
+Stream.pipeline = pipeline
+const { addAbortSignal } = (add_abort_signal_namespaceFn())
+Stream.addAbortSignal = addAbortSignal
+Stream.finished = eos
+Stream.destroy = destroyer
+Stream.compose = compose
+Stream.setDefaultHighWaterMark = setDefaultHighWaterMark
+Stream.getDefaultHighWaterMark = getDefaultHighWaterMark
+ObjectDefineProperty(Stream, 'promises', {
+  __proto__: null,
+  configurable: true,
+  enumerable: true,
+  get() {
+    return promises
+  }
+})
+ObjectDefineProperty(pipeline, customPromisify, {
+  __proto__: null,
+  enumerable: true,
+  get() {
+    return promises.pipeline
+  }
+})
+ObjectDefineProperty(eos, customPromisify, {
+  __proto__: null,
+  enumerable: true,
+  get() {
+    return promises.finished
+  }
+})
+
+// Backwards-compat with node 0.4.x
+Stream.Stream = Stream
+Stream._isUint8Array = function isUint8Array(value) {
+  return value instanceof Uint8Array
+}
+Stream._uint8ArrayToBuffer = function _uint8ArrayToBuffer(chunk) {
+  return Buffer.from(chunk.buffer, chunk.byteOffset, chunk.byteLength)
+}
+
 });
 
-// NAMESPACE OBJECT (decoupled): ../neighborhood-sparql/node_modules/n3/src/N3Util.js
+// MODULE: ../neighborhood-sparql/node_modules/readable-stream/lib/stream/promises.js
+var promises_namespaceFn = /*#__PURE__*/__webpack_require__.cw((module) => {
+
+
+const { ArrayPrototypePop, Promise } = (primordials_namespaceFn())
+const { isIterable, isNodeStream, isWebStream } = (utils_namespaceFn())
+const { pipelineImpl: pl } = (pipeline_namespaceFn())
+const { finished } = (end_of_stream_namespaceFn())
+;(stream_namespaceFn())
+function pipeline(...streams) {
+  return new Promise((resolve, reject) => {
+    let signal
+    let end
+    const lastArg = streams[streams.length - 1]
+    if (
+      lastArg &&
+      typeof lastArg === 'object' &&
+      !isNodeStream(lastArg) &&
+      !isIterable(lastArg) &&
+      !isWebStream(lastArg)
+    ) {
+      const options = ArrayPrototypePop(streams)
+      signal = options.signal
+      end = options.end
+    }
+    pl(
+      streams,
+      (err, value) => {
+        if (err) {
+          reject(err)
+        } else {
+          resolve(value)
+        }
+      },
+      {
+        signal,
+        end
+      }
+    )
+  })
+}
+module.exports = {
+  finished,
+  pipeline
+}
+
+});
+
+// NAMESPACE OBJECT: ../neighborhood-sparql/node_modules/n3/src/N3Util.js
 var N3Util_namespaceObject = {};
 __webpack_require__.r(N3Util_namespaceObject);
 __webpack_require__.d(N3Util_namespaceObject, {
@@ -7920,8 +8864,9 @@ __webpack_require__.d(N3Util_namespaceObject, {
   prefixes: () => (prefixes)
 });
 
-// EXTERNAL MODULE: ../../node_modules/buffer/index.js
-var buffer = __webpack_require__(1048);
+;// EXTERNAL MODULE: ../../node_modules/buffer/index.js
+buffer_namespaceFn();
+
 ;// ../neighborhood-sparql/node_modules/n3/src/IRIs.js
 const RDF  = 'http://www.w3.org/1999/02/22-rdf-syntax-ns#',
     XSD  = 'http://www.w3.org/2001/XMLSchema#',
@@ -8664,7 +9609,7 @@ class N3Lexer {
         if (this._tokenization === tokenization && this._input !== null && data.length !== 0) {
           // Prepend any previous pending writes
           if (this._pendingBuffer) {
-            data = buffer.Buffer.concat([this._pendingBuffer, data]);
+            data = (buffer_namespaceFn().Buffer).concat([this._pendingBuffer, data]);
             this._pendingBuffer = null;
           }
           // Hold if the buffer ends in an incomplete unicode sequence
@@ -9089,7 +10034,7 @@ class Quad extends Term {
                       this._graph.equals(other.graph);
   }
 }
-
+;
 
 // ### Escapes the quotes within the given literal
 function escapeQuotes(id) {
@@ -11457,7 +12402,7 @@ function characterReplacer(character) {
 }
 
 ;// ../neighborhood-sparql/node_modules/readable-stream/lib/ours/browser.js
-browser_namespaceFn();
+ours_browser_namespaceFn();
 
 ;// ../neighborhood-sparql/node_modules/n3/src/N3Store.js
 // **N3Store** objects store N3 quads by graph in memory.
@@ -11476,15 +12421,15 @@ function hasInIndex(index0, key0, key1, key2) {
   return !!index2 && key2 in index2;
 }
 
-function merge(target, source, depth = 4) {
+function N3Store_merge(target, source, depth = 4) {
   let size = target[SIZE] || 0;
   for (const key in source) {
     if (!(key in target)) {
       size++;
-      target[key] = depth === 0 ? null : merge(Object.create(null), source[key], depth - 1);
+      target[key] = depth === 0 ? null : N3Store_merge(Object.create(null), source[key], depth - 1);
     }
     else if (depth !== 0)
-      target[key] = merge(target[key], source[key], depth - 1);
+      target[key] = N3Store_merge(target[key], source[key], depth - 1);
   }
   // Depth 2 is the level of the `subjects`, `predicates`, and `objects` indexes.
   if (depth <= 2)
@@ -11544,7 +12489,7 @@ function difference(s1, s2, depth = 4) {
     // in s2 and so we want to copy them over to the resultant store.
     if (!(key in s2)) {
       target = target || Object.create(null);
-      target[key] = depth === 0 ? null : merge({}, s1[key], depth - 1);
+      target[key] = depth === 0 ? null : N3Store_merge({}, s1[key], depth - 1);
       size++;
     }
     else if (depth !== 0) {
@@ -12010,7 +12955,7 @@ class N3Store {
   // ### `removeMatches` removes all matching quads from the store
   // Setting any field to `undefined` or `null` indicates a wildcard.
   removeMatches(subject, predicate, object, graph) {
-    const stream = new (browser_namespaceFn().Readable)({ objectMode: true });
+    const stream = new (ours_browser_namespaceFn().Readable)({ objectMode: true });
 
     const iterable = this.readQuads(subject, predicate, object, graph);
     stream._read = size => {
@@ -12421,7 +13366,7 @@ class N3Store {
       this.addQuads(quads);
     else if (quads instanceof N3Store && quads._entityIndex === this._entityIndex) {
       if (quads._size !== 0) {
-        this._graphs = merge(this._graphs, quads._graphs);
+        this._graphs = N3Store_merge(this._graphs, quads._graphs);
         this._size = null; // Invalidate the cached size
       }
     }
@@ -12539,7 +13484,7 @@ class N3Store {
 
     if (other === this) {
       const store = new N3Store({ entityIndex: this._entityIndex });
-      store._graphs = merge(Object.create(null), this._graphs);
+      store._graphs = N3Store_merge(Object.create(null), this._graphs);
       store._size = this._size;
       return store;
     }
@@ -12623,7 +13568,7 @@ class N3Store {
    */
   union(quads) {
     const store = new N3Store({ entityIndex: this._entityIndex });
-    store._graphs = merge(Object.create(null), this._graphs);
+    store._graphs = N3Store_merge(Object.create(null), this._graphs);
     store._size = this._size;
 
     store.addAll(quads);
@@ -12668,7 +13613,7 @@ function indexMatch(index, ids, depth = 0) {
 /**
  * A class that implements both DatasetCore and Readable.
  */
-class DatasetCoreAndReadableStream extends (browser_namespaceFn().Readable) {
+class DatasetCoreAndReadableStream extends (ours_browser_namespaceFn().Readable) {
   constructor(n3Store, subject, predicate, object, graph, options) {
     super({ objectMode: true });
     Object.assign(this, { n3Store, subject, predicate, object, graph, options });
@@ -13107,7 +14052,7 @@ function termEq(t1, t2) {
 
 
 // ## Constructor
-class N3StreamParser extends (browser_namespaceFn().Transform) {
+class N3StreamParser extends (ours_browser_namespaceFn().Transform) {
   constructor(options) {
     super({ decodeStrings: true, readableObjectMode: true });
 
@@ -13161,7 +14106,7 @@ const MIN_CHUNK_SIZE = 16 * 1024;
 const DEFAULT_FLUSH_DELAY_MS = 20;
 
 // ## Constructor
-class N3StreamWriter extends (browser_namespaceFn().Transform) {
+class N3StreamWriter extends (ours_browser_namespaceFn().Transform) {
   constructor(options) {
     super({ encoding: 'utf8', writableObjectMode: true });
 
@@ -13344,7 +14289,7 @@ module.exports.addAbortSignalNoValidate = function (signal, stream) {
   if (signal.aborted) {
     onAbort()
   } else {
-    addAbortListener = addAbortListener || (__webpack_require__(3503).addAbortListener)
+    addAbortListener = addAbortListener || (__webpack_require__(3503)/* .addAbortListener */ .gq)
     const disposable = addAbortListener(signal, onAbort)
     eos(stream, disposable[SymbolDispose])
   }
@@ -13514,208 +14459,6 @@ module.exports = class BufferList {
       customInspect: false
     })
   }
-}
-
-
-/***/ },
-
-/***/ 9707
-(module, __unused_webpack_exports, __webpack_require__) {
-
-"use strict";
-
-
-const { pipeline } = __webpack_require__(6153)
-const Duplex = __webpack_require__(1885)
-const { destroyer } = __webpack_require__(2965)
-const {
-  isNodeStream,
-  isReadable,
-  isWritable,
-  isWebStream,
-  isTransformStream,
-  isWritableStream,
-  isReadableStream
-} = __webpack_require__(3166)
-const {
-  AbortError,
-  codes: { ERR_INVALID_ARG_VALUE, ERR_MISSING_ARGS }
-} = __webpack_require__(6760)
-const eos = __webpack_require__(9907)
-module.exports = function compose(...streams) {
-  if (streams.length === 0) {
-    throw new ERR_MISSING_ARGS('streams')
-  }
-  if (streams.length === 1) {
-    return Duplex.from(streams[0])
-  }
-  const orgStreams = [...streams]
-  if (typeof streams[0] === 'function') {
-    streams[0] = Duplex.from(streams[0])
-  }
-  if (typeof streams[streams.length - 1] === 'function') {
-    const idx = streams.length - 1
-    streams[idx] = Duplex.from(streams[idx])
-  }
-  for (let n = 0; n < streams.length; ++n) {
-    if (!isNodeStream(streams[n]) && !isWebStream(streams[n])) {
-      // TODO(ronag): Add checks for non streams.
-      continue
-    }
-    if (
-      n < streams.length - 1 &&
-      !(isReadable(streams[n]) || isReadableStream(streams[n]) || isTransformStream(streams[n]))
-    ) {
-      throw new ERR_INVALID_ARG_VALUE(`streams[${n}]`, orgStreams[n], 'must be readable')
-    }
-    if (n > 0 && !(isWritable(streams[n]) || isWritableStream(streams[n]) || isTransformStream(streams[n]))) {
-      throw new ERR_INVALID_ARG_VALUE(`streams[${n}]`, orgStreams[n], 'must be writable')
-    }
-  }
-  let ondrain
-  let onfinish
-  let onreadable
-  let onclose
-  let d
-  function onfinished(err) {
-    const cb = onclose
-    onclose = null
-    if (cb) {
-      cb(err)
-    } else if (err) {
-      d.destroy(err)
-    } else if (!readable && !writable) {
-      d.destroy()
-    }
-  }
-  const head = streams[0]
-  const tail = pipeline(streams, onfinished)
-  const writable = !!(isWritable(head) || isWritableStream(head) || isTransformStream(head))
-  const readable = !!(isReadable(tail) || isReadableStream(tail) || isTransformStream(tail))
-
-  // TODO(ronag): Avoid double buffering.
-  // Implement Writable/Readable/Duplex traits.
-  // See, https://github.com/nodejs/node/pull/33515.
-  d = new Duplex({
-    // TODO (ronag): highWaterMark?
-    writableObjectMode: !!(head !== null && head !== undefined && head.writableObjectMode),
-    readableObjectMode: !!(tail !== null && tail !== undefined && tail.readableObjectMode),
-    writable,
-    readable
-  })
-  if (writable) {
-    if (isNodeStream(head)) {
-      d._write = function (chunk, encoding, callback) {
-        if (head.write(chunk, encoding)) {
-          callback()
-        } else {
-          ondrain = callback
-        }
-      }
-      d._final = function (callback) {
-        head.end()
-        onfinish = callback
-      }
-      head.on('drain', function () {
-        if (ondrain) {
-          const cb = ondrain
-          ondrain = null
-          cb()
-        }
-      })
-    } else if (isWebStream(head)) {
-      const writable = isTransformStream(head) ? head.writable : head
-      const writer = writable.getWriter()
-      d._write = async function (chunk, encoding, callback) {
-        try {
-          await writer.ready
-          writer.write(chunk).catch(() => {})
-          callback()
-        } catch (err) {
-          callback(err)
-        }
-      }
-      d._final = async function (callback) {
-        try {
-          await writer.ready
-          writer.close().catch(() => {})
-          onfinish = callback
-        } catch (err) {
-          callback(err)
-        }
-      }
-    }
-    const toRead = isTransformStream(tail) ? tail.readable : tail
-    eos(toRead, () => {
-      if (onfinish) {
-        const cb = onfinish
-        onfinish = null
-        cb()
-      }
-    })
-  }
-  if (readable) {
-    if (isNodeStream(tail)) {
-      tail.on('readable', function () {
-        if (onreadable) {
-          const cb = onreadable
-          onreadable = null
-          cb()
-        }
-      })
-      tail.on('end', function () {
-        d.push(null)
-      })
-      d._read = function () {
-        while (true) {
-          const buf = tail.read()
-          if (buf === null) {
-            onreadable = d._read
-            return
-          }
-          if (!d.push(buf)) {
-            return
-          }
-        }
-      }
-    } else if (isWebStream(tail)) {
-      const readable = isTransformStream(tail) ? tail.readable : tail
-      const reader = readable.getReader()
-      d._read = async function () {
-        while (true) {
-          try {
-            const { value, done } = await reader.read()
-            if (!d.push(value)) {
-              return
-            }
-            if (done) {
-              d.push(null)
-              return
-            }
-          } catch {
-            return
-          }
-        }
-      }
-    }
-  }
-  d._destroy = function (err, callback) {
-    if (!err && onclose !== null) {
-      err = new AbortError()
-    }
-    onreadable = null
-    ondrain = null
-    onfinish = null
-    if (onclose === null) {
-      callback(err)
-    } else {
-      onclose = callback
-      if (isNodeStream(tail)) {
-        destroyer(tail, err)
-      }
-    }
-  }
-  return d
 }
 
 
@@ -14776,7 +15519,7 @@ function eos(stream, options, callback) {
     if (options.signal.aborted) {
       process.nextTick(abort)
     } else {
-      addAbortListener = addAbortListener || (__webpack_require__(3503).addAbortListener)
+      addAbortListener = addAbortListener || (__webpack_require__(3503)/* .addAbortListener */ .gq)
       const disposable = addAbortListener(options.signal, abort)
       const originalCallback = callback
       callback = once((...args) => {
@@ -14803,7 +15546,7 @@ function eosWeb(stream, options, callback) {
     if (options.signal.aborted) {
       process.nextTick(abort)
     } else {
-      addAbortListener = addAbortListener || (__webpack_require__(3503).addAbortListener)
+      addAbortListener = addAbortListener || (__webpack_require__(3503)/* .addAbortListener */ .gq)
       const disposable = addAbortListener(options.signal, abort)
       const originalCallback = callback
       callback = once((...args) => {
@@ -15052,471 +15795,6 @@ module.exports = {
 
 /***/ },
 
-/***/ 6410
-(module, __unused_webpack_exports, __webpack_require__) {
-
-"use strict";
-
-
-const AbortController = globalThis.AbortController || (__webpack_require__(7083).AbortController)
-const {
-  codes: { ERR_INVALID_ARG_VALUE, ERR_INVALID_ARG_TYPE, ERR_MISSING_ARGS, ERR_OUT_OF_RANGE },
-  AbortError
-} = __webpack_require__(6760)
-const { validateAbortSignal, validateInteger, validateObject } = __webpack_require__(6966)
-const kWeakHandler = (__webpack_require__(7379).Symbol)('kWeak')
-const kResistStopPropagation = (__webpack_require__(7379).Symbol)('kResistStopPropagation')
-const { finished } = __webpack_require__(9907)
-const staticCompose = __webpack_require__(9707)
-const { addAbortSignalNoValidate } = __webpack_require__(8352)
-const { isWritable, isNodeStream } = __webpack_require__(3166)
-const { deprecate } = __webpack_require__(3503)
-const {
-  ArrayPrototypePush,
-  Boolean,
-  MathFloor,
-  Number,
-  NumberIsNaN,
-  Promise,
-  PromiseReject,
-  PromiseResolve,
-  PromisePrototypeThen,
-  Symbol
-} = __webpack_require__(7379)
-const kEmpty = Symbol('kEmpty')
-const kEof = Symbol('kEof')
-function compose(stream, options) {
-  if (options != null) {
-    validateObject(options, 'options')
-  }
-  if ((options === null || options === undefined ? undefined : options.signal) != null) {
-    validateAbortSignal(options.signal, 'options.signal')
-  }
-  if (isNodeStream(stream) && !isWritable(stream)) {
-    throw new ERR_INVALID_ARG_VALUE('stream', stream, 'must be writable')
-  }
-  const composedStream = staticCompose(this, stream)
-  if (options !== null && options !== undefined && options.signal) {
-    // Not validating as we already validated before
-    addAbortSignalNoValidate(options.signal, composedStream)
-  }
-  return composedStream
-}
-function map(fn, options) {
-  if (typeof fn !== 'function') {
-    throw new ERR_INVALID_ARG_TYPE('fn', ['Function', 'AsyncFunction'], fn)
-  }
-  if (options != null) {
-    validateObject(options, 'options')
-  }
-  if ((options === null || options === undefined ? undefined : options.signal) != null) {
-    validateAbortSignal(options.signal, 'options.signal')
-  }
-  let concurrency = 1
-  if ((options === null || options === undefined ? undefined : options.concurrency) != null) {
-    concurrency = MathFloor(options.concurrency)
-  }
-  let highWaterMark = concurrency - 1
-  if ((options === null || options === undefined ? undefined : options.highWaterMark) != null) {
-    highWaterMark = MathFloor(options.highWaterMark)
-  }
-  validateInteger(concurrency, 'options.concurrency', 1)
-  validateInteger(highWaterMark, 'options.highWaterMark', 0)
-  highWaterMark += concurrency
-  return async function* map() {
-    const signal = (__webpack_require__(3503).AbortSignalAny)(
-      [options === null || options === undefined ? undefined : options.signal].filter(Boolean)
-    )
-    const stream = this
-    const queue = []
-    const signalOpt = {
-      signal
-    }
-    let next
-    let resume
-    let done = false
-    let cnt = 0
-    function onCatch() {
-      done = true
-      afterItemProcessed()
-    }
-    function afterItemProcessed() {
-      cnt -= 1
-      maybeResume()
-    }
-    function maybeResume() {
-      if (resume && !done && cnt < concurrency && queue.length < highWaterMark) {
-        resume()
-        resume = null
-      }
-    }
-    async function pump() {
-      try {
-        for await (let val of stream) {
-          if (done) {
-            return
-          }
-          if (signal.aborted) {
-            throw new AbortError()
-          }
-          try {
-            val = fn(val, signalOpt)
-            if (val === kEmpty) {
-              continue
-            }
-            val = PromiseResolve(val)
-          } catch (err) {
-            val = PromiseReject(err)
-          }
-          cnt += 1
-          PromisePrototypeThen(val, afterItemProcessed, onCatch)
-          queue.push(val)
-          if (next) {
-            next()
-            next = null
-          }
-          if (!done && (queue.length >= highWaterMark || cnt >= concurrency)) {
-            await new Promise((resolve) => {
-              resume = resolve
-            })
-          }
-        }
-        queue.push(kEof)
-      } catch (err) {
-        const val = PromiseReject(err)
-        PromisePrototypeThen(val, afterItemProcessed, onCatch)
-        queue.push(val)
-      } finally {
-        done = true
-        if (next) {
-          next()
-          next = null
-        }
-      }
-    }
-    pump()
-    try {
-      while (true) {
-        while (queue.length > 0) {
-          const val = await queue[0]
-          if (val === kEof) {
-            return
-          }
-          if (signal.aborted) {
-            throw new AbortError()
-          }
-          if (val !== kEmpty) {
-            yield val
-          }
-          queue.shift()
-          maybeResume()
-        }
-        await new Promise((resolve) => {
-          next = resolve
-        })
-      }
-    } finally {
-      done = true
-      if (resume) {
-        resume()
-        resume = null
-      }
-    }
-  }.call(this)
-}
-function asIndexedPairs(options = undefined) {
-  if (options != null) {
-    validateObject(options, 'options')
-  }
-  if ((options === null || options === undefined ? undefined : options.signal) != null) {
-    validateAbortSignal(options.signal, 'options.signal')
-  }
-  return async function* asIndexedPairs() {
-    let index = 0
-    for await (const val of this) {
-      var _options$signal
-      if (
-        options !== null &&
-        options !== undefined &&
-        (_options$signal = options.signal) !== null &&
-        _options$signal !== undefined &&
-        _options$signal.aborted
-      ) {
-        throw new AbortError({
-          cause: options.signal.reason
-        })
-      }
-      yield [index++, val]
-    }
-  }.call(this)
-}
-async function some(fn, options = undefined) {
-  for await (const unused of filter.call(this, fn, options)) {
-    return true
-  }
-  return false
-}
-async function every(fn, options = undefined) {
-  if (typeof fn !== 'function') {
-    throw new ERR_INVALID_ARG_TYPE('fn', ['Function', 'AsyncFunction'], fn)
-  }
-  // https://en.wikipedia.org/wiki/De_Morgan%27s_laws
-  return !(await some.call(
-    this,
-    async (...args) => {
-      return !(await fn(...args))
-    },
-    options
-  ))
-}
-async function find(fn, options) {
-  for await (const result of filter.call(this, fn, options)) {
-    return result
-  }
-  return undefined
-}
-async function forEach(fn, options) {
-  if (typeof fn !== 'function') {
-    throw new ERR_INVALID_ARG_TYPE('fn', ['Function', 'AsyncFunction'], fn)
-  }
-  async function forEachFn(value, options) {
-    await fn(value, options)
-    return kEmpty
-  }
-  // eslint-disable-next-line no-unused-vars
-  for await (const unused of map.call(this, forEachFn, options));
-}
-function filter(fn, options) {
-  if (typeof fn !== 'function') {
-    throw new ERR_INVALID_ARG_TYPE('fn', ['Function', 'AsyncFunction'], fn)
-  }
-  async function filterFn(value, options) {
-    if (await fn(value, options)) {
-      return value
-    }
-    return kEmpty
-  }
-  return map.call(this, filterFn, options)
-}
-
-// Specific to provide better error to reduce since the argument is only
-// missing if the stream has no items in it - but the code is still appropriate
-class ReduceAwareErrMissingArgs extends ERR_MISSING_ARGS {
-  constructor() {
-    super('reduce')
-    this.message = 'Reduce of an empty stream requires an initial value'
-  }
-}
-async function reduce(reducer, initialValue, options) {
-  var _options$signal2
-  if (typeof reducer !== 'function') {
-    throw new ERR_INVALID_ARG_TYPE('reducer', ['Function', 'AsyncFunction'], reducer)
-  }
-  if (options != null) {
-    validateObject(options, 'options')
-  }
-  if ((options === null || options === undefined ? undefined : options.signal) != null) {
-    validateAbortSignal(options.signal, 'options.signal')
-  }
-  let hasInitialValue = arguments.length > 1
-  if (
-    options !== null &&
-    options !== undefined &&
-    (_options$signal2 = options.signal) !== null &&
-    _options$signal2 !== undefined &&
-    _options$signal2.aborted
-  ) {
-    const err = new AbortError(undefined, {
-      cause: options.signal.reason
-    })
-    this.once('error', () => {}) // The error is already propagated
-    await finished(this.destroy(err))
-    throw err
-  }
-  const ac = new AbortController()
-  const signal = ac.signal
-  if (options !== null && options !== undefined && options.signal) {
-    const opts = {
-      once: true,
-      [kWeakHandler]: this,
-      [kResistStopPropagation]: true
-    }
-    options.signal.addEventListener('abort', () => ac.abort(), opts)
-  }
-  let gotAnyItemFromStream = false
-  try {
-    for await (const value of this) {
-      var _options$signal3
-      gotAnyItemFromStream = true
-      if (
-        options !== null &&
-        options !== undefined &&
-        (_options$signal3 = options.signal) !== null &&
-        _options$signal3 !== undefined &&
-        _options$signal3.aborted
-      ) {
-        throw new AbortError()
-      }
-      if (!hasInitialValue) {
-        initialValue = value
-        hasInitialValue = true
-      } else {
-        initialValue = await reducer(initialValue, value, {
-          signal
-        })
-      }
-    }
-    if (!gotAnyItemFromStream && !hasInitialValue) {
-      throw new ReduceAwareErrMissingArgs()
-    }
-  } finally {
-    ac.abort()
-  }
-  return initialValue
-}
-async function toArray(options) {
-  if (options != null) {
-    validateObject(options, 'options')
-  }
-  if ((options === null || options === undefined ? undefined : options.signal) != null) {
-    validateAbortSignal(options.signal, 'options.signal')
-  }
-  const result = []
-  for await (const val of this) {
-    var _options$signal4
-    if (
-      options !== null &&
-      options !== undefined &&
-      (_options$signal4 = options.signal) !== null &&
-      _options$signal4 !== undefined &&
-      _options$signal4.aborted
-    ) {
-      throw new AbortError(undefined, {
-        cause: options.signal.reason
-      })
-    }
-    ArrayPrototypePush(result, val)
-  }
-  return result
-}
-function flatMap(fn, options) {
-  const values = map.call(this, fn, options)
-  return async function* flatMap() {
-    for await (const val of values) {
-      yield* val
-    }
-  }.call(this)
-}
-function toIntegerOrInfinity(number) {
-  // We coerce here to align with the spec
-  // https://github.com/tc39/proposal-iterator-helpers/issues/169
-  number = Number(number)
-  if (NumberIsNaN(number)) {
-    return 0
-  }
-  if (number < 0) {
-    throw new ERR_OUT_OF_RANGE('number', '>= 0', number)
-  }
-  return number
-}
-function drop(number, options = undefined) {
-  if (options != null) {
-    validateObject(options, 'options')
-  }
-  if ((options === null || options === undefined ? undefined : options.signal) != null) {
-    validateAbortSignal(options.signal, 'options.signal')
-  }
-  number = toIntegerOrInfinity(number)
-  return async function* drop() {
-    var _options$signal5
-    if (
-      options !== null &&
-      options !== undefined &&
-      (_options$signal5 = options.signal) !== null &&
-      _options$signal5 !== undefined &&
-      _options$signal5.aborted
-    ) {
-      throw new AbortError()
-    }
-    for await (const val of this) {
-      var _options$signal6
-      if (
-        options !== null &&
-        options !== undefined &&
-        (_options$signal6 = options.signal) !== null &&
-        _options$signal6 !== undefined &&
-        _options$signal6.aborted
-      ) {
-        throw new AbortError()
-      }
-      if (number-- <= 0) {
-        yield val
-      }
-    }
-  }.call(this)
-}
-function take(number, options = undefined) {
-  if (options != null) {
-    validateObject(options, 'options')
-  }
-  if ((options === null || options === undefined ? undefined : options.signal) != null) {
-    validateAbortSignal(options.signal, 'options.signal')
-  }
-  number = toIntegerOrInfinity(number)
-  return async function* take() {
-    var _options$signal7
-    if (
-      options !== null &&
-      options !== undefined &&
-      (_options$signal7 = options.signal) !== null &&
-      _options$signal7 !== undefined &&
-      _options$signal7.aborted
-    ) {
-      throw new AbortError()
-    }
-    for await (const val of this) {
-      var _options$signal8
-      if (
-        options !== null &&
-        options !== undefined &&
-        (_options$signal8 = options.signal) !== null &&
-        _options$signal8 !== undefined &&
-        _options$signal8.aborted
-      ) {
-        throw new AbortError()
-      }
-      if (number-- > 0) {
-        yield val
-      }
-
-      // Don't get another item from iterator in case we reached the end
-      if (number <= 0) {
-        return
-      }
-    }
-  }.call(this)
-}
-module.exports.streamReturningOperators = {
-  asIndexedPairs: deprecate(asIndexedPairs, 'readable.asIndexedPairs will be removed in a future version.'),
-  drop,
-  filter,
-  flatMap,
-  map,
-  take,
-  compose
-}
-module.exports.promiseReturningOperators = {
-  every,
-  forEach,
-  reduce,
-  toArray,
-  some,
-  find
-}
-
-
-/***/ },
-
 /***/ 681
 (module, __unused_webpack_exports, __webpack_require__) {
 
@@ -15755,7 +16033,7 @@ function pipelineImpl(streams, callback, opts) {
   function abort() {
     finishImpl(new AbortError())
   }
-  addAbortListener = addAbortListener || (__webpack_require__(3503).addAbortListener)
+  addAbortListener = addAbortListener || (__webpack_require__(3503)/* .addAbortListener */ .gq)
   let disposable
   if (outerSignal) {
     disposable = addAbortListener(outerSignal, abort)
@@ -16096,7 +16374,7 @@ const { Stream, prependListener } = __webpack_require__(6788)
 const { Buffer } = __webpack_require__(1048)
 const { addAbortSignal } = __webpack_require__(8352)
 const eos = __webpack_require__(9907)
-let debug = (__webpack_require__(3503).debuglog)('stream', (fn) => {
+let debug = (__webpack_require__(3503)/* .debuglog */ .k2)('stream', (fn) => {
   debug = fn
 })
 const BufferList = __webpack_require__(3908)
@@ -18766,7 +19044,7 @@ const {
   codes: { ERR_SOCKET_BAD_PORT, ERR_INVALID_ARG_TYPE, ERR_INVALID_ARG_VALUE, ERR_OUT_OF_RANGE, ERR_UNKNOWN_SIGNAL }
 } = __webpack_require__(6760)
 const { normalizeEncoding } = __webpack_require__(3503)
-const { isAsyncFunction, isArrayBufferView } = (__webpack_require__(3503).types)
+const { isAsyncFunction, isArrayBufferView } = (__webpack_require__(3503)/* .types */ .gK)
 const signals = {}
 
 /**
@@ -19711,9 +19989,9 @@ module.exports = {
     return Object.setPrototypeOf(target, proto)
   },
   Promise,
-  PromisePrototypeCatch(self, fn) {
+  ...void (function (self, fn) {
     return self.catch(fn)
-  },
+  }),
   PromisePrototypeThen(self, thenFn, catchFn) {
     return self.then(thenFn, catchFn)
   },
@@ -19724,9 +20002,9 @@ module.exports = {
     return Promise.resolve(val)
   },
   ReflectApply: Reflect.apply,
-  RegExpPrototypeTest(self, value) {
+  ...void (function (self, value) {
     return self.test(value)
-  },
+  }),
   SafeSet: Set,
   String,
   StringPrototypeSlice(self, start, end) {
@@ -19797,7 +20075,7 @@ const validateFunction = (value, name) => {
   }
 }
 module.exports = {
-  AggregateError,
+  ...void (AggregateError),
   kEmptyObject: Object.freeze({}),
   once(callback) {
     let called = false
@@ -19834,12 +20112,12 @@ module.exports = {
       })
     })
   },
-  debuglog() {
+  k2() {
     return function () {}
   },
-  format,
+  ...void (format),
   inspect,
-  types: {
+  gK: {
     isAsyncFunction(fn) {
       return fn instanceof AsyncFunction
     },
@@ -19847,11 +20125,11 @@ module.exports = {
       return ArrayBuffer.isView(arr)
     }
   },
-  isBlob,
+  ...void (isBlob),
   deprecate(fn, message) {
     return fn
   },
-  addAbortListener:
+  gq:
     (__webpack_require__(46).addAbortListener) ||
     function addAbortListener(signal, listener) {
       if (signal === undefined) {
@@ -19882,7 +20160,7 @@ module.exports = {
         }
       }
     },
-  AbortSignalAny:
+  x4:
     AbortSignal.any ||
     function AbortSignalAny(signals) {
       // Fast path if there is only one signal.
@@ -19972,208 +20250,6 @@ module.exports = {
         return '{}'
     }
   }
-}
-
-
-/***/ },
-
-/***/ 2675
-(module, __unused_webpack_exports, __webpack_require__) {
-
-"use strict";
-// Copyright Joyent, Inc. and other Node contributors.
-//
-// Permission is hereby granted, free of charge, to any person obtaining a
-// copy of this software and associated documentation files (the
-// "Software"), to deal in the Software without restriction, including
-// without limitation the rights to use, copy, modify, merge, publish,
-// distribute, sublicense, and/or sell copies of the Software, and to permit
-// persons to whom the Software is furnished to do so, subject to the
-// following conditions:
-//
-// The above copyright notice and this permission notice shall be included
-// in all copies or substantial portions of the Software.
-//
-// THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS
-// OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
-// MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN
-// NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM,
-// DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR
-// OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE
-// USE OR OTHER DEALINGS IN THE SOFTWARE.
-
-
-
-/* replacement start */
-
-const { Buffer } = __webpack_require__(1048)
-
-/* replacement end */
-
-const { ObjectDefineProperty, ObjectKeys, ReflectApply } = __webpack_require__(7379)
-const {
-  promisify: { custom: customPromisify }
-} = __webpack_require__(3503)
-const { streamReturningOperators, promiseReturningOperators } = __webpack_require__(6410)
-const {
-  codes: { ERR_ILLEGAL_CONSTRUCTOR }
-} = __webpack_require__(6760)
-const compose = __webpack_require__(9707)
-const { setDefaultHighWaterMark, getDefaultHighWaterMark } = __webpack_require__(4982)
-const { pipeline } = __webpack_require__(6153)
-const { destroyer } = __webpack_require__(2965)
-const eos = __webpack_require__(9907)
-const internalBuffer = (/* unused pure expression or super */ null && ({}))
-const promises = __webpack_require__(8740)
-const utils = __webpack_require__(3166)
-const Stream = (module.exports = __webpack_require__(6788).Stream)
-Stream.isDestroyed = utils.isDestroyed
-Stream.isDisturbed = utils.isDisturbed
-Stream.isErrored = utils.isErrored
-Stream.isReadable = utils.isReadable
-Stream.isWritable = utils.isWritable
-Stream.Readable = __webpack_require__(8339)
-for (const key of ObjectKeys(streamReturningOperators)) {
-  const op = streamReturningOperators[key]
-  function fn(...args) {
-    if (new.target) {
-      throw ERR_ILLEGAL_CONSTRUCTOR()
-    }
-    return Stream.Readable.from(ReflectApply(op, this, args))
-  }
-  ObjectDefineProperty(fn, 'name', {
-    __proto__: null,
-    value: op.name
-  })
-  ObjectDefineProperty(fn, 'length', {
-    __proto__: null,
-    value: op.length
-  })
-  ObjectDefineProperty(Stream.Readable.prototype, key, {
-    __proto__: null,
-    value: fn,
-    enumerable: false,
-    configurable: true,
-    writable: true
-  })
-}
-for (const key of ObjectKeys(promiseReturningOperators)) {
-  const op = promiseReturningOperators[key]
-  function fn(...args) {
-    if (new.target) {
-      throw ERR_ILLEGAL_CONSTRUCTOR()
-    }
-    return ReflectApply(op, this, args)
-  }
-  ObjectDefineProperty(fn, 'name', {
-    __proto__: null,
-    value: op.name
-  })
-  ObjectDefineProperty(fn, 'length', {
-    __proto__: null,
-    value: op.length
-  })
-  ObjectDefineProperty(Stream.Readable.prototype, key, {
-    __proto__: null,
-    value: fn,
-    enumerable: false,
-    configurable: true,
-    writable: true
-  })
-}
-Stream.Writable = __webpack_require__(9735)
-Stream.Duplex = __webpack_require__(1885)
-Stream.Transform = __webpack_require__(1699)
-Stream.PassThrough = __webpack_require__(681)
-Stream.pipeline = pipeline
-const { addAbortSignal } = __webpack_require__(8352)
-Stream.addAbortSignal = addAbortSignal
-Stream.finished = eos
-Stream.destroy = destroyer
-Stream.compose = compose
-Stream.setDefaultHighWaterMark = setDefaultHighWaterMark
-Stream.getDefaultHighWaterMark = getDefaultHighWaterMark
-ObjectDefineProperty(Stream, 'promises', {
-  __proto__: null,
-  configurable: true,
-  enumerable: true,
-  get() {
-    return promises
-  }
-})
-ObjectDefineProperty(pipeline, customPromisify, {
-  __proto__: null,
-  enumerable: true,
-  get() {
-    return promises.pipeline
-  }
-})
-ObjectDefineProperty(eos, customPromisify, {
-  __proto__: null,
-  enumerable: true,
-  get() {
-    return promises.finished
-  }
-})
-
-// Backwards-compat with node 0.4.x
-Stream.Stream = Stream
-Stream._isUint8Array = function isUint8Array(value) {
-  return value instanceof Uint8Array
-}
-Stream._uint8ArrayToBuffer = function _uint8ArrayToBuffer(chunk) {
-  return Buffer.from(chunk.buffer, chunk.byteOffset, chunk.byteLength)
-}
-
-
-/***/ },
-
-/***/ 8740
-(module, __unused_webpack_exports, __webpack_require__) {
-
-"use strict";
-
-
-const { ArrayPrototypePop, Promise } = __webpack_require__(7379)
-const { isIterable, isNodeStream, isWebStream } = __webpack_require__(3166)
-const { pipelineImpl: pl } = __webpack_require__(6153)
-const { finished } = __webpack_require__(9907)
-__webpack_require__(2675)
-function pipeline(...streams) {
-  return new Promise((resolve, reject) => {
-    let signal
-    let end
-    const lastArg = streams[streams.length - 1]
-    if (
-      lastArg &&
-      typeof lastArg === 'object' &&
-      !isNodeStream(lastArg) &&
-      !isIterable(lastArg) &&
-      !isWebStream(lastArg)
-    ) {
-      const options = ArrayPrototypePop(streams)
-      signal = options.signal
-      end = options.end
-    }
-    pl(
-      streams,
-      (err, value) => {
-        if (err) {
-          reject(err)
-        } else {
-          resolve(value)
-        }
-      },
-      {
-        signal,
-        end
-      }
-    )
-  })
-}
-module.exports = {
-  finished,
-  pipeline
 }
 
 
@@ -20785,7 +20861,7 @@ exports.distributeDocuments = distributeDocuments;
 exports.claimPaneText = claimPaneText;
 exports.asAsyncDb = asAsyncDb;
 const neighborhood_api_1 = __webpack_require__(7682);
-const N3 = __importStar(__webpack_require__(5102));
+const N3 = __importStar(__webpack_require__(5163));
 const fs = __importStar(__webpack_require__(7955));
 const path = __importStar(__webpack_require__(2159));
 const url_1 = __webpack_require__(4797);
@@ -21222,6 +21298,7 @@ function wikibaseDB(queryTracker, options = {}) {
         suggestFocusNodes,
         labelOf,
         loadedPages,
+        querySource: () => ({ kind: "rdfjs", dataset: store }),
         entityIri: (id) => NS.wd + id,
         locateDocument,
     };
@@ -22175,7 +22252,7 @@ __webpack_unused_export__ = "Wikibase entity JSON pages to WDQS-flavor RDF";
 
 /***/ },
 
-/***/ 5102
+/***/ 5163
 (__unused_webpack_module, __webpack_exports__, __webpack_require__) {
 
 "use strict";
@@ -22201,7 +22278,7 @@ __webpack_require__.d(__webpack_exports__, {
   StreamWriter: () => (/* reexport */ N3StreamWriter),
   Term: () => (/* reexport */ Term),
   Triple: () => (/* reexport */ Quad),
-  Util: () => (/* reexport */ src_N3Util_namespaceObject),
+  Util: () => (/* reexport */ N3Util_namespaceObject),
   Variable: () => (/* reexport */ Variable),
   Writer: () => (/* reexport */ N3Writer),
   "default": () => (/* binding */ src),
@@ -22210,8 +22287,744 @@ __webpack_require__.d(__webpack_exports__, {
   termToId: () => (/* reexport */ termToId)
 });
 
+// EXTERNAL MODULE: ../../node_modules/abort-controller/browser.js
+var browser_namespaceFn = () => {
+	return __webpack_require__(7083);
+};
+
+// EXTERNAL MODULE: ../../node_modules/buffer/index.js
+var buffer_namespaceFn = () => {
+	return __webpack_require__(1048);
+};
+
+// EXTERNAL MODULE: ../neighborhood-wikibase/node_modules/readable-stream/lib/internal/streams/add-abort-signal.js
+var add_abort_signal_namespaceFn = () => {
+	return __webpack_require__(8068);
+};
+
+// MODULE: ../neighborhood-wikibase/node_modules/readable-stream/lib/internal/streams/compose.js
+var compose_namespaceFn = /*#__PURE__*/__webpack_require__.cw((module) => {
+
+
+const { pipeline } = (pipeline_namespaceFn())
+const Duplex = (duplex_namespaceFn())
+const { destroyer } = (destroy_namespaceFn())
+const {
+  isNodeStream,
+  isReadable,
+  isWritable,
+  isWebStream,
+  isTransformStream,
+  isWritableStream,
+  isReadableStream
+} = (utils_namespaceFn())
+const {
+  AbortError,
+  codes: { ERR_INVALID_ARG_VALUE, ERR_MISSING_ARGS }
+} = (errors_namespaceFn())
+const eos = (end_of_stream_namespaceFn())
+module.exports = function compose(...streams) {
+  if (streams.length === 0) {
+    throw new ERR_MISSING_ARGS('streams')
+  }
+  if (streams.length === 1) {
+    return Duplex.from(streams[0])
+  }
+  const orgStreams = [...streams]
+  if (typeof streams[0] === 'function') {
+    streams[0] = Duplex.from(streams[0])
+  }
+  if (typeof streams[streams.length - 1] === 'function') {
+    const idx = streams.length - 1
+    streams[idx] = Duplex.from(streams[idx])
+  }
+  for (let n = 0; n < streams.length; ++n) {
+    if (!isNodeStream(streams[n]) && !isWebStream(streams[n])) {
+      // TODO(ronag): Add checks for non streams.
+      continue
+    }
+    if (
+      n < streams.length - 1 &&
+      !(isReadable(streams[n]) || isReadableStream(streams[n]) || isTransformStream(streams[n]))
+    ) {
+      throw new ERR_INVALID_ARG_VALUE(`streams[${n}]`, orgStreams[n], 'must be readable')
+    }
+    if (n > 0 && !(isWritable(streams[n]) || isWritableStream(streams[n]) || isTransformStream(streams[n]))) {
+      throw new ERR_INVALID_ARG_VALUE(`streams[${n}]`, orgStreams[n], 'must be writable')
+    }
+  }
+  let ondrain
+  let onfinish
+  let onreadable
+  let onclose
+  let d
+  function onfinished(err) {
+    const cb = onclose
+    onclose = null
+    if (cb) {
+      cb(err)
+    } else if (err) {
+      d.destroy(err)
+    } else if (!readable && !writable) {
+      d.destroy()
+    }
+  }
+  const head = streams[0]
+  const tail = pipeline(streams, onfinished)
+  const writable = !!(isWritable(head) || isWritableStream(head) || isTransformStream(head))
+  const readable = !!(isReadable(tail) || isReadableStream(tail) || isTransformStream(tail))
+
+  // TODO(ronag): Avoid double buffering.
+  // Implement Writable/Readable/Duplex traits.
+  // See, https://github.com/nodejs/node/pull/33515.
+  d = new Duplex({
+    // TODO (ronag): highWaterMark?
+    writableObjectMode: !!(head !== null && head !== undefined && head.writableObjectMode),
+    readableObjectMode: !!(tail !== null && tail !== undefined && tail.readableObjectMode),
+    writable,
+    readable
+  })
+  if (writable) {
+    if (isNodeStream(head)) {
+      d._write = function (chunk, encoding, callback) {
+        if (head.write(chunk, encoding)) {
+          callback()
+        } else {
+          ondrain = callback
+        }
+      }
+      d._final = function (callback) {
+        head.end()
+        onfinish = callback
+      }
+      head.on('drain', function () {
+        if (ondrain) {
+          const cb = ondrain
+          ondrain = null
+          cb()
+        }
+      })
+    } else if (isWebStream(head)) {
+      const writable = isTransformStream(head) ? head.writable : head
+      const writer = writable.getWriter()
+      d._write = async function (chunk, encoding, callback) {
+        try {
+          await writer.ready
+          writer.write(chunk).catch(() => {})
+          callback()
+        } catch (err) {
+          callback(err)
+        }
+      }
+      d._final = async function (callback) {
+        try {
+          await writer.ready
+          writer.close().catch(() => {})
+          onfinish = callback
+        } catch (err) {
+          callback(err)
+        }
+      }
+    }
+    const toRead = isTransformStream(tail) ? tail.readable : tail
+    eos(toRead, () => {
+      if (onfinish) {
+        const cb = onfinish
+        onfinish = null
+        cb()
+      }
+    })
+  }
+  if (readable) {
+    if (isNodeStream(tail)) {
+      tail.on('readable', function () {
+        if (onreadable) {
+          const cb = onreadable
+          onreadable = null
+          cb()
+        }
+      })
+      tail.on('end', function () {
+        d.push(null)
+      })
+      d._read = function () {
+        while (true) {
+          const buf = tail.read()
+          if (buf === null) {
+            onreadable = d._read
+            return
+          }
+          if (!d.push(buf)) {
+            return
+          }
+        }
+      }
+    } else if (isWebStream(tail)) {
+      const readable = isTransformStream(tail) ? tail.readable : tail
+      const reader = readable.getReader()
+      d._read = async function () {
+        while (true) {
+          try {
+            const { value, done } = await reader.read()
+            if (!d.push(value)) {
+              return
+            }
+            if (done) {
+              d.push(null)
+              return
+            }
+          } catch {
+            return
+          }
+        }
+      }
+    }
+  }
+  d._destroy = function (err, callback) {
+    if (!err && onclose !== null) {
+      err = new AbortError()
+    }
+    onreadable = null
+    ondrain = null
+    onfinish = null
+    if (onclose === null) {
+      callback(err)
+    } else {
+      onclose = callback
+      if (isNodeStream(tail)) {
+        destroyer(tail, err)
+      }
+    }
+  }
+  return d
+}
+
+});
+
+// EXTERNAL MODULE: ../neighborhood-wikibase/node_modules/readable-stream/lib/internal/streams/destroy.js
+var destroy_namespaceFn = () => {
+	return __webpack_require__(3465);
+};
+
+// EXTERNAL MODULE: ../neighborhood-wikibase/node_modules/readable-stream/lib/internal/streams/duplex.js
+var duplex_namespaceFn = () => {
+	return __webpack_require__(5737);
+};
+
+// EXTERNAL MODULE: ../neighborhood-wikibase/node_modules/readable-stream/lib/internal/streams/end-of-stream.js
+var end_of_stream_namespaceFn = () => {
+	return __webpack_require__(3575);
+};
+
+// EXTERNAL MODULE: ../neighborhood-wikibase/node_modules/readable-stream/lib/internal/streams/legacy.js
+var legacy_namespaceFn = () => {
+	return __webpack_require__(6408);
+};
+
+// MODULE: ../neighborhood-wikibase/node_modules/readable-stream/lib/internal/streams/operators.js
+var operators_namespaceFn = /*#__PURE__*/__webpack_require__.cw((module) => {
+
+
+const AbortController = globalThis.AbortController || (browser_namespaceFn().AbortController)
+const {
+  codes: { ERR_INVALID_ARG_VALUE, ERR_INVALID_ARG_TYPE, ERR_MISSING_ARGS, ERR_OUT_OF_RANGE },
+  AbortError
+} = (errors_namespaceFn())
+const { validateAbortSignal, validateInteger, validateObject } = (validators_namespaceFn())
+const kWeakHandler = (primordials_namespaceFn().Symbol)('kWeak')
+const kResistStopPropagation = (primordials_namespaceFn().Symbol)('kResistStopPropagation')
+const { finished } = (end_of_stream_namespaceFn())
+const staticCompose = (compose_namespaceFn())
+const { addAbortSignalNoValidate } = (add_abort_signal_namespaceFn())
+const { isWritable, isNodeStream } = (utils_namespaceFn())
+const { deprecate } = (util_namespaceFn())
+const {
+  ArrayPrototypePush,
+  Boolean,
+  MathFloor,
+  Number,
+  NumberIsNaN,
+  Promise,
+  PromiseReject,
+  PromiseResolve,
+  PromisePrototypeThen,
+  Symbol
+} = (primordials_namespaceFn())
+const kEmpty = Symbol('kEmpty')
+const kEof = Symbol('kEof')
+function compose(stream, options) {
+  if (options != null) {
+    validateObject(options, 'options')
+  }
+  if ((options === null || options === undefined ? undefined : options.signal) != null) {
+    validateAbortSignal(options.signal, 'options.signal')
+  }
+  if (isNodeStream(stream) && !isWritable(stream)) {
+    throw new ERR_INVALID_ARG_VALUE('stream', stream, 'must be writable')
+  }
+  const composedStream = staticCompose(this, stream)
+  if (options !== null && options !== undefined && options.signal) {
+    // Not validating as we already validated before
+    addAbortSignalNoValidate(options.signal, composedStream)
+  }
+  return composedStream
+}
+function map(fn, options) {
+  if (typeof fn !== 'function') {
+    throw new ERR_INVALID_ARG_TYPE('fn', ['Function', 'AsyncFunction'], fn)
+  }
+  if (options != null) {
+    validateObject(options, 'options')
+  }
+  if ((options === null || options === undefined ? undefined : options.signal) != null) {
+    validateAbortSignal(options.signal, 'options.signal')
+  }
+  let concurrency = 1
+  if ((options === null || options === undefined ? undefined : options.concurrency) != null) {
+    concurrency = MathFloor(options.concurrency)
+  }
+  let highWaterMark = concurrency - 1
+  if ((options === null || options === undefined ? undefined : options.highWaterMark) != null) {
+    highWaterMark = MathFloor(options.highWaterMark)
+  }
+  validateInteger(concurrency, 'options.concurrency', 1)
+  validateInteger(highWaterMark, 'options.highWaterMark', 0)
+  highWaterMark += concurrency
+  return async function* map() {
+    const signal = (util_namespaceFn()/* AbortSignalAny */.x4)(
+      [options === null || options === undefined ? undefined : options.signal].filter(Boolean)
+    )
+    const stream = this
+    const queue = []
+    const signalOpt = {
+      signal
+    }
+    let next
+    let resume
+    let done = false
+    let cnt = 0
+    function onCatch() {
+      done = true
+      afterItemProcessed()
+    }
+    function afterItemProcessed() {
+      cnt -= 1
+      maybeResume()
+    }
+    function maybeResume() {
+      if (resume && !done && cnt < concurrency && queue.length < highWaterMark) {
+        resume()
+        resume = null
+      }
+    }
+    async function pump() {
+      try {
+        for await (let val of stream) {
+          if (done) {
+            return
+          }
+          if (signal.aborted) {
+            throw new AbortError()
+          }
+          try {
+            val = fn(val, signalOpt)
+            if (val === kEmpty) {
+              continue
+            }
+            val = PromiseResolve(val)
+          } catch (err) {
+            val = PromiseReject(err)
+          }
+          cnt += 1
+          PromisePrototypeThen(val, afterItemProcessed, onCatch)
+          queue.push(val)
+          if (next) {
+            next()
+            next = null
+          }
+          if (!done && (queue.length >= highWaterMark || cnt >= concurrency)) {
+            await new Promise((resolve) => {
+              resume = resolve
+            })
+          }
+        }
+        queue.push(kEof)
+      } catch (err) {
+        const val = PromiseReject(err)
+        PromisePrototypeThen(val, afterItemProcessed, onCatch)
+        queue.push(val)
+      } finally {
+        done = true
+        if (next) {
+          next()
+          next = null
+        }
+      }
+    }
+    pump()
+    try {
+      while (true) {
+        while (queue.length > 0) {
+          const val = await queue[0]
+          if (val === kEof) {
+            return
+          }
+          if (signal.aborted) {
+            throw new AbortError()
+          }
+          if (val !== kEmpty) {
+            yield val
+          }
+          queue.shift()
+          maybeResume()
+        }
+        await new Promise((resolve) => {
+          next = resolve
+        })
+      }
+    } finally {
+      done = true
+      if (resume) {
+        resume()
+        resume = null
+      }
+    }
+  }.call(this)
+}
+function asIndexedPairs(options = undefined) {
+  if (options != null) {
+    validateObject(options, 'options')
+  }
+  if ((options === null || options === undefined ? undefined : options.signal) != null) {
+    validateAbortSignal(options.signal, 'options.signal')
+  }
+  return async function* asIndexedPairs() {
+    let index = 0
+    for await (const val of this) {
+      var _options$signal
+      if (
+        options !== null &&
+        options !== undefined &&
+        (_options$signal = options.signal) !== null &&
+        _options$signal !== undefined &&
+        _options$signal.aborted
+      ) {
+        throw new AbortError({
+          cause: options.signal.reason
+        })
+      }
+      yield [index++, val]
+    }
+  }.call(this)
+}
+async function some(fn, options = undefined) {
+  for await (const unused of filter.call(this, fn, options)) {
+    return true
+  }
+  return false
+}
+async function every(fn, options = undefined) {
+  if (typeof fn !== 'function') {
+    throw new ERR_INVALID_ARG_TYPE('fn', ['Function', 'AsyncFunction'], fn)
+  }
+  // https://en.wikipedia.org/wiki/De_Morgan%27s_laws
+  return !(await some.call(
+    this,
+    async (...args) => {
+      return !(await fn(...args))
+    },
+    options
+  ))
+}
+async function find(fn, options) {
+  for await (const result of filter.call(this, fn, options)) {
+    return result
+  }
+  return undefined
+}
+async function forEach(fn, options) {
+  if (typeof fn !== 'function') {
+    throw new ERR_INVALID_ARG_TYPE('fn', ['Function', 'AsyncFunction'], fn)
+  }
+  async function forEachFn(value, options) {
+    await fn(value, options)
+    return kEmpty
+  }
+  // eslint-disable-next-line no-unused-vars
+  for await (const unused of map.call(this, forEachFn, options));
+}
+function filter(fn, options) {
+  if (typeof fn !== 'function') {
+    throw new ERR_INVALID_ARG_TYPE('fn', ['Function', 'AsyncFunction'], fn)
+  }
+  async function filterFn(value, options) {
+    if (await fn(value, options)) {
+      return value
+    }
+    return kEmpty
+  }
+  return map.call(this, filterFn, options)
+}
+
+// Specific to provide better error to reduce since the argument is only
+// missing if the stream has no items in it - but the code is still appropriate
+class ReduceAwareErrMissingArgs extends ERR_MISSING_ARGS {
+  constructor() {
+    super('reduce')
+    this.message = 'Reduce of an empty stream requires an initial value'
+  }
+}
+async function reduce(reducer, initialValue, options) {
+  var _options$signal2
+  if (typeof reducer !== 'function') {
+    throw new ERR_INVALID_ARG_TYPE('reducer', ['Function', 'AsyncFunction'], reducer)
+  }
+  if (options != null) {
+    validateObject(options, 'options')
+  }
+  if ((options === null || options === undefined ? undefined : options.signal) != null) {
+    validateAbortSignal(options.signal, 'options.signal')
+  }
+  let hasInitialValue = arguments.length > 1
+  if (
+    options !== null &&
+    options !== undefined &&
+    (_options$signal2 = options.signal) !== null &&
+    _options$signal2 !== undefined &&
+    _options$signal2.aborted
+  ) {
+    const err = new AbortError(undefined, {
+      cause: options.signal.reason
+    })
+    this.once('error', () => {}) // The error is already propagated
+    await finished(this.destroy(err))
+    throw err
+  }
+  const ac = new AbortController()
+  const signal = ac.signal
+  if (options !== null && options !== undefined && options.signal) {
+    const opts = {
+      once: true,
+      [kWeakHandler]: this,
+      [kResistStopPropagation]: true
+    }
+    options.signal.addEventListener('abort', () => ac.abort(), opts)
+  }
+  let gotAnyItemFromStream = false
+  try {
+    for await (const value of this) {
+      var _options$signal3
+      gotAnyItemFromStream = true
+      if (
+        options !== null &&
+        options !== undefined &&
+        (_options$signal3 = options.signal) !== null &&
+        _options$signal3 !== undefined &&
+        _options$signal3.aborted
+      ) {
+        throw new AbortError()
+      }
+      if (!hasInitialValue) {
+        initialValue = value
+        hasInitialValue = true
+      } else {
+        initialValue = await reducer(initialValue, value, {
+          signal
+        })
+      }
+    }
+    if (!gotAnyItemFromStream && !hasInitialValue) {
+      throw new ReduceAwareErrMissingArgs()
+    }
+  } finally {
+    ac.abort()
+  }
+  return initialValue
+}
+async function toArray(options) {
+  if (options != null) {
+    validateObject(options, 'options')
+  }
+  if ((options === null || options === undefined ? undefined : options.signal) != null) {
+    validateAbortSignal(options.signal, 'options.signal')
+  }
+  const result = []
+  for await (const val of this) {
+    var _options$signal4
+    if (
+      options !== null &&
+      options !== undefined &&
+      (_options$signal4 = options.signal) !== null &&
+      _options$signal4 !== undefined &&
+      _options$signal4.aborted
+    ) {
+      throw new AbortError(undefined, {
+        cause: options.signal.reason
+      })
+    }
+    ArrayPrototypePush(result, val)
+  }
+  return result
+}
+function flatMap(fn, options) {
+  const values = map.call(this, fn, options)
+  return async function* flatMap() {
+    for await (const val of values) {
+      yield* val
+    }
+  }.call(this)
+}
+function toIntegerOrInfinity(number) {
+  // We coerce here to align with the spec
+  // https://github.com/tc39/proposal-iterator-helpers/issues/169
+  number = Number(number)
+  if (NumberIsNaN(number)) {
+    return 0
+  }
+  if (number < 0) {
+    throw new ERR_OUT_OF_RANGE('number', '>= 0', number)
+  }
+  return number
+}
+function drop(number, options = undefined) {
+  if (options != null) {
+    validateObject(options, 'options')
+  }
+  if ((options === null || options === undefined ? undefined : options.signal) != null) {
+    validateAbortSignal(options.signal, 'options.signal')
+  }
+  number = toIntegerOrInfinity(number)
+  return async function* drop() {
+    var _options$signal5
+    if (
+      options !== null &&
+      options !== undefined &&
+      (_options$signal5 = options.signal) !== null &&
+      _options$signal5 !== undefined &&
+      _options$signal5.aborted
+    ) {
+      throw new AbortError()
+    }
+    for await (const val of this) {
+      var _options$signal6
+      if (
+        options !== null &&
+        options !== undefined &&
+        (_options$signal6 = options.signal) !== null &&
+        _options$signal6 !== undefined &&
+        _options$signal6.aborted
+      ) {
+        throw new AbortError()
+      }
+      if (number-- <= 0) {
+        yield val
+      }
+    }
+  }.call(this)
+}
+function take(number, options = undefined) {
+  if (options != null) {
+    validateObject(options, 'options')
+  }
+  if ((options === null || options === undefined ? undefined : options.signal) != null) {
+    validateAbortSignal(options.signal, 'options.signal')
+  }
+  number = toIntegerOrInfinity(number)
+  return async function* take() {
+    var _options$signal7
+    if (
+      options !== null &&
+      options !== undefined &&
+      (_options$signal7 = options.signal) !== null &&
+      _options$signal7 !== undefined &&
+      _options$signal7.aborted
+    ) {
+      throw new AbortError()
+    }
+    for await (const val of this) {
+      var _options$signal8
+      if (
+        options !== null &&
+        options !== undefined &&
+        (_options$signal8 = options.signal) !== null &&
+        _options$signal8 !== undefined &&
+        _options$signal8.aborted
+      ) {
+        throw new AbortError()
+      }
+      if (number-- > 0) {
+        yield val
+      }
+
+      // Don't get another item from iterator in case we reached the end
+      if (number <= 0) {
+        return
+      }
+    }
+  }.call(this)
+}
+module.exports.streamReturningOperators = {
+  asIndexedPairs: deprecate(asIndexedPairs, 'readable.asIndexedPairs will be removed in a future version.'),
+  drop,
+  filter,
+  flatMap,
+  map,
+  take,
+  compose
+}
+module.exports.promiseReturningOperators = {
+  every,
+  forEach,
+  reduce,
+  toArray,
+  some,
+  find
+}
+
+});
+
+// EXTERNAL MODULE: ../neighborhood-wikibase/node_modules/readable-stream/lib/internal/streams/passthrough.js
+var passthrough_namespaceFn = () => {
+	return __webpack_require__(4349);
+};
+
+// EXTERNAL MODULE: ../neighborhood-wikibase/node_modules/readable-stream/lib/internal/streams/pipeline.js
+var pipeline_namespaceFn = () => {
+	return __webpack_require__(4261);
+};
+
+// EXTERNAL MODULE: ../neighborhood-wikibase/node_modules/readable-stream/lib/internal/streams/readable.js
+var readable_namespaceFn = () => {
+	return __webpack_require__(7775);
+};
+
+// EXTERNAL MODULE: ../neighborhood-wikibase/node_modules/readable-stream/lib/internal/streams/state.js
+var state_namespaceFn = () => {
+	return __webpack_require__(8402);
+};
+
+// EXTERNAL MODULE: ../neighborhood-wikibase/node_modules/readable-stream/lib/internal/streams/transform.js
+var transform_namespaceFn = () => {
+	return __webpack_require__(6479);
+};
+
+// EXTERNAL MODULE: ../neighborhood-wikibase/node_modules/readable-stream/lib/internal/streams/utils.js
+var utils_namespaceFn = () => {
+	return __webpack_require__(8970);
+};
+
+// EXTERNAL MODULE: ../neighborhood-wikibase/node_modules/readable-stream/lib/internal/streams/writable.js
+var writable_namespaceFn = () => {
+	return __webpack_require__(6963);
+};
+
+// EXTERNAL MODULE: ../neighborhood-wikibase/node_modules/readable-stream/lib/internal/validators.js
+var validators_namespaceFn = () => {
+	return __webpack_require__(6138);
+};
+
 // MODULE: ../neighborhood-wikibase/node_modules/readable-stream/lib/ours/browser.js
-var browser_namespaceFn = /*#__PURE__*/__webpack_require__.cw(function(module, exports) {
+var ours_browser_namespaceFn = /*#__PURE__*/__webpack_require__.cw((module) => {
 
 
 const CustomStream = (stream_namespaceFn())
@@ -22250,32 +23063,218 @@ module.exports["default"] = module.exports
 
 });
 
-// EXTERNAL MODULE: ../neighborhood-wikibase/node_modules/readable-stream/lib/stream.js
-var stream_namespaceFn = () => {
-	return __webpack_require__(5855);
+// EXTERNAL MODULE: ../neighborhood-wikibase/node_modules/readable-stream/lib/ours/errors.js
+var errors_namespaceFn = () => {
+	return __webpack_require__(9228);
 };
 
-// EXTERNAL MODULE: ../neighborhood-wikibase/node_modules/readable-stream/lib/stream/promises.js
-var promises_namespaceFn = () => {
-	return __webpack_require__(2520);
+// EXTERNAL MODULE: ../neighborhood-wikibase/node_modules/readable-stream/lib/ours/primordials.js
+var primordials_namespaceFn = () => {
+	return __webpack_require__(2351);
 };
 
-// NAMESPACE OBJECT: ../neighborhood-wikibase/node_modules/n3/src/N3Util.js
-var src_N3Util_namespaceObject = {};
-__webpack_require__.r(src_N3Util_namespaceObject);
-__webpack_require__.d(src_N3Util_namespaceObject, {
-  inDefaultGraph: () => (inDefaultGraph),
-  isBlankNode: () => (isBlankNode),
-  isDefaultGraph: () => (isDefaultGraph),
-  isLiteral: () => (isLiteral),
-  isNamedNode: () => (isNamedNode),
-  isQuad: () => (isQuad),
-  isVariable: () => (isVariable),
-  prefix: () => (prefix),
-  prefixes: () => (prefixes)
+// EXTERNAL MODULE: ../neighborhood-wikibase/node_modules/readable-stream/lib/ours/util.js
+var util_namespaceFn = () => {
+	return __webpack_require__(4155);
+};
+
+// MODULE: ../neighborhood-wikibase/node_modules/readable-stream/lib/stream.js
+var stream_namespaceFn = /*#__PURE__*/__webpack_require__.cw((module) => {
+// Copyright Joyent, Inc. and other Node contributors.
+//
+// Permission is hereby granted, free of charge, to any person obtaining a
+// copy of this software and associated documentation files (the
+// "Software"), to deal in the Software without restriction, including
+// without limitation the rights to use, copy, modify, merge, publish,
+// distribute, sublicense, and/or sell copies of the Software, and to permit
+// persons to whom the Software is furnished to do so, subject to the
+// following conditions:
+//
+// The above copyright notice and this permission notice shall be included
+// in all copies or substantial portions of the Software.
+//
+// THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS
+// OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+// MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN
+// NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM,
+// DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR
+// OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE
+// USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+
+
+/* replacement start */
+
+const { Buffer } = (buffer_namespaceFn())
+
+/* replacement end */
+
+const { ObjectDefineProperty, ObjectKeys, ReflectApply } = (primordials_namespaceFn())
+const {
+  promisify: { custom: customPromisify }
+} = (util_namespaceFn())
+const { streamReturningOperators, promiseReturningOperators } = (operators_namespaceFn())
+const {
+  codes: { ERR_ILLEGAL_CONSTRUCTOR }
+} = (errors_namespaceFn())
+const compose = (compose_namespaceFn())
+const { setDefaultHighWaterMark, getDefaultHighWaterMark } = (state_namespaceFn())
+const { pipeline } = (pipeline_namespaceFn())
+const { destroyer } = (destroy_namespaceFn())
+const eos = (end_of_stream_namespaceFn())
+const internalBuffer = (/* unused pure expression or super */ null && ({}))
+const promises = (promises_namespaceFn())
+const utils = (utils_namespaceFn())
+const Stream = (module.exports = (legacy_namespaceFn().Stream))
+Stream.isDestroyed = utils.isDestroyed
+Stream.isDisturbed = utils.isDisturbed
+Stream.isErrored = utils.isErrored
+Stream.isReadable = utils.isReadable
+Stream.isWritable = utils.isWritable
+Stream.Readable = (readable_namespaceFn())
+for (const key of ObjectKeys(streamReturningOperators)) {
+  const op = streamReturningOperators[key]
+  function fn(...args) {
+    if (new.target) {
+      throw ERR_ILLEGAL_CONSTRUCTOR()
+    }
+    return Stream.Readable.from(ReflectApply(op, this, args))
+  }
+  ObjectDefineProperty(fn, 'name', {
+    __proto__: null,
+    value: op.name
+  })
+  ObjectDefineProperty(fn, 'length', {
+    __proto__: null,
+    value: op.length
+  })
+  ObjectDefineProperty(Stream.Readable.prototype, key, {
+    __proto__: null,
+    value: fn,
+    enumerable: false,
+    configurable: true,
+    writable: true
+  })
+}
+for (const key of ObjectKeys(promiseReturningOperators)) {
+  const op = promiseReturningOperators[key]
+  function fn(...args) {
+    if (new.target) {
+      throw ERR_ILLEGAL_CONSTRUCTOR()
+    }
+    return ReflectApply(op, this, args)
+  }
+  ObjectDefineProperty(fn, 'name', {
+    __proto__: null,
+    value: op.name
+  })
+  ObjectDefineProperty(fn, 'length', {
+    __proto__: null,
+    value: op.length
+  })
+  ObjectDefineProperty(Stream.Readable.prototype, key, {
+    __proto__: null,
+    value: fn,
+    enumerable: false,
+    configurable: true,
+    writable: true
+  })
+}
+Stream.Writable = (writable_namespaceFn())
+Stream.Duplex = (duplex_namespaceFn())
+Stream.Transform = (transform_namespaceFn())
+Stream.PassThrough = (passthrough_namespaceFn())
+Stream.pipeline = pipeline
+const { addAbortSignal } = (add_abort_signal_namespaceFn())
+Stream.addAbortSignal = addAbortSignal
+Stream.finished = eos
+Stream.destroy = destroyer
+Stream.compose = compose
+Stream.setDefaultHighWaterMark = setDefaultHighWaterMark
+Stream.getDefaultHighWaterMark = getDefaultHighWaterMark
+ObjectDefineProperty(Stream, 'promises', {
+  __proto__: null,
+  configurable: true,
+  enumerable: true,
+  get() {
+    return promises
+  }
+})
+ObjectDefineProperty(pipeline, customPromisify, {
+  __proto__: null,
+  enumerable: true,
+  get() {
+    return promises.pipeline
+  }
+})
+ObjectDefineProperty(eos, customPromisify, {
+  __proto__: null,
+  enumerable: true,
+  get() {
+    return promises.finished
+  }
+})
+
+// Backwards-compat with node 0.4.x
+Stream.Stream = Stream
+Stream._isUint8Array = function isUint8Array(value) {
+  return value instanceof Uint8Array
+}
+Stream._uint8ArrayToBuffer = function _uint8ArrayToBuffer(chunk) {
+  return Buffer.from(chunk.buffer, chunk.byteOffset, chunk.byteLength)
+}
+
 });
 
-// NAMESPACE OBJECT (decoupled): ../neighborhood-wikibase/node_modules/n3/src/N3Util.js
+// MODULE: ../neighborhood-wikibase/node_modules/readable-stream/lib/stream/promises.js
+var promises_namespaceFn = /*#__PURE__*/__webpack_require__.cw((module) => {
+
+
+const { ArrayPrototypePop, Promise } = (primordials_namespaceFn())
+const { isIterable, isNodeStream, isWebStream } = (utils_namespaceFn())
+const { pipelineImpl: pl } = (pipeline_namespaceFn())
+const { finished } = (end_of_stream_namespaceFn())
+;(stream_namespaceFn())
+function pipeline(...streams) {
+  return new Promise((resolve, reject) => {
+    let signal
+    let end
+    const lastArg = streams[streams.length - 1]
+    if (
+      lastArg &&
+      typeof lastArg === 'object' &&
+      !isNodeStream(lastArg) &&
+      !isIterable(lastArg) &&
+      !isWebStream(lastArg)
+    ) {
+      const options = ArrayPrototypePop(streams)
+      signal = options.signal
+      end = options.end
+    }
+    pl(
+      streams,
+      (err, value) => {
+        if (err) {
+          reject(err)
+        } else {
+          resolve(value)
+        }
+      },
+      {
+        signal,
+        end
+      }
+    )
+  })
+}
+module.exports = {
+  finished,
+  pipeline
+}
+
+});
+
+// NAMESPACE OBJECT: ../neighborhood-wikibase/node_modules/n3/src/N3Util.js
 var N3Util_namespaceObject = {};
 __webpack_require__.r(N3Util_namespaceObject);
 __webpack_require__.d(N3Util_namespaceObject, {
@@ -22290,8 +23289,9 @@ __webpack_require__.d(N3Util_namespaceObject, {
   prefixes: () => (prefixes)
 });
 
-// EXTERNAL MODULE: ../../node_modules/buffer/index.js
-var buffer = __webpack_require__(1048);
+;// EXTERNAL MODULE: ../../node_modules/buffer/index.js
+buffer_namespaceFn();
+
 ;// ../neighborhood-wikibase/node_modules/n3/src/IRIs.js
 const RDF  = 'http://www.w3.org/1999/02/22-rdf-syntax-ns#',
     XSD  = 'http://www.w3.org/2001/XMLSchema#',
@@ -23034,7 +24034,7 @@ class N3Lexer {
         if (this._tokenization === tokenization && this._input !== null && data.length !== 0) {
           // Prepend any previous pending writes
           if (this._pendingBuffer) {
-            data = buffer.Buffer.concat([this._pendingBuffer, data]);
+            data = (buffer_namespaceFn().Buffer).concat([this._pendingBuffer, data]);
             this._pendingBuffer = null;
           }
           // Hold if the buffer ends in an incomplete unicode sequence
@@ -23459,7 +24459,7 @@ class Quad extends Term {
                       this._graph.equals(other.graph);
   }
 }
-
+;
 
 // ### Escapes the quotes within the given literal
 function escapeQuotes(id) {
@@ -25827,7 +26827,7 @@ function characterReplacer(character) {
 }
 
 ;// ../neighborhood-wikibase/node_modules/readable-stream/lib/ours/browser.js
-browser_namespaceFn();
+ours_browser_namespaceFn();
 
 ;// ../neighborhood-wikibase/node_modules/n3/src/N3Store.js
 // **N3Store** objects store N3 quads by graph in memory.
@@ -25846,15 +26846,15 @@ function hasInIndex(index0, key0, key1, key2) {
   return !!index2 && key2 in index2;
 }
 
-function merge(target, source, depth = 4) {
+function N3Store_merge(target, source, depth = 4) {
   let size = target[SIZE] || 0;
   for (const key in source) {
     if (!(key in target)) {
       size++;
-      target[key] = depth === 0 ? null : merge(Object.create(null), source[key], depth - 1);
+      target[key] = depth === 0 ? null : N3Store_merge(Object.create(null), source[key], depth - 1);
     }
     else if (depth !== 0)
-      target[key] = merge(target[key], source[key], depth - 1);
+      target[key] = N3Store_merge(target[key], source[key], depth - 1);
   }
   // Depth 2 is the level of the `subjects`, `predicates`, and `objects` indexes.
   if (depth <= 2)
@@ -25914,7 +26914,7 @@ function difference(s1, s2, depth = 4) {
     // in s2 and so we want to copy them over to the resultant store.
     if (!(key in s2)) {
       target = target || Object.create(null);
-      target[key] = depth === 0 ? null : merge({}, s1[key], depth - 1);
+      target[key] = depth === 0 ? null : N3Store_merge({}, s1[key], depth - 1);
       size++;
     }
     else if (depth !== 0) {
@@ -26380,7 +27380,7 @@ class N3Store {
   // ### `removeMatches` removes all matching quads from the store
   // Setting any field to `undefined` or `null` indicates a wildcard.
   removeMatches(subject, predicate, object, graph) {
-    const stream = new (browser_namespaceFn().Readable)({ objectMode: true });
+    const stream = new (ours_browser_namespaceFn().Readable)({ objectMode: true });
 
     const iterable = this.readQuads(subject, predicate, object, graph);
     stream._read = size => {
@@ -26791,7 +27791,7 @@ class N3Store {
       this.addQuads(quads);
     else if (quads instanceof N3Store && quads._entityIndex === this._entityIndex) {
       if (quads._size !== 0) {
-        this._graphs = merge(this._graphs, quads._graphs);
+        this._graphs = N3Store_merge(this._graphs, quads._graphs);
         this._size = null; // Invalidate the cached size
       }
     }
@@ -26909,7 +27909,7 @@ class N3Store {
 
     if (other === this) {
       const store = new N3Store({ entityIndex: this._entityIndex });
-      store._graphs = merge(Object.create(null), this._graphs);
+      store._graphs = N3Store_merge(Object.create(null), this._graphs);
       store._size = this._size;
       return store;
     }
@@ -26993,7 +27993,7 @@ class N3Store {
    */
   union(quads) {
     const store = new N3Store({ entityIndex: this._entityIndex });
-    store._graphs = merge(Object.create(null), this._graphs);
+    store._graphs = N3Store_merge(Object.create(null), this._graphs);
     store._size = this._size;
 
     store.addAll(quads);
@@ -27038,7 +28038,7 @@ function indexMatch(index, ids, depth = 0) {
 /**
  * A class that implements both DatasetCore and Readable.
  */
-class DatasetCoreAndReadableStream extends (browser_namespaceFn().Readable) {
+class DatasetCoreAndReadableStream extends (ours_browser_namespaceFn().Readable) {
   constructor(n3Store, subject, predicate, object, graph, options) {
     super({ objectMode: true });
     Object.assign(this, { n3Store, subject, predicate, object, graph, options });
@@ -27477,7 +28477,7 @@ function termEq(t1, t2) {
 
 
 // ## Constructor
-class N3StreamParser extends (browser_namespaceFn().Transform) {
+class N3StreamParser extends (ours_browser_namespaceFn().Transform) {
   constructor(options) {
     super({ decodeStrings: true, readableObjectMode: true });
 
@@ -27531,7 +28531,7 @@ const MIN_CHUNK_SIZE = 16 * 1024;
 const DEFAULT_FLUSH_DELAY_MS = 20;
 
 // ## Constructor
-class N3StreamWriter extends (browser_namespaceFn().Transform) {
+class N3StreamWriter extends (ours_browser_namespaceFn().Transform) {
   constructor(options) {
     super({ encoding: 'utf8', writableObjectMode: true });
 
@@ -27714,7 +28714,7 @@ module.exports.addAbortSignalNoValidate = function (signal, stream) {
   if (signal.aborted) {
     onAbort()
   } else {
-    addAbortListener = addAbortListener || (__webpack_require__(4155).addAbortListener)
+    addAbortListener = addAbortListener || (__webpack_require__(4155)/* .addAbortListener */ .gq)
     const disposable = addAbortListener(signal, onAbort)
     eos(stream, disposable[SymbolDispose])
   }
@@ -27884,208 +28884,6 @@ module.exports = class BufferList {
       customInspect: false
     })
   }
-}
-
-
-/***/ },
-
-/***/ 9903
-(module, __unused_webpack_exports, __webpack_require__) {
-
-"use strict";
-
-
-const { pipeline } = __webpack_require__(4261)
-const Duplex = __webpack_require__(5737)
-const { destroyer } = __webpack_require__(3465)
-const {
-  isNodeStream,
-  isReadable,
-  isWritable,
-  isWebStream,
-  isTransformStream,
-  isWritableStream,
-  isReadableStream
-} = __webpack_require__(8970)
-const {
-  AbortError,
-  codes: { ERR_INVALID_ARG_VALUE, ERR_MISSING_ARGS }
-} = __webpack_require__(9228)
-const eos = __webpack_require__(3575)
-module.exports = function compose(...streams) {
-  if (streams.length === 0) {
-    throw new ERR_MISSING_ARGS('streams')
-  }
-  if (streams.length === 1) {
-    return Duplex.from(streams[0])
-  }
-  const orgStreams = [...streams]
-  if (typeof streams[0] === 'function') {
-    streams[0] = Duplex.from(streams[0])
-  }
-  if (typeof streams[streams.length - 1] === 'function') {
-    const idx = streams.length - 1
-    streams[idx] = Duplex.from(streams[idx])
-  }
-  for (let n = 0; n < streams.length; ++n) {
-    if (!isNodeStream(streams[n]) && !isWebStream(streams[n])) {
-      // TODO(ronag): Add checks for non streams.
-      continue
-    }
-    if (
-      n < streams.length - 1 &&
-      !(isReadable(streams[n]) || isReadableStream(streams[n]) || isTransformStream(streams[n]))
-    ) {
-      throw new ERR_INVALID_ARG_VALUE(`streams[${n}]`, orgStreams[n], 'must be readable')
-    }
-    if (n > 0 && !(isWritable(streams[n]) || isWritableStream(streams[n]) || isTransformStream(streams[n]))) {
-      throw new ERR_INVALID_ARG_VALUE(`streams[${n}]`, orgStreams[n], 'must be writable')
-    }
-  }
-  let ondrain
-  let onfinish
-  let onreadable
-  let onclose
-  let d
-  function onfinished(err) {
-    const cb = onclose
-    onclose = null
-    if (cb) {
-      cb(err)
-    } else if (err) {
-      d.destroy(err)
-    } else if (!readable && !writable) {
-      d.destroy()
-    }
-  }
-  const head = streams[0]
-  const tail = pipeline(streams, onfinished)
-  const writable = !!(isWritable(head) || isWritableStream(head) || isTransformStream(head))
-  const readable = !!(isReadable(tail) || isReadableStream(tail) || isTransformStream(tail))
-
-  // TODO(ronag): Avoid double buffering.
-  // Implement Writable/Readable/Duplex traits.
-  // See, https://github.com/nodejs/node/pull/33515.
-  d = new Duplex({
-    // TODO (ronag): highWaterMark?
-    writableObjectMode: !!(head !== null && head !== undefined && head.writableObjectMode),
-    readableObjectMode: !!(tail !== null && tail !== undefined && tail.readableObjectMode),
-    writable,
-    readable
-  })
-  if (writable) {
-    if (isNodeStream(head)) {
-      d._write = function (chunk, encoding, callback) {
-        if (head.write(chunk, encoding)) {
-          callback()
-        } else {
-          ondrain = callback
-        }
-      }
-      d._final = function (callback) {
-        head.end()
-        onfinish = callback
-      }
-      head.on('drain', function () {
-        if (ondrain) {
-          const cb = ondrain
-          ondrain = null
-          cb()
-        }
-      })
-    } else if (isWebStream(head)) {
-      const writable = isTransformStream(head) ? head.writable : head
-      const writer = writable.getWriter()
-      d._write = async function (chunk, encoding, callback) {
-        try {
-          await writer.ready
-          writer.write(chunk).catch(() => {})
-          callback()
-        } catch (err) {
-          callback(err)
-        }
-      }
-      d._final = async function (callback) {
-        try {
-          await writer.ready
-          writer.close().catch(() => {})
-          onfinish = callback
-        } catch (err) {
-          callback(err)
-        }
-      }
-    }
-    const toRead = isTransformStream(tail) ? tail.readable : tail
-    eos(toRead, () => {
-      if (onfinish) {
-        const cb = onfinish
-        onfinish = null
-        cb()
-      }
-    })
-  }
-  if (readable) {
-    if (isNodeStream(tail)) {
-      tail.on('readable', function () {
-        if (onreadable) {
-          const cb = onreadable
-          onreadable = null
-          cb()
-        }
-      })
-      tail.on('end', function () {
-        d.push(null)
-      })
-      d._read = function () {
-        while (true) {
-          const buf = tail.read()
-          if (buf === null) {
-            onreadable = d._read
-            return
-          }
-          if (!d.push(buf)) {
-            return
-          }
-        }
-      }
-    } else if (isWebStream(tail)) {
-      const readable = isTransformStream(tail) ? tail.readable : tail
-      const reader = readable.getReader()
-      d._read = async function () {
-        while (true) {
-          try {
-            const { value, done } = await reader.read()
-            if (!d.push(value)) {
-              return
-            }
-            if (done) {
-              d.push(null)
-              return
-            }
-          } catch {
-            return
-          }
-        }
-      }
-    }
-  }
-  d._destroy = function (err, callback) {
-    if (!err && onclose !== null) {
-      err = new AbortError()
-    }
-    onreadable = null
-    ondrain = null
-    onfinish = null
-    if (onclose === null) {
-      callback(err)
-    } else {
-      onclose = callback
-      if (isNodeStream(tail)) {
-        destroyer(tail, err)
-      }
-    }
-  }
-  return d
 }
 
 
@@ -29146,7 +29944,7 @@ function eos(stream, options, callback) {
     if (options.signal.aborted) {
       process.nextTick(abort)
     } else {
-      addAbortListener = addAbortListener || (__webpack_require__(4155).addAbortListener)
+      addAbortListener = addAbortListener || (__webpack_require__(4155)/* .addAbortListener */ .gq)
       const disposable = addAbortListener(options.signal, abort)
       const originalCallback = callback
       callback = once((...args) => {
@@ -29173,7 +29971,7 @@ function eosWeb(stream, options, callback) {
     if (options.signal.aborted) {
       process.nextTick(abort)
     } else {
-      addAbortListener = addAbortListener || (__webpack_require__(4155).addAbortListener)
+      addAbortListener = addAbortListener || (__webpack_require__(4155)/* .addAbortListener */ .gq)
       const disposable = addAbortListener(options.signal, abort)
       const originalCallback = callback
       callback = once((...args) => {
@@ -29422,471 +30220,6 @@ module.exports = {
 
 /***/ },
 
-/***/ 4638
-(module, __unused_webpack_exports, __webpack_require__) {
-
-"use strict";
-
-
-const AbortController = globalThis.AbortController || (__webpack_require__(7083).AbortController)
-const {
-  codes: { ERR_INVALID_ARG_VALUE, ERR_INVALID_ARG_TYPE, ERR_MISSING_ARGS, ERR_OUT_OF_RANGE },
-  AbortError
-} = __webpack_require__(9228)
-const { validateAbortSignal, validateInteger, validateObject } = __webpack_require__(6138)
-const kWeakHandler = (__webpack_require__(2351).Symbol)('kWeak')
-const kResistStopPropagation = (__webpack_require__(2351).Symbol)('kResistStopPropagation')
-const { finished } = __webpack_require__(3575)
-const staticCompose = __webpack_require__(9903)
-const { addAbortSignalNoValidate } = __webpack_require__(8068)
-const { isWritable, isNodeStream } = __webpack_require__(8970)
-const { deprecate } = __webpack_require__(4155)
-const {
-  ArrayPrototypePush,
-  Boolean,
-  MathFloor,
-  Number,
-  NumberIsNaN,
-  Promise,
-  PromiseReject,
-  PromiseResolve,
-  PromisePrototypeThen,
-  Symbol
-} = __webpack_require__(2351)
-const kEmpty = Symbol('kEmpty')
-const kEof = Symbol('kEof')
-function compose(stream, options) {
-  if (options != null) {
-    validateObject(options, 'options')
-  }
-  if ((options === null || options === undefined ? undefined : options.signal) != null) {
-    validateAbortSignal(options.signal, 'options.signal')
-  }
-  if (isNodeStream(stream) && !isWritable(stream)) {
-    throw new ERR_INVALID_ARG_VALUE('stream', stream, 'must be writable')
-  }
-  const composedStream = staticCompose(this, stream)
-  if (options !== null && options !== undefined && options.signal) {
-    // Not validating as we already validated before
-    addAbortSignalNoValidate(options.signal, composedStream)
-  }
-  return composedStream
-}
-function map(fn, options) {
-  if (typeof fn !== 'function') {
-    throw new ERR_INVALID_ARG_TYPE('fn', ['Function', 'AsyncFunction'], fn)
-  }
-  if (options != null) {
-    validateObject(options, 'options')
-  }
-  if ((options === null || options === undefined ? undefined : options.signal) != null) {
-    validateAbortSignal(options.signal, 'options.signal')
-  }
-  let concurrency = 1
-  if ((options === null || options === undefined ? undefined : options.concurrency) != null) {
-    concurrency = MathFloor(options.concurrency)
-  }
-  let highWaterMark = concurrency - 1
-  if ((options === null || options === undefined ? undefined : options.highWaterMark) != null) {
-    highWaterMark = MathFloor(options.highWaterMark)
-  }
-  validateInteger(concurrency, 'options.concurrency', 1)
-  validateInteger(highWaterMark, 'options.highWaterMark', 0)
-  highWaterMark += concurrency
-  return async function* map() {
-    const signal = (__webpack_require__(4155).AbortSignalAny)(
-      [options === null || options === undefined ? undefined : options.signal].filter(Boolean)
-    )
-    const stream = this
-    const queue = []
-    const signalOpt = {
-      signal
-    }
-    let next
-    let resume
-    let done = false
-    let cnt = 0
-    function onCatch() {
-      done = true
-      afterItemProcessed()
-    }
-    function afterItemProcessed() {
-      cnt -= 1
-      maybeResume()
-    }
-    function maybeResume() {
-      if (resume && !done && cnt < concurrency && queue.length < highWaterMark) {
-        resume()
-        resume = null
-      }
-    }
-    async function pump() {
-      try {
-        for await (let val of stream) {
-          if (done) {
-            return
-          }
-          if (signal.aborted) {
-            throw new AbortError()
-          }
-          try {
-            val = fn(val, signalOpt)
-            if (val === kEmpty) {
-              continue
-            }
-            val = PromiseResolve(val)
-          } catch (err) {
-            val = PromiseReject(err)
-          }
-          cnt += 1
-          PromisePrototypeThen(val, afterItemProcessed, onCatch)
-          queue.push(val)
-          if (next) {
-            next()
-            next = null
-          }
-          if (!done && (queue.length >= highWaterMark || cnt >= concurrency)) {
-            await new Promise((resolve) => {
-              resume = resolve
-            })
-          }
-        }
-        queue.push(kEof)
-      } catch (err) {
-        const val = PromiseReject(err)
-        PromisePrototypeThen(val, afterItemProcessed, onCatch)
-        queue.push(val)
-      } finally {
-        done = true
-        if (next) {
-          next()
-          next = null
-        }
-      }
-    }
-    pump()
-    try {
-      while (true) {
-        while (queue.length > 0) {
-          const val = await queue[0]
-          if (val === kEof) {
-            return
-          }
-          if (signal.aborted) {
-            throw new AbortError()
-          }
-          if (val !== kEmpty) {
-            yield val
-          }
-          queue.shift()
-          maybeResume()
-        }
-        await new Promise((resolve) => {
-          next = resolve
-        })
-      }
-    } finally {
-      done = true
-      if (resume) {
-        resume()
-        resume = null
-      }
-    }
-  }.call(this)
-}
-function asIndexedPairs(options = undefined) {
-  if (options != null) {
-    validateObject(options, 'options')
-  }
-  if ((options === null || options === undefined ? undefined : options.signal) != null) {
-    validateAbortSignal(options.signal, 'options.signal')
-  }
-  return async function* asIndexedPairs() {
-    let index = 0
-    for await (const val of this) {
-      var _options$signal
-      if (
-        options !== null &&
-        options !== undefined &&
-        (_options$signal = options.signal) !== null &&
-        _options$signal !== undefined &&
-        _options$signal.aborted
-      ) {
-        throw new AbortError({
-          cause: options.signal.reason
-        })
-      }
-      yield [index++, val]
-    }
-  }.call(this)
-}
-async function some(fn, options = undefined) {
-  for await (const unused of filter.call(this, fn, options)) {
-    return true
-  }
-  return false
-}
-async function every(fn, options = undefined) {
-  if (typeof fn !== 'function') {
-    throw new ERR_INVALID_ARG_TYPE('fn', ['Function', 'AsyncFunction'], fn)
-  }
-  // https://en.wikipedia.org/wiki/De_Morgan%27s_laws
-  return !(await some.call(
-    this,
-    async (...args) => {
-      return !(await fn(...args))
-    },
-    options
-  ))
-}
-async function find(fn, options) {
-  for await (const result of filter.call(this, fn, options)) {
-    return result
-  }
-  return undefined
-}
-async function forEach(fn, options) {
-  if (typeof fn !== 'function') {
-    throw new ERR_INVALID_ARG_TYPE('fn', ['Function', 'AsyncFunction'], fn)
-  }
-  async function forEachFn(value, options) {
-    await fn(value, options)
-    return kEmpty
-  }
-  // eslint-disable-next-line no-unused-vars
-  for await (const unused of map.call(this, forEachFn, options));
-}
-function filter(fn, options) {
-  if (typeof fn !== 'function') {
-    throw new ERR_INVALID_ARG_TYPE('fn', ['Function', 'AsyncFunction'], fn)
-  }
-  async function filterFn(value, options) {
-    if (await fn(value, options)) {
-      return value
-    }
-    return kEmpty
-  }
-  return map.call(this, filterFn, options)
-}
-
-// Specific to provide better error to reduce since the argument is only
-// missing if the stream has no items in it - but the code is still appropriate
-class ReduceAwareErrMissingArgs extends ERR_MISSING_ARGS {
-  constructor() {
-    super('reduce')
-    this.message = 'Reduce of an empty stream requires an initial value'
-  }
-}
-async function reduce(reducer, initialValue, options) {
-  var _options$signal2
-  if (typeof reducer !== 'function') {
-    throw new ERR_INVALID_ARG_TYPE('reducer', ['Function', 'AsyncFunction'], reducer)
-  }
-  if (options != null) {
-    validateObject(options, 'options')
-  }
-  if ((options === null || options === undefined ? undefined : options.signal) != null) {
-    validateAbortSignal(options.signal, 'options.signal')
-  }
-  let hasInitialValue = arguments.length > 1
-  if (
-    options !== null &&
-    options !== undefined &&
-    (_options$signal2 = options.signal) !== null &&
-    _options$signal2 !== undefined &&
-    _options$signal2.aborted
-  ) {
-    const err = new AbortError(undefined, {
-      cause: options.signal.reason
-    })
-    this.once('error', () => {}) // The error is already propagated
-    await finished(this.destroy(err))
-    throw err
-  }
-  const ac = new AbortController()
-  const signal = ac.signal
-  if (options !== null && options !== undefined && options.signal) {
-    const opts = {
-      once: true,
-      [kWeakHandler]: this,
-      [kResistStopPropagation]: true
-    }
-    options.signal.addEventListener('abort', () => ac.abort(), opts)
-  }
-  let gotAnyItemFromStream = false
-  try {
-    for await (const value of this) {
-      var _options$signal3
-      gotAnyItemFromStream = true
-      if (
-        options !== null &&
-        options !== undefined &&
-        (_options$signal3 = options.signal) !== null &&
-        _options$signal3 !== undefined &&
-        _options$signal3.aborted
-      ) {
-        throw new AbortError()
-      }
-      if (!hasInitialValue) {
-        initialValue = value
-        hasInitialValue = true
-      } else {
-        initialValue = await reducer(initialValue, value, {
-          signal
-        })
-      }
-    }
-    if (!gotAnyItemFromStream && !hasInitialValue) {
-      throw new ReduceAwareErrMissingArgs()
-    }
-  } finally {
-    ac.abort()
-  }
-  return initialValue
-}
-async function toArray(options) {
-  if (options != null) {
-    validateObject(options, 'options')
-  }
-  if ((options === null || options === undefined ? undefined : options.signal) != null) {
-    validateAbortSignal(options.signal, 'options.signal')
-  }
-  const result = []
-  for await (const val of this) {
-    var _options$signal4
-    if (
-      options !== null &&
-      options !== undefined &&
-      (_options$signal4 = options.signal) !== null &&
-      _options$signal4 !== undefined &&
-      _options$signal4.aborted
-    ) {
-      throw new AbortError(undefined, {
-        cause: options.signal.reason
-      })
-    }
-    ArrayPrototypePush(result, val)
-  }
-  return result
-}
-function flatMap(fn, options) {
-  const values = map.call(this, fn, options)
-  return async function* flatMap() {
-    for await (const val of values) {
-      yield* val
-    }
-  }.call(this)
-}
-function toIntegerOrInfinity(number) {
-  // We coerce here to align with the spec
-  // https://github.com/tc39/proposal-iterator-helpers/issues/169
-  number = Number(number)
-  if (NumberIsNaN(number)) {
-    return 0
-  }
-  if (number < 0) {
-    throw new ERR_OUT_OF_RANGE('number', '>= 0', number)
-  }
-  return number
-}
-function drop(number, options = undefined) {
-  if (options != null) {
-    validateObject(options, 'options')
-  }
-  if ((options === null || options === undefined ? undefined : options.signal) != null) {
-    validateAbortSignal(options.signal, 'options.signal')
-  }
-  number = toIntegerOrInfinity(number)
-  return async function* drop() {
-    var _options$signal5
-    if (
-      options !== null &&
-      options !== undefined &&
-      (_options$signal5 = options.signal) !== null &&
-      _options$signal5 !== undefined &&
-      _options$signal5.aborted
-    ) {
-      throw new AbortError()
-    }
-    for await (const val of this) {
-      var _options$signal6
-      if (
-        options !== null &&
-        options !== undefined &&
-        (_options$signal6 = options.signal) !== null &&
-        _options$signal6 !== undefined &&
-        _options$signal6.aborted
-      ) {
-        throw new AbortError()
-      }
-      if (number-- <= 0) {
-        yield val
-      }
-    }
-  }.call(this)
-}
-function take(number, options = undefined) {
-  if (options != null) {
-    validateObject(options, 'options')
-  }
-  if ((options === null || options === undefined ? undefined : options.signal) != null) {
-    validateAbortSignal(options.signal, 'options.signal')
-  }
-  number = toIntegerOrInfinity(number)
-  return async function* take() {
-    var _options$signal7
-    if (
-      options !== null &&
-      options !== undefined &&
-      (_options$signal7 = options.signal) !== null &&
-      _options$signal7 !== undefined &&
-      _options$signal7.aborted
-    ) {
-      throw new AbortError()
-    }
-    for await (const val of this) {
-      var _options$signal8
-      if (
-        options !== null &&
-        options !== undefined &&
-        (_options$signal8 = options.signal) !== null &&
-        _options$signal8 !== undefined &&
-        _options$signal8.aborted
-      ) {
-        throw new AbortError()
-      }
-      if (number-- > 0) {
-        yield val
-      }
-
-      // Don't get another item from iterator in case we reached the end
-      if (number <= 0) {
-        return
-      }
-    }
-  }.call(this)
-}
-module.exports.streamReturningOperators = {
-  asIndexedPairs: deprecate(asIndexedPairs, 'readable.asIndexedPairs will be removed in a future version.'),
-  drop,
-  filter,
-  flatMap,
-  map,
-  take,
-  compose
-}
-module.exports.promiseReturningOperators = {
-  every,
-  forEach,
-  reduce,
-  toArray,
-  some,
-  find
-}
-
-
-/***/ },
-
 /***/ 4349
 (module, __unused_webpack_exports, __webpack_require__) {
 
@@ -30125,7 +30458,7 @@ function pipelineImpl(streams, callback, opts) {
   function abort() {
     finishImpl(new AbortError())
   }
-  addAbortListener = addAbortListener || (__webpack_require__(4155).addAbortListener)
+  addAbortListener = addAbortListener || (__webpack_require__(4155)/* .addAbortListener */ .gq)
   let disposable
   if (outerSignal) {
     disposable = addAbortListener(outerSignal, abort)
@@ -30466,7 +30799,7 @@ const { Stream, prependListener } = __webpack_require__(6408)
 const { Buffer } = __webpack_require__(1048)
 const { addAbortSignal } = __webpack_require__(8068)
 const eos = __webpack_require__(3575)
-let debug = (__webpack_require__(4155).debuglog)('stream', (fn) => {
+let debug = (__webpack_require__(4155)/* .debuglog */ .k2)('stream', (fn) => {
   debug = fn
 })
 const BufferList = __webpack_require__(4224)
@@ -33136,7 +33469,7 @@ const {
   codes: { ERR_SOCKET_BAD_PORT, ERR_INVALID_ARG_TYPE, ERR_INVALID_ARG_VALUE, ERR_OUT_OF_RANGE, ERR_UNKNOWN_SIGNAL }
 } = __webpack_require__(9228)
 const { normalizeEncoding } = __webpack_require__(4155)
-const { isAsyncFunction, isArrayBufferView } = (__webpack_require__(4155).types)
+const { isAsyncFunction, isArrayBufferView } = (__webpack_require__(4155)/* .types */ .gK)
 const signals = {}
 
 /**
@@ -34081,9 +34414,9 @@ module.exports = {
     return Object.setPrototypeOf(target, proto)
   },
   Promise,
-  PromisePrototypeCatch(self, fn) {
+  ...void (function (self, fn) {
     return self.catch(fn)
-  },
+  }),
   PromisePrototypeThen(self, thenFn, catchFn) {
     return self.then(thenFn, catchFn)
   },
@@ -34094,9 +34427,9 @@ module.exports = {
     return Promise.resolve(val)
   },
   ReflectApply: Reflect.apply,
-  RegExpPrototypeTest(self, value) {
+  ...void (function (self, value) {
     return self.test(value)
-  },
+  }),
   SafeSet: Set,
   String,
   StringPrototypeSlice(self, start, end) {
@@ -34167,7 +34500,7 @@ const validateFunction = (value, name) => {
   }
 }
 module.exports = {
-  AggregateError,
+  ...void (AggregateError),
   kEmptyObject: Object.freeze({}),
   once(callback) {
     let called = false
@@ -34204,12 +34537,12 @@ module.exports = {
       })
     })
   },
-  debuglog() {
+  k2() {
     return function () {}
   },
-  format,
+  ...void (format),
   inspect,
-  types: {
+  gK: {
     isAsyncFunction(fn) {
       return fn instanceof AsyncFunction
     },
@@ -34217,11 +34550,11 @@ module.exports = {
       return ArrayBuffer.isView(arr)
     }
   },
-  isBlob,
+  ...void (isBlob),
   deprecate(fn, message) {
     return fn
   },
-  addAbortListener:
+  gq:
     (__webpack_require__(46).addAbortListener) ||
     function addAbortListener(signal, listener) {
       if (signal === undefined) {
@@ -34252,7 +34585,7 @@ module.exports = {
         }
       }
     },
-  AbortSignalAny:
+  x4:
     AbortSignal.any ||
     function AbortSignalAny(signals) {
       // Fast path if there is only one signal.
@@ -34342,208 +34675,6 @@ module.exports = {
         return '{}'
     }
   }
-}
-
-
-/***/ },
-
-/***/ 5855
-(module, __unused_webpack_exports, __webpack_require__) {
-
-"use strict";
-// Copyright Joyent, Inc. and other Node contributors.
-//
-// Permission is hereby granted, free of charge, to any person obtaining a
-// copy of this software and associated documentation files (the
-// "Software"), to deal in the Software without restriction, including
-// without limitation the rights to use, copy, modify, merge, publish,
-// distribute, sublicense, and/or sell copies of the Software, and to permit
-// persons to whom the Software is furnished to do so, subject to the
-// following conditions:
-//
-// The above copyright notice and this permission notice shall be included
-// in all copies or substantial portions of the Software.
-//
-// THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS
-// OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
-// MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN
-// NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM,
-// DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR
-// OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE
-// USE OR OTHER DEALINGS IN THE SOFTWARE.
-
-
-
-/* replacement start */
-
-const { Buffer } = __webpack_require__(1048)
-
-/* replacement end */
-
-const { ObjectDefineProperty, ObjectKeys, ReflectApply } = __webpack_require__(2351)
-const {
-  promisify: { custom: customPromisify }
-} = __webpack_require__(4155)
-const { streamReturningOperators, promiseReturningOperators } = __webpack_require__(4638)
-const {
-  codes: { ERR_ILLEGAL_CONSTRUCTOR }
-} = __webpack_require__(9228)
-const compose = __webpack_require__(9903)
-const { setDefaultHighWaterMark, getDefaultHighWaterMark } = __webpack_require__(8402)
-const { pipeline } = __webpack_require__(4261)
-const { destroyer } = __webpack_require__(3465)
-const eos = __webpack_require__(3575)
-const internalBuffer = (/* unused pure expression or super */ null && ({}))
-const promises = __webpack_require__(2520)
-const utils = __webpack_require__(8970)
-const Stream = (module.exports = __webpack_require__(6408).Stream)
-Stream.isDestroyed = utils.isDestroyed
-Stream.isDisturbed = utils.isDisturbed
-Stream.isErrored = utils.isErrored
-Stream.isReadable = utils.isReadable
-Stream.isWritable = utils.isWritable
-Stream.Readable = __webpack_require__(7775)
-for (const key of ObjectKeys(streamReturningOperators)) {
-  const op = streamReturningOperators[key]
-  function fn(...args) {
-    if (new.target) {
-      throw ERR_ILLEGAL_CONSTRUCTOR()
-    }
-    return Stream.Readable.from(ReflectApply(op, this, args))
-  }
-  ObjectDefineProperty(fn, 'name', {
-    __proto__: null,
-    value: op.name
-  })
-  ObjectDefineProperty(fn, 'length', {
-    __proto__: null,
-    value: op.length
-  })
-  ObjectDefineProperty(Stream.Readable.prototype, key, {
-    __proto__: null,
-    value: fn,
-    enumerable: false,
-    configurable: true,
-    writable: true
-  })
-}
-for (const key of ObjectKeys(promiseReturningOperators)) {
-  const op = promiseReturningOperators[key]
-  function fn(...args) {
-    if (new.target) {
-      throw ERR_ILLEGAL_CONSTRUCTOR()
-    }
-    return ReflectApply(op, this, args)
-  }
-  ObjectDefineProperty(fn, 'name', {
-    __proto__: null,
-    value: op.name
-  })
-  ObjectDefineProperty(fn, 'length', {
-    __proto__: null,
-    value: op.length
-  })
-  ObjectDefineProperty(Stream.Readable.prototype, key, {
-    __proto__: null,
-    value: fn,
-    enumerable: false,
-    configurable: true,
-    writable: true
-  })
-}
-Stream.Writable = __webpack_require__(6963)
-Stream.Duplex = __webpack_require__(5737)
-Stream.Transform = __webpack_require__(6479)
-Stream.PassThrough = __webpack_require__(4349)
-Stream.pipeline = pipeline
-const { addAbortSignal } = __webpack_require__(8068)
-Stream.addAbortSignal = addAbortSignal
-Stream.finished = eos
-Stream.destroy = destroyer
-Stream.compose = compose
-Stream.setDefaultHighWaterMark = setDefaultHighWaterMark
-Stream.getDefaultHighWaterMark = getDefaultHighWaterMark
-ObjectDefineProperty(Stream, 'promises', {
-  __proto__: null,
-  configurable: true,
-  enumerable: true,
-  get() {
-    return promises
-  }
-})
-ObjectDefineProperty(pipeline, customPromisify, {
-  __proto__: null,
-  enumerable: true,
-  get() {
-    return promises.pipeline
-  }
-})
-ObjectDefineProperty(eos, customPromisify, {
-  __proto__: null,
-  enumerable: true,
-  get() {
-    return promises.finished
-  }
-})
-
-// Backwards-compat with node 0.4.x
-Stream.Stream = Stream
-Stream._isUint8Array = function isUint8Array(value) {
-  return value instanceof Uint8Array
-}
-Stream._uint8ArrayToBuffer = function _uint8ArrayToBuffer(chunk) {
-  return Buffer.from(chunk.buffer, chunk.byteOffset, chunk.byteLength)
-}
-
-
-/***/ },
-
-/***/ 2520
-(module, __unused_webpack_exports, __webpack_require__) {
-
-"use strict";
-
-
-const { ArrayPrototypePop, Promise } = __webpack_require__(2351)
-const { isIterable, isNodeStream, isWebStream } = __webpack_require__(8970)
-const { pipelineImpl: pl } = __webpack_require__(4261)
-const { finished } = __webpack_require__(3575)
-__webpack_require__(5855)
-function pipeline(...streams) {
-  return new Promise((resolve, reject) => {
-    let signal
-    let end
-    const lastArg = streams[streams.length - 1]
-    if (
-      lastArg &&
-      typeof lastArg === 'object' &&
-      !isNodeStream(lastArg) &&
-      !isIterable(lastArg) &&
-      !isWebStream(lastArg)
-    ) {
-      const options = ArrayPrototypePop(streams)
-      signal = options.signal
-      end = options.end
-    }
-    pl(
-      streams,
-      (err, value) => {
-        if (err) {
-          reject(err)
-        } else {
-          resolve(value)
-        }
-      },
-      {
-        signal,
-        end
-      }
-    )
-  })
-}
-module.exports = {
-  finished,
-  pipeline
 }
 
 
@@ -35937,6 +36068,19 @@ function makeResultPane(text, language = "json", opts = {}) {
     const clampRange = (r) => !!r && r.from >= 0 && r.to <= view.state.doc.length && r.to > r.from;
     return {
         dom: view.dom,
+        setText(text) {
+            const was = view.state.doc.toString();
+            if (was === text)
+                return;
+            let from = 0;
+            const most = Math.min(was.length, text.length);
+            while (from < most && was.charCodeAt(from) === text.charCodeAt(from))
+                ++from;
+            let tail = 0;
+            while (tail < most - from && was.charCodeAt(was.length - 1 - tail) === text.charCodeAt(text.length - 1 - tail))
+                ++tail;
+            view.dispatch({ changes: { from, to: was.length - tail, insert: text.slice(from, text.length - tail) } });
+        },
         requestMeasure() { view.requestMeasure(); },
         scrollTo(pos) {
             const at = Math.max(0, Math.min(pos, view.state.doc.length));
@@ -35949,8 +36093,10 @@ function makeResultPane(text, language = "json", opts = {}) {
             const decos = [].concat(...inRange.map(r => textRanges(view, r)))
                 .map((r) => view_1.Decoration.mark({ class: cls }).range(r.from, r.to));
             view.dispatch({ effects: setHighlightsEffect.of(view_1.Decoration.set(decos, true)) });
+            // the first range, and across as well as down: as much of it as the
+            // pane is wide enough for, from where it starts
             if (inRange.length && opts.scroll !== false)
-                view.dispatch({ effects: view_1.EditorView.scrollIntoView(inRange[0].from, { y: "center" }) });
+                view.dispatch({ effects: view_1.EditorView.scrollIntoView(state_1.EditorSelection.range(inRange[0].to, inRange[0].from), { y: "center", x: "nearest", xMargin: 24 }) });
         },
         clearHighlights() {
             view.dispatch({ effects: setHighlightsEffect.of(view_1.Decoration.none) });
@@ -36594,7 +36740,7 @@ exports.stringifyWithOffsets = stringifyWithOffsets;
 const ShExParser = __importStar(__webpack_require__(4822));
 const ShapeMap = __importStar(__webpack_require__(234));
 const emit_1 = __webpack_require__(2388);
-const RdfJs = __importStar(__webpack_require__(3197));
+const RdfJs = __importStar(__webpack_require__(7028));
 const lang_json_1 = __webpack_require__(5533);
 const { describeError, relativeIri } = __webpack_require__(546);
 const XSD_STRING = "http://www.w3.org/2001/XMLSchema#string";
@@ -38125,7 +38271,7 @@ function stringifyWithOffsets(value, isTarget, indent = 2) {
 
 /***/ },
 
-/***/ 3197
+/***/ 7028
 (__unused_webpack_module, __webpack_exports__, __webpack_require__) {
 
 "use strict";
@@ -38151,7 +38297,7 @@ __webpack_require__.d(__webpack_exports__, {
   StreamWriter: () => (/* reexport */ N3StreamWriter),
   Term: () => (/* reexport */ Term),
   Triple: () => (/* reexport */ Quad),
-  Util: () => (/* reexport */ src_N3Util_namespaceObject),
+  Util: () => (/* reexport */ N3Util_namespaceObject),
   Variable: () => (/* reexport */ Variable),
   Writer: () => (/* reexport */ N3Writer),
   "default": () => (/* binding */ src),
@@ -38160,8 +38306,744 @@ __webpack_require__.d(__webpack_exports__, {
   termToId: () => (/* reexport */ termToId)
 });
 
+// EXTERNAL MODULE: ../../node_modules/abort-controller/browser.js
+var browser_namespaceFn = () => {
+	return __webpack_require__(7083);
+};
+
+// EXTERNAL MODULE: ../../node_modules/buffer/index.js
+var buffer_namespaceFn = () => {
+	return __webpack_require__(1048);
+};
+
+// EXTERNAL MODULE: ../shex-editor-services/node_modules/readable-stream/lib/internal/streams/add-abort-signal.js
+var add_abort_signal_namespaceFn = () => {
+	return __webpack_require__(8855);
+};
+
+// MODULE: ../shex-editor-services/node_modules/readable-stream/lib/internal/streams/compose.js
+var compose_namespaceFn = /*#__PURE__*/__webpack_require__.cw((module) => {
+
+
+const { pipeline } = (pipeline_namespaceFn())
+const Duplex = (duplex_namespaceFn())
+const { destroyer } = (destroy_namespaceFn())
+const {
+  isNodeStream,
+  isReadable,
+  isWritable,
+  isWebStream,
+  isTransformStream,
+  isWritableStream,
+  isReadableStream
+} = (utils_namespaceFn())
+const {
+  AbortError,
+  codes: { ERR_INVALID_ARG_VALUE, ERR_MISSING_ARGS }
+} = (errors_namespaceFn())
+const eos = (end_of_stream_namespaceFn())
+module.exports = function compose(...streams) {
+  if (streams.length === 0) {
+    throw new ERR_MISSING_ARGS('streams')
+  }
+  if (streams.length === 1) {
+    return Duplex.from(streams[0])
+  }
+  const orgStreams = [...streams]
+  if (typeof streams[0] === 'function') {
+    streams[0] = Duplex.from(streams[0])
+  }
+  if (typeof streams[streams.length - 1] === 'function') {
+    const idx = streams.length - 1
+    streams[idx] = Duplex.from(streams[idx])
+  }
+  for (let n = 0; n < streams.length; ++n) {
+    if (!isNodeStream(streams[n]) && !isWebStream(streams[n])) {
+      // TODO(ronag): Add checks for non streams.
+      continue
+    }
+    if (
+      n < streams.length - 1 &&
+      !(isReadable(streams[n]) || isReadableStream(streams[n]) || isTransformStream(streams[n]))
+    ) {
+      throw new ERR_INVALID_ARG_VALUE(`streams[${n}]`, orgStreams[n], 'must be readable')
+    }
+    if (n > 0 && !(isWritable(streams[n]) || isWritableStream(streams[n]) || isTransformStream(streams[n]))) {
+      throw new ERR_INVALID_ARG_VALUE(`streams[${n}]`, orgStreams[n], 'must be writable')
+    }
+  }
+  let ondrain
+  let onfinish
+  let onreadable
+  let onclose
+  let d
+  function onfinished(err) {
+    const cb = onclose
+    onclose = null
+    if (cb) {
+      cb(err)
+    } else if (err) {
+      d.destroy(err)
+    } else if (!readable && !writable) {
+      d.destroy()
+    }
+  }
+  const head = streams[0]
+  const tail = pipeline(streams, onfinished)
+  const writable = !!(isWritable(head) || isWritableStream(head) || isTransformStream(head))
+  const readable = !!(isReadable(tail) || isReadableStream(tail) || isTransformStream(tail))
+
+  // TODO(ronag): Avoid double buffering.
+  // Implement Writable/Readable/Duplex traits.
+  // See, https://github.com/nodejs/node/pull/33515.
+  d = new Duplex({
+    // TODO (ronag): highWaterMark?
+    writableObjectMode: !!(head !== null && head !== undefined && head.writableObjectMode),
+    readableObjectMode: !!(tail !== null && tail !== undefined && tail.readableObjectMode),
+    writable,
+    readable
+  })
+  if (writable) {
+    if (isNodeStream(head)) {
+      d._write = function (chunk, encoding, callback) {
+        if (head.write(chunk, encoding)) {
+          callback()
+        } else {
+          ondrain = callback
+        }
+      }
+      d._final = function (callback) {
+        head.end()
+        onfinish = callback
+      }
+      head.on('drain', function () {
+        if (ondrain) {
+          const cb = ondrain
+          ondrain = null
+          cb()
+        }
+      })
+    } else if (isWebStream(head)) {
+      const writable = isTransformStream(head) ? head.writable : head
+      const writer = writable.getWriter()
+      d._write = async function (chunk, encoding, callback) {
+        try {
+          await writer.ready
+          writer.write(chunk).catch(() => {})
+          callback()
+        } catch (err) {
+          callback(err)
+        }
+      }
+      d._final = async function (callback) {
+        try {
+          await writer.ready
+          writer.close().catch(() => {})
+          onfinish = callback
+        } catch (err) {
+          callback(err)
+        }
+      }
+    }
+    const toRead = isTransformStream(tail) ? tail.readable : tail
+    eos(toRead, () => {
+      if (onfinish) {
+        const cb = onfinish
+        onfinish = null
+        cb()
+      }
+    })
+  }
+  if (readable) {
+    if (isNodeStream(tail)) {
+      tail.on('readable', function () {
+        if (onreadable) {
+          const cb = onreadable
+          onreadable = null
+          cb()
+        }
+      })
+      tail.on('end', function () {
+        d.push(null)
+      })
+      d._read = function () {
+        while (true) {
+          const buf = tail.read()
+          if (buf === null) {
+            onreadable = d._read
+            return
+          }
+          if (!d.push(buf)) {
+            return
+          }
+        }
+      }
+    } else if (isWebStream(tail)) {
+      const readable = isTransformStream(tail) ? tail.readable : tail
+      const reader = readable.getReader()
+      d._read = async function () {
+        while (true) {
+          try {
+            const { value, done } = await reader.read()
+            if (!d.push(value)) {
+              return
+            }
+            if (done) {
+              d.push(null)
+              return
+            }
+          } catch {
+            return
+          }
+        }
+      }
+    }
+  }
+  d._destroy = function (err, callback) {
+    if (!err && onclose !== null) {
+      err = new AbortError()
+    }
+    onreadable = null
+    ondrain = null
+    onfinish = null
+    if (onclose === null) {
+      callback(err)
+    } else {
+      onclose = callback
+      if (isNodeStream(tail)) {
+        destroyer(tail, err)
+      }
+    }
+  }
+  return d
+}
+
+});
+
+// EXTERNAL MODULE: ../shex-editor-services/node_modules/readable-stream/lib/internal/streams/destroy.js
+var destroy_namespaceFn = () => {
+	return __webpack_require__(6348);
+};
+
+// EXTERNAL MODULE: ../shex-editor-services/node_modules/readable-stream/lib/internal/streams/duplex.js
+var duplex_namespaceFn = () => {
+	return __webpack_require__(1990);
+};
+
+// EXTERNAL MODULE: ../shex-editor-services/node_modules/readable-stream/lib/internal/streams/end-of-stream.js
+var end_of_stream_namespaceFn = () => {
+	return __webpack_require__(4322);
+};
+
+// EXTERNAL MODULE: ../shex-editor-services/node_modules/readable-stream/lib/internal/streams/legacy.js
+var legacy_namespaceFn = () => {
+	return __webpack_require__(151);
+};
+
+// MODULE: ../shex-editor-services/node_modules/readable-stream/lib/internal/streams/operators.js
+var operators_namespaceFn = /*#__PURE__*/__webpack_require__.cw((module) => {
+
+
+const AbortController = globalThis.AbortController || (browser_namespaceFn().AbortController)
+const {
+  codes: { ERR_INVALID_ARG_VALUE, ERR_INVALID_ARG_TYPE, ERR_MISSING_ARGS, ERR_OUT_OF_RANGE },
+  AbortError
+} = (errors_namespaceFn())
+const { validateAbortSignal, validateInteger, validateObject } = (validators_namespaceFn())
+const kWeakHandler = (primordials_namespaceFn().Symbol)('kWeak')
+const kResistStopPropagation = (primordials_namespaceFn().Symbol)('kResistStopPropagation')
+const { finished } = (end_of_stream_namespaceFn())
+const staticCompose = (compose_namespaceFn())
+const { addAbortSignalNoValidate } = (add_abort_signal_namespaceFn())
+const { isWritable, isNodeStream } = (utils_namespaceFn())
+const { deprecate } = (util_namespaceFn())
+const {
+  ArrayPrototypePush,
+  Boolean,
+  MathFloor,
+  Number,
+  NumberIsNaN,
+  Promise,
+  PromiseReject,
+  PromiseResolve,
+  PromisePrototypeThen,
+  Symbol
+} = (primordials_namespaceFn())
+const kEmpty = Symbol('kEmpty')
+const kEof = Symbol('kEof')
+function compose(stream, options) {
+  if (options != null) {
+    validateObject(options, 'options')
+  }
+  if ((options === null || options === undefined ? undefined : options.signal) != null) {
+    validateAbortSignal(options.signal, 'options.signal')
+  }
+  if (isNodeStream(stream) && !isWritable(stream)) {
+    throw new ERR_INVALID_ARG_VALUE('stream', stream, 'must be writable')
+  }
+  const composedStream = staticCompose(this, stream)
+  if (options !== null && options !== undefined && options.signal) {
+    // Not validating as we already validated before
+    addAbortSignalNoValidate(options.signal, composedStream)
+  }
+  return composedStream
+}
+function map(fn, options) {
+  if (typeof fn !== 'function') {
+    throw new ERR_INVALID_ARG_TYPE('fn', ['Function', 'AsyncFunction'], fn)
+  }
+  if (options != null) {
+    validateObject(options, 'options')
+  }
+  if ((options === null || options === undefined ? undefined : options.signal) != null) {
+    validateAbortSignal(options.signal, 'options.signal')
+  }
+  let concurrency = 1
+  if ((options === null || options === undefined ? undefined : options.concurrency) != null) {
+    concurrency = MathFloor(options.concurrency)
+  }
+  let highWaterMark = concurrency - 1
+  if ((options === null || options === undefined ? undefined : options.highWaterMark) != null) {
+    highWaterMark = MathFloor(options.highWaterMark)
+  }
+  validateInteger(concurrency, 'options.concurrency', 1)
+  validateInteger(highWaterMark, 'options.highWaterMark', 0)
+  highWaterMark += concurrency
+  return async function* map() {
+    const signal = (util_namespaceFn()/* AbortSignalAny */.x4)(
+      [options === null || options === undefined ? undefined : options.signal].filter(Boolean)
+    )
+    const stream = this
+    const queue = []
+    const signalOpt = {
+      signal
+    }
+    let next
+    let resume
+    let done = false
+    let cnt = 0
+    function onCatch() {
+      done = true
+      afterItemProcessed()
+    }
+    function afterItemProcessed() {
+      cnt -= 1
+      maybeResume()
+    }
+    function maybeResume() {
+      if (resume && !done && cnt < concurrency && queue.length < highWaterMark) {
+        resume()
+        resume = null
+      }
+    }
+    async function pump() {
+      try {
+        for await (let val of stream) {
+          if (done) {
+            return
+          }
+          if (signal.aborted) {
+            throw new AbortError()
+          }
+          try {
+            val = fn(val, signalOpt)
+            if (val === kEmpty) {
+              continue
+            }
+            val = PromiseResolve(val)
+          } catch (err) {
+            val = PromiseReject(err)
+          }
+          cnt += 1
+          PromisePrototypeThen(val, afterItemProcessed, onCatch)
+          queue.push(val)
+          if (next) {
+            next()
+            next = null
+          }
+          if (!done && (queue.length >= highWaterMark || cnt >= concurrency)) {
+            await new Promise((resolve) => {
+              resume = resolve
+            })
+          }
+        }
+        queue.push(kEof)
+      } catch (err) {
+        const val = PromiseReject(err)
+        PromisePrototypeThen(val, afterItemProcessed, onCatch)
+        queue.push(val)
+      } finally {
+        done = true
+        if (next) {
+          next()
+          next = null
+        }
+      }
+    }
+    pump()
+    try {
+      while (true) {
+        while (queue.length > 0) {
+          const val = await queue[0]
+          if (val === kEof) {
+            return
+          }
+          if (signal.aborted) {
+            throw new AbortError()
+          }
+          if (val !== kEmpty) {
+            yield val
+          }
+          queue.shift()
+          maybeResume()
+        }
+        await new Promise((resolve) => {
+          next = resolve
+        })
+      }
+    } finally {
+      done = true
+      if (resume) {
+        resume()
+        resume = null
+      }
+    }
+  }.call(this)
+}
+function asIndexedPairs(options = undefined) {
+  if (options != null) {
+    validateObject(options, 'options')
+  }
+  if ((options === null || options === undefined ? undefined : options.signal) != null) {
+    validateAbortSignal(options.signal, 'options.signal')
+  }
+  return async function* asIndexedPairs() {
+    let index = 0
+    for await (const val of this) {
+      var _options$signal
+      if (
+        options !== null &&
+        options !== undefined &&
+        (_options$signal = options.signal) !== null &&
+        _options$signal !== undefined &&
+        _options$signal.aborted
+      ) {
+        throw new AbortError({
+          cause: options.signal.reason
+        })
+      }
+      yield [index++, val]
+    }
+  }.call(this)
+}
+async function some(fn, options = undefined) {
+  for await (const unused of filter.call(this, fn, options)) {
+    return true
+  }
+  return false
+}
+async function every(fn, options = undefined) {
+  if (typeof fn !== 'function') {
+    throw new ERR_INVALID_ARG_TYPE('fn', ['Function', 'AsyncFunction'], fn)
+  }
+  // https://en.wikipedia.org/wiki/De_Morgan%27s_laws
+  return !(await some.call(
+    this,
+    async (...args) => {
+      return !(await fn(...args))
+    },
+    options
+  ))
+}
+async function find(fn, options) {
+  for await (const result of filter.call(this, fn, options)) {
+    return result
+  }
+  return undefined
+}
+async function forEach(fn, options) {
+  if (typeof fn !== 'function') {
+    throw new ERR_INVALID_ARG_TYPE('fn', ['Function', 'AsyncFunction'], fn)
+  }
+  async function forEachFn(value, options) {
+    await fn(value, options)
+    return kEmpty
+  }
+  // eslint-disable-next-line no-unused-vars
+  for await (const unused of map.call(this, forEachFn, options));
+}
+function filter(fn, options) {
+  if (typeof fn !== 'function') {
+    throw new ERR_INVALID_ARG_TYPE('fn', ['Function', 'AsyncFunction'], fn)
+  }
+  async function filterFn(value, options) {
+    if (await fn(value, options)) {
+      return value
+    }
+    return kEmpty
+  }
+  return map.call(this, filterFn, options)
+}
+
+// Specific to provide better error to reduce since the argument is only
+// missing if the stream has no items in it - but the code is still appropriate
+class ReduceAwareErrMissingArgs extends ERR_MISSING_ARGS {
+  constructor() {
+    super('reduce')
+    this.message = 'Reduce of an empty stream requires an initial value'
+  }
+}
+async function reduce(reducer, initialValue, options) {
+  var _options$signal2
+  if (typeof reducer !== 'function') {
+    throw new ERR_INVALID_ARG_TYPE('reducer', ['Function', 'AsyncFunction'], reducer)
+  }
+  if (options != null) {
+    validateObject(options, 'options')
+  }
+  if ((options === null || options === undefined ? undefined : options.signal) != null) {
+    validateAbortSignal(options.signal, 'options.signal')
+  }
+  let hasInitialValue = arguments.length > 1
+  if (
+    options !== null &&
+    options !== undefined &&
+    (_options$signal2 = options.signal) !== null &&
+    _options$signal2 !== undefined &&
+    _options$signal2.aborted
+  ) {
+    const err = new AbortError(undefined, {
+      cause: options.signal.reason
+    })
+    this.once('error', () => {}) // The error is already propagated
+    await finished(this.destroy(err))
+    throw err
+  }
+  const ac = new AbortController()
+  const signal = ac.signal
+  if (options !== null && options !== undefined && options.signal) {
+    const opts = {
+      once: true,
+      [kWeakHandler]: this,
+      [kResistStopPropagation]: true
+    }
+    options.signal.addEventListener('abort', () => ac.abort(), opts)
+  }
+  let gotAnyItemFromStream = false
+  try {
+    for await (const value of this) {
+      var _options$signal3
+      gotAnyItemFromStream = true
+      if (
+        options !== null &&
+        options !== undefined &&
+        (_options$signal3 = options.signal) !== null &&
+        _options$signal3 !== undefined &&
+        _options$signal3.aborted
+      ) {
+        throw new AbortError()
+      }
+      if (!hasInitialValue) {
+        initialValue = value
+        hasInitialValue = true
+      } else {
+        initialValue = await reducer(initialValue, value, {
+          signal
+        })
+      }
+    }
+    if (!gotAnyItemFromStream && !hasInitialValue) {
+      throw new ReduceAwareErrMissingArgs()
+    }
+  } finally {
+    ac.abort()
+  }
+  return initialValue
+}
+async function toArray(options) {
+  if (options != null) {
+    validateObject(options, 'options')
+  }
+  if ((options === null || options === undefined ? undefined : options.signal) != null) {
+    validateAbortSignal(options.signal, 'options.signal')
+  }
+  const result = []
+  for await (const val of this) {
+    var _options$signal4
+    if (
+      options !== null &&
+      options !== undefined &&
+      (_options$signal4 = options.signal) !== null &&
+      _options$signal4 !== undefined &&
+      _options$signal4.aborted
+    ) {
+      throw new AbortError(undefined, {
+        cause: options.signal.reason
+      })
+    }
+    ArrayPrototypePush(result, val)
+  }
+  return result
+}
+function flatMap(fn, options) {
+  const values = map.call(this, fn, options)
+  return async function* flatMap() {
+    for await (const val of values) {
+      yield* val
+    }
+  }.call(this)
+}
+function toIntegerOrInfinity(number) {
+  // We coerce here to align with the spec
+  // https://github.com/tc39/proposal-iterator-helpers/issues/169
+  number = Number(number)
+  if (NumberIsNaN(number)) {
+    return 0
+  }
+  if (number < 0) {
+    throw new ERR_OUT_OF_RANGE('number', '>= 0', number)
+  }
+  return number
+}
+function drop(number, options = undefined) {
+  if (options != null) {
+    validateObject(options, 'options')
+  }
+  if ((options === null || options === undefined ? undefined : options.signal) != null) {
+    validateAbortSignal(options.signal, 'options.signal')
+  }
+  number = toIntegerOrInfinity(number)
+  return async function* drop() {
+    var _options$signal5
+    if (
+      options !== null &&
+      options !== undefined &&
+      (_options$signal5 = options.signal) !== null &&
+      _options$signal5 !== undefined &&
+      _options$signal5.aborted
+    ) {
+      throw new AbortError()
+    }
+    for await (const val of this) {
+      var _options$signal6
+      if (
+        options !== null &&
+        options !== undefined &&
+        (_options$signal6 = options.signal) !== null &&
+        _options$signal6 !== undefined &&
+        _options$signal6.aborted
+      ) {
+        throw new AbortError()
+      }
+      if (number-- <= 0) {
+        yield val
+      }
+    }
+  }.call(this)
+}
+function take(number, options = undefined) {
+  if (options != null) {
+    validateObject(options, 'options')
+  }
+  if ((options === null || options === undefined ? undefined : options.signal) != null) {
+    validateAbortSignal(options.signal, 'options.signal')
+  }
+  number = toIntegerOrInfinity(number)
+  return async function* take() {
+    var _options$signal7
+    if (
+      options !== null &&
+      options !== undefined &&
+      (_options$signal7 = options.signal) !== null &&
+      _options$signal7 !== undefined &&
+      _options$signal7.aborted
+    ) {
+      throw new AbortError()
+    }
+    for await (const val of this) {
+      var _options$signal8
+      if (
+        options !== null &&
+        options !== undefined &&
+        (_options$signal8 = options.signal) !== null &&
+        _options$signal8 !== undefined &&
+        _options$signal8.aborted
+      ) {
+        throw new AbortError()
+      }
+      if (number-- > 0) {
+        yield val
+      }
+
+      // Don't get another item from iterator in case we reached the end
+      if (number <= 0) {
+        return
+      }
+    }
+  }.call(this)
+}
+module.exports.streamReturningOperators = {
+  asIndexedPairs: deprecate(asIndexedPairs, 'readable.asIndexedPairs will be removed in a future version.'),
+  drop,
+  filter,
+  flatMap,
+  map,
+  take,
+  compose
+}
+module.exports.promiseReturningOperators = {
+  every,
+  forEach,
+  reduce,
+  toArray,
+  some,
+  find
+}
+
+});
+
+// EXTERNAL MODULE: ../shex-editor-services/node_modules/readable-stream/lib/internal/streams/passthrough.js
+var passthrough_namespaceFn = () => {
+	return __webpack_require__(9488);
+};
+
+// EXTERNAL MODULE: ../shex-editor-services/node_modules/readable-stream/lib/internal/streams/pipeline.js
+var pipeline_namespaceFn = () => {
+	return __webpack_require__(4810);
+};
+
+// EXTERNAL MODULE: ../shex-editor-services/node_modules/readable-stream/lib/internal/streams/readable.js
+var readable_namespaceFn = () => {
+	return __webpack_require__(260);
+};
+
+// EXTERNAL MODULE: ../shex-editor-services/node_modules/readable-stream/lib/internal/streams/state.js
+var state_namespaceFn = () => {
+	return __webpack_require__(7367);
+};
+
+// EXTERNAL MODULE: ../shex-editor-services/node_modules/readable-stream/lib/internal/streams/transform.js
+var transform_namespaceFn = () => {
+	return __webpack_require__(9746);
+};
+
+// EXTERNAL MODULE: ../shex-editor-services/node_modules/readable-stream/lib/internal/streams/utils.js
+var utils_namespaceFn = () => {
+	return __webpack_require__(9007);
+};
+
+// EXTERNAL MODULE: ../shex-editor-services/node_modules/readable-stream/lib/internal/streams/writable.js
+var writable_namespaceFn = () => {
+	return __webpack_require__(2804);
+};
+
+// EXTERNAL MODULE: ../shex-editor-services/node_modules/readable-stream/lib/internal/validators.js
+var validators_namespaceFn = () => {
+	return __webpack_require__(9657);
+};
+
 // MODULE: ../shex-editor-services/node_modules/readable-stream/lib/ours/browser.js
-var browser_namespaceFn = /*#__PURE__*/__webpack_require__.cw(function(module, exports) {
+var ours_browser_namespaceFn = /*#__PURE__*/__webpack_require__.cw((module) => {
 
 
 const CustomStream = (stream_namespaceFn())
@@ -38200,32 +39082,218 @@ module.exports["default"] = module.exports
 
 });
 
-// EXTERNAL MODULE: ../shex-editor-services/node_modules/readable-stream/lib/stream.js
-var stream_namespaceFn = () => {
-	return __webpack_require__(3054);
+// EXTERNAL MODULE: ../shex-editor-services/node_modules/readable-stream/lib/ours/errors.js
+var errors_namespaceFn = () => {
+	return __webpack_require__(3895);
 };
 
-// EXTERNAL MODULE: ../shex-editor-services/node_modules/readable-stream/lib/stream/promises.js
-var promises_namespaceFn = () => {
-	return __webpack_require__(5339);
+// EXTERNAL MODULE: ../shex-editor-services/node_modules/readable-stream/lib/ours/primordials.js
+var primordials_namespaceFn = () => {
+	return __webpack_require__(210);
 };
 
-// NAMESPACE OBJECT: ../shex-editor-services/node_modules/n3/src/N3Util.js
-var src_N3Util_namespaceObject = {};
-__webpack_require__.r(src_N3Util_namespaceObject);
-__webpack_require__.d(src_N3Util_namespaceObject, {
-  inDefaultGraph: () => (inDefaultGraph),
-  isBlankNode: () => (isBlankNode),
-  isDefaultGraph: () => (isDefaultGraph),
-  isLiteral: () => (isLiteral),
-  isNamedNode: () => (isNamedNode),
-  isQuad: () => (isQuad),
-  isVariable: () => (isVariable),
-  prefix: () => (prefix),
-  prefixes: () => (prefixes)
+// EXTERNAL MODULE: ../shex-editor-services/node_modules/readable-stream/lib/ours/util.js
+var util_namespaceFn = () => {
+	return __webpack_require__(5356);
+};
+
+// MODULE: ../shex-editor-services/node_modules/readable-stream/lib/stream.js
+var stream_namespaceFn = /*#__PURE__*/__webpack_require__.cw((module) => {
+// Copyright Joyent, Inc. and other Node contributors.
+//
+// Permission is hereby granted, free of charge, to any person obtaining a
+// copy of this software and associated documentation files (the
+// "Software"), to deal in the Software without restriction, including
+// without limitation the rights to use, copy, modify, merge, publish,
+// distribute, sublicense, and/or sell copies of the Software, and to permit
+// persons to whom the Software is furnished to do so, subject to the
+// following conditions:
+//
+// The above copyright notice and this permission notice shall be included
+// in all copies or substantial portions of the Software.
+//
+// THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS
+// OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+// MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN
+// NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM,
+// DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR
+// OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE
+// USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+
+
+/* replacement start */
+
+const { Buffer } = (buffer_namespaceFn())
+
+/* replacement end */
+
+const { ObjectDefineProperty, ObjectKeys, ReflectApply } = (primordials_namespaceFn())
+const {
+  promisify: { custom: customPromisify }
+} = (util_namespaceFn())
+const { streamReturningOperators, promiseReturningOperators } = (operators_namespaceFn())
+const {
+  codes: { ERR_ILLEGAL_CONSTRUCTOR }
+} = (errors_namespaceFn())
+const compose = (compose_namespaceFn())
+const { setDefaultHighWaterMark, getDefaultHighWaterMark } = (state_namespaceFn())
+const { pipeline } = (pipeline_namespaceFn())
+const { destroyer } = (destroy_namespaceFn())
+const eos = (end_of_stream_namespaceFn())
+const internalBuffer = (/* unused pure expression or super */ null && ({}))
+const promises = (promises_namespaceFn())
+const utils = (utils_namespaceFn())
+const Stream = (module.exports = (legacy_namespaceFn().Stream))
+Stream.isDestroyed = utils.isDestroyed
+Stream.isDisturbed = utils.isDisturbed
+Stream.isErrored = utils.isErrored
+Stream.isReadable = utils.isReadable
+Stream.isWritable = utils.isWritable
+Stream.Readable = (readable_namespaceFn())
+for (const key of ObjectKeys(streamReturningOperators)) {
+  const op = streamReturningOperators[key]
+  function fn(...args) {
+    if (new.target) {
+      throw ERR_ILLEGAL_CONSTRUCTOR()
+    }
+    return Stream.Readable.from(ReflectApply(op, this, args))
+  }
+  ObjectDefineProperty(fn, 'name', {
+    __proto__: null,
+    value: op.name
+  })
+  ObjectDefineProperty(fn, 'length', {
+    __proto__: null,
+    value: op.length
+  })
+  ObjectDefineProperty(Stream.Readable.prototype, key, {
+    __proto__: null,
+    value: fn,
+    enumerable: false,
+    configurable: true,
+    writable: true
+  })
+}
+for (const key of ObjectKeys(promiseReturningOperators)) {
+  const op = promiseReturningOperators[key]
+  function fn(...args) {
+    if (new.target) {
+      throw ERR_ILLEGAL_CONSTRUCTOR()
+    }
+    return ReflectApply(op, this, args)
+  }
+  ObjectDefineProperty(fn, 'name', {
+    __proto__: null,
+    value: op.name
+  })
+  ObjectDefineProperty(fn, 'length', {
+    __proto__: null,
+    value: op.length
+  })
+  ObjectDefineProperty(Stream.Readable.prototype, key, {
+    __proto__: null,
+    value: fn,
+    enumerable: false,
+    configurable: true,
+    writable: true
+  })
+}
+Stream.Writable = (writable_namespaceFn())
+Stream.Duplex = (duplex_namespaceFn())
+Stream.Transform = (transform_namespaceFn())
+Stream.PassThrough = (passthrough_namespaceFn())
+Stream.pipeline = pipeline
+const { addAbortSignal } = (add_abort_signal_namespaceFn())
+Stream.addAbortSignal = addAbortSignal
+Stream.finished = eos
+Stream.destroy = destroyer
+Stream.compose = compose
+Stream.setDefaultHighWaterMark = setDefaultHighWaterMark
+Stream.getDefaultHighWaterMark = getDefaultHighWaterMark
+ObjectDefineProperty(Stream, 'promises', {
+  __proto__: null,
+  configurable: true,
+  enumerable: true,
+  get() {
+    return promises
+  }
+})
+ObjectDefineProperty(pipeline, customPromisify, {
+  __proto__: null,
+  enumerable: true,
+  get() {
+    return promises.pipeline
+  }
+})
+ObjectDefineProperty(eos, customPromisify, {
+  __proto__: null,
+  enumerable: true,
+  get() {
+    return promises.finished
+  }
+})
+
+// Backwards-compat with node 0.4.x
+Stream.Stream = Stream
+Stream._isUint8Array = function isUint8Array(value) {
+  return value instanceof Uint8Array
+}
+Stream._uint8ArrayToBuffer = function _uint8ArrayToBuffer(chunk) {
+  return Buffer.from(chunk.buffer, chunk.byteOffset, chunk.byteLength)
+}
+
 });
 
-// NAMESPACE OBJECT (decoupled): ../shex-editor-services/node_modules/n3/src/N3Util.js
+// MODULE: ../shex-editor-services/node_modules/readable-stream/lib/stream/promises.js
+var promises_namespaceFn = /*#__PURE__*/__webpack_require__.cw((module) => {
+
+
+const { ArrayPrototypePop, Promise } = (primordials_namespaceFn())
+const { isIterable, isNodeStream, isWebStream } = (utils_namespaceFn())
+const { pipelineImpl: pl } = (pipeline_namespaceFn())
+const { finished } = (end_of_stream_namespaceFn())
+;(stream_namespaceFn())
+function pipeline(...streams) {
+  return new Promise((resolve, reject) => {
+    let signal
+    let end
+    const lastArg = streams[streams.length - 1]
+    if (
+      lastArg &&
+      typeof lastArg === 'object' &&
+      !isNodeStream(lastArg) &&
+      !isIterable(lastArg) &&
+      !isWebStream(lastArg)
+    ) {
+      const options = ArrayPrototypePop(streams)
+      signal = options.signal
+      end = options.end
+    }
+    pl(
+      streams,
+      (err, value) => {
+        if (err) {
+          reject(err)
+        } else {
+          resolve(value)
+        }
+      },
+      {
+        signal,
+        end
+      }
+    )
+  })
+}
+module.exports = {
+  finished,
+  pipeline
+}
+
+});
+
+// NAMESPACE OBJECT: ../shex-editor-services/node_modules/n3/src/N3Util.js
 var N3Util_namespaceObject = {};
 __webpack_require__.r(N3Util_namespaceObject);
 __webpack_require__.d(N3Util_namespaceObject, {
@@ -38240,8 +39308,9 @@ __webpack_require__.d(N3Util_namespaceObject, {
   prefixes: () => (prefixes)
 });
 
-// EXTERNAL MODULE: ../../node_modules/buffer/index.js
-var buffer = __webpack_require__(1048);
+;// EXTERNAL MODULE: ../../node_modules/buffer/index.js
+buffer_namespaceFn();
+
 ;// ../shex-editor-services/node_modules/n3/src/IRIs.js
 const RDF  = 'http://www.w3.org/1999/02/22-rdf-syntax-ns#',
     XSD  = 'http://www.w3.org/2001/XMLSchema#',
@@ -38984,7 +40053,7 @@ class N3Lexer {
         if (this._tokenization === tokenization && this._input !== null && data.length !== 0) {
           // Prepend any previous pending writes
           if (this._pendingBuffer) {
-            data = buffer.Buffer.concat([this._pendingBuffer, data]);
+            data = (buffer_namespaceFn().Buffer).concat([this._pendingBuffer, data]);
             this._pendingBuffer = null;
           }
           // Hold if the buffer ends in an incomplete unicode sequence
@@ -39409,7 +40478,7 @@ class Quad extends Term {
                       this._graph.equals(other.graph);
   }
 }
-
+;
 
 // ### Escapes the quotes within the given literal
 function escapeQuotes(id) {
@@ -41777,7 +42846,7 @@ function characterReplacer(character) {
 }
 
 ;// ../shex-editor-services/node_modules/readable-stream/lib/ours/browser.js
-browser_namespaceFn();
+ours_browser_namespaceFn();
 
 ;// ../shex-editor-services/node_modules/n3/src/N3Store.js
 // **N3Store** objects store N3 quads by graph in memory.
@@ -41796,15 +42865,15 @@ function hasInIndex(index0, key0, key1, key2) {
   return !!index2 && key2 in index2;
 }
 
-function merge(target, source, depth = 4) {
+function N3Store_merge(target, source, depth = 4) {
   let size = target[SIZE] || 0;
   for (const key in source) {
     if (!(key in target)) {
       size++;
-      target[key] = depth === 0 ? null : merge(Object.create(null), source[key], depth - 1);
+      target[key] = depth === 0 ? null : N3Store_merge(Object.create(null), source[key], depth - 1);
     }
     else if (depth !== 0)
-      target[key] = merge(target[key], source[key], depth - 1);
+      target[key] = N3Store_merge(target[key], source[key], depth - 1);
   }
   // Depth 2 is the level of the `subjects`, `predicates`, and `objects` indexes.
   if (depth <= 2)
@@ -41864,7 +42933,7 @@ function difference(s1, s2, depth = 4) {
     // in s2 and so we want to copy them over to the resultant store.
     if (!(key in s2)) {
       target = target || Object.create(null);
-      target[key] = depth === 0 ? null : merge({}, s1[key], depth - 1);
+      target[key] = depth === 0 ? null : N3Store_merge({}, s1[key], depth - 1);
       size++;
     }
     else if (depth !== 0) {
@@ -42330,7 +43399,7 @@ class N3Store {
   // ### `removeMatches` removes all matching quads from the store
   // Setting any field to `undefined` or `null` indicates a wildcard.
   removeMatches(subject, predicate, object, graph) {
-    const stream = new (browser_namespaceFn().Readable)({ objectMode: true });
+    const stream = new (ours_browser_namespaceFn().Readable)({ objectMode: true });
 
     const iterable = this.readQuads(subject, predicate, object, graph);
     stream._read = size => {
@@ -42741,7 +43810,7 @@ class N3Store {
       this.addQuads(quads);
     else if (quads instanceof N3Store && quads._entityIndex === this._entityIndex) {
       if (quads._size !== 0) {
-        this._graphs = merge(this._graphs, quads._graphs);
+        this._graphs = N3Store_merge(this._graphs, quads._graphs);
         this._size = null; // Invalidate the cached size
       }
     }
@@ -42859,7 +43928,7 @@ class N3Store {
 
     if (other === this) {
       const store = new N3Store({ entityIndex: this._entityIndex });
-      store._graphs = merge(Object.create(null), this._graphs);
+      store._graphs = N3Store_merge(Object.create(null), this._graphs);
       store._size = this._size;
       return store;
     }
@@ -42943,7 +44012,7 @@ class N3Store {
    */
   union(quads) {
     const store = new N3Store({ entityIndex: this._entityIndex });
-    store._graphs = merge(Object.create(null), this._graphs);
+    store._graphs = N3Store_merge(Object.create(null), this._graphs);
     store._size = this._size;
 
     store.addAll(quads);
@@ -42988,7 +44057,7 @@ function indexMatch(index, ids, depth = 0) {
 /**
  * A class that implements both DatasetCore and Readable.
  */
-class DatasetCoreAndReadableStream extends (browser_namespaceFn().Readable) {
+class DatasetCoreAndReadableStream extends (ours_browser_namespaceFn().Readable) {
   constructor(n3Store, subject, predicate, object, graph, options) {
     super({ objectMode: true });
     Object.assign(this, { n3Store, subject, predicate, object, graph, options });
@@ -43427,7 +44496,7 @@ function termEq(t1, t2) {
 
 
 // ## Constructor
-class N3StreamParser extends (browser_namespaceFn().Transform) {
+class N3StreamParser extends (ours_browser_namespaceFn().Transform) {
   constructor(options) {
     super({ decodeStrings: true, readableObjectMode: true });
 
@@ -43481,7 +44550,7 @@ const MIN_CHUNK_SIZE = 16 * 1024;
 const DEFAULT_FLUSH_DELAY_MS = 20;
 
 // ## Constructor
-class N3StreamWriter extends (browser_namespaceFn().Transform) {
+class N3StreamWriter extends (ours_browser_namespaceFn().Transform) {
   constructor(options) {
     super({ encoding: 'utf8', writableObjectMode: true });
 
@@ -43664,7 +44733,7 @@ module.exports.addAbortSignalNoValidate = function (signal, stream) {
   if (signal.aborted) {
     onAbort()
   } else {
-    addAbortListener = addAbortListener || (__webpack_require__(5356).addAbortListener)
+    addAbortListener = addAbortListener || (__webpack_require__(5356)/* .addAbortListener */ .gq)
     const disposable = addAbortListener(signal, onAbort)
     eos(stream, disposable[SymbolDispose])
   }
@@ -43834,208 +44903,6 @@ module.exports = class BufferList {
       customInspect: false
     })
   }
-}
-
-
-/***/ },
-
-/***/ 3434
-(module, __unused_webpack_exports, __webpack_require__) {
-
-"use strict";
-
-
-const { pipeline } = __webpack_require__(4810)
-const Duplex = __webpack_require__(1990)
-const { destroyer } = __webpack_require__(6348)
-const {
-  isNodeStream,
-  isReadable,
-  isWritable,
-  isWebStream,
-  isTransformStream,
-  isWritableStream,
-  isReadableStream
-} = __webpack_require__(9007)
-const {
-  AbortError,
-  codes: { ERR_INVALID_ARG_VALUE, ERR_MISSING_ARGS }
-} = __webpack_require__(3895)
-const eos = __webpack_require__(4322)
-module.exports = function compose(...streams) {
-  if (streams.length === 0) {
-    throw new ERR_MISSING_ARGS('streams')
-  }
-  if (streams.length === 1) {
-    return Duplex.from(streams[0])
-  }
-  const orgStreams = [...streams]
-  if (typeof streams[0] === 'function') {
-    streams[0] = Duplex.from(streams[0])
-  }
-  if (typeof streams[streams.length - 1] === 'function') {
-    const idx = streams.length - 1
-    streams[idx] = Duplex.from(streams[idx])
-  }
-  for (let n = 0; n < streams.length; ++n) {
-    if (!isNodeStream(streams[n]) && !isWebStream(streams[n])) {
-      // TODO(ronag): Add checks for non streams.
-      continue
-    }
-    if (
-      n < streams.length - 1 &&
-      !(isReadable(streams[n]) || isReadableStream(streams[n]) || isTransformStream(streams[n]))
-    ) {
-      throw new ERR_INVALID_ARG_VALUE(`streams[${n}]`, orgStreams[n], 'must be readable')
-    }
-    if (n > 0 && !(isWritable(streams[n]) || isWritableStream(streams[n]) || isTransformStream(streams[n]))) {
-      throw new ERR_INVALID_ARG_VALUE(`streams[${n}]`, orgStreams[n], 'must be writable')
-    }
-  }
-  let ondrain
-  let onfinish
-  let onreadable
-  let onclose
-  let d
-  function onfinished(err) {
-    const cb = onclose
-    onclose = null
-    if (cb) {
-      cb(err)
-    } else if (err) {
-      d.destroy(err)
-    } else if (!readable && !writable) {
-      d.destroy()
-    }
-  }
-  const head = streams[0]
-  const tail = pipeline(streams, onfinished)
-  const writable = !!(isWritable(head) || isWritableStream(head) || isTransformStream(head))
-  const readable = !!(isReadable(tail) || isReadableStream(tail) || isTransformStream(tail))
-
-  // TODO(ronag): Avoid double buffering.
-  // Implement Writable/Readable/Duplex traits.
-  // See, https://github.com/nodejs/node/pull/33515.
-  d = new Duplex({
-    // TODO (ronag): highWaterMark?
-    writableObjectMode: !!(head !== null && head !== undefined && head.writableObjectMode),
-    readableObjectMode: !!(tail !== null && tail !== undefined && tail.readableObjectMode),
-    writable,
-    readable
-  })
-  if (writable) {
-    if (isNodeStream(head)) {
-      d._write = function (chunk, encoding, callback) {
-        if (head.write(chunk, encoding)) {
-          callback()
-        } else {
-          ondrain = callback
-        }
-      }
-      d._final = function (callback) {
-        head.end()
-        onfinish = callback
-      }
-      head.on('drain', function () {
-        if (ondrain) {
-          const cb = ondrain
-          ondrain = null
-          cb()
-        }
-      })
-    } else if (isWebStream(head)) {
-      const writable = isTransformStream(head) ? head.writable : head
-      const writer = writable.getWriter()
-      d._write = async function (chunk, encoding, callback) {
-        try {
-          await writer.ready
-          writer.write(chunk).catch(() => {})
-          callback()
-        } catch (err) {
-          callback(err)
-        }
-      }
-      d._final = async function (callback) {
-        try {
-          await writer.ready
-          writer.close().catch(() => {})
-          onfinish = callback
-        } catch (err) {
-          callback(err)
-        }
-      }
-    }
-    const toRead = isTransformStream(tail) ? tail.readable : tail
-    eos(toRead, () => {
-      if (onfinish) {
-        const cb = onfinish
-        onfinish = null
-        cb()
-      }
-    })
-  }
-  if (readable) {
-    if (isNodeStream(tail)) {
-      tail.on('readable', function () {
-        if (onreadable) {
-          const cb = onreadable
-          onreadable = null
-          cb()
-        }
-      })
-      tail.on('end', function () {
-        d.push(null)
-      })
-      d._read = function () {
-        while (true) {
-          const buf = tail.read()
-          if (buf === null) {
-            onreadable = d._read
-            return
-          }
-          if (!d.push(buf)) {
-            return
-          }
-        }
-      }
-    } else if (isWebStream(tail)) {
-      const readable = isTransformStream(tail) ? tail.readable : tail
-      const reader = readable.getReader()
-      d._read = async function () {
-        while (true) {
-          try {
-            const { value, done } = await reader.read()
-            if (!d.push(value)) {
-              return
-            }
-            if (done) {
-              d.push(null)
-              return
-            }
-          } catch {
-            return
-          }
-        }
-      }
-    }
-  }
-  d._destroy = function (err, callback) {
-    if (!err && onclose !== null) {
-      err = new AbortError()
-    }
-    onreadable = null
-    ondrain = null
-    onfinish = null
-    if (onclose === null) {
-      callback(err)
-    } else {
-      onclose = callback
-      if (isNodeStream(tail)) {
-        destroyer(tail, err)
-      }
-    }
-  }
-  return d
 }
 
 
@@ -45096,7 +45963,7 @@ function eos(stream, options, callback) {
     if (options.signal.aborted) {
       process.nextTick(abort)
     } else {
-      addAbortListener = addAbortListener || (__webpack_require__(5356).addAbortListener)
+      addAbortListener = addAbortListener || (__webpack_require__(5356)/* .addAbortListener */ .gq)
       const disposable = addAbortListener(options.signal, abort)
       const originalCallback = callback
       callback = once((...args) => {
@@ -45123,7 +45990,7 @@ function eosWeb(stream, options, callback) {
     if (options.signal.aborted) {
       process.nextTick(abort)
     } else {
-      addAbortListener = addAbortListener || (__webpack_require__(5356).addAbortListener)
+      addAbortListener = addAbortListener || (__webpack_require__(5356)/* .addAbortListener */ .gq)
       const disposable = addAbortListener(options.signal, abort)
       const originalCallback = callback
       callback = once((...args) => {
@@ -45372,471 +46239,6 @@ module.exports = {
 
 /***/ },
 
-/***/ 4715
-(module, __unused_webpack_exports, __webpack_require__) {
-
-"use strict";
-
-
-const AbortController = globalThis.AbortController || (__webpack_require__(7083).AbortController)
-const {
-  codes: { ERR_INVALID_ARG_VALUE, ERR_INVALID_ARG_TYPE, ERR_MISSING_ARGS, ERR_OUT_OF_RANGE },
-  AbortError
-} = __webpack_require__(3895)
-const { validateAbortSignal, validateInteger, validateObject } = __webpack_require__(9657)
-const kWeakHandler = (__webpack_require__(210).Symbol)('kWeak')
-const kResistStopPropagation = (__webpack_require__(210).Symbol)('kResistStopPropagation')
-const { finished } = __webpack_require__(4322)
-const staticCompose = __webpack_require__(3434)
-const { addAbortSignalNoValidate } = __webpack_require__(8855)
-const { isWritable, isNodeStream } = __webpack_require__(9007)
-const { deprecate } = __webpack_require__(5356)
-const {
-  ArrayPrototypePush,
-  Boolean,
-  MathFloor,
-  Number,
-  NumberIsNaN,
-  Promise,
-  PromiseReject,
-  PromiseResolve,
-  PromisePrototypeThen,
-  Symbol
-} = __webpack_require__(210)
-const kEmpty = Symbol('kEmpty')
-const kEof = Symbol('kEof')
-function compose(stream, options) {
-  if (options != null) {
-    validateObject(options, 'options')
-  }
-  if ((options === null || options === undefined ? undefined : options.signal) != null) {
-    validateAbortSignal(options.signal, 'options.signal')
-  }
-  if (isNodeStream(stream) && !isWritable(stream)) {
-    throw new ERR_INVALID_ARG_VALUE('stream', stream, 'must be writable')
-  }
-  const composedStream = staticCompose(this, stream)
-  if (options !== null && options !== undefined && options.signal) {
-    // Not validating as we already validated before
-    addAbortSignalNoValidate(options.signal, composedStream)
-  }
-  return composedStream
-}
-function map(fn, options) {
-  if (typeof fn !== 'function') {
-    throw new ERR_INVALID_ARG_TYPE('fn', ['Function', 'AsyncFunction'], fn)
-  }
-  if (options != null) {
-    validateObject(options, 'options')
-  }
-  if ((options === null || options === undefined ? undefined : options.signal) != null) {
-    validateAbortSignal(options.signal, 'options.signal')
-  }
-  let concurrency = 1
-  if ((options === null || options === undefined ? undefined : options.concurrency) != null) {
-    concurrency = MathFloor(options.concurrency)
-  }
-  let highWaterMark = concurrency - 1
-  if ((options === null || options === undefined ? undefined : options.highWaterMark) != null) {
-    highWaterMark = MathFloor(options.highWaterMark)
-  }
-  validateInteger(concurrency, 'options.concurrency', 1)
-  validateInteger(highWaterMark, 'options.highWaterMark', 0)
-  highWaterMark += concurrency
-  return async function* map() {
-    const signal = (__webpack_require__(5356).AbortSignalAny)(
-      [options === null || options === undefined ? undefined : options.signal].filter(Boolean)
-    )
-    const stream = this
-    const queue = []
-    const signalOpt = {
-      signal
-    }
-    let next
-    let resume
-    let done = false
-    let cnt = 0
-    function onCatch() {
-      done = true
-      afterItemProcessed()
-    }
-    function afterItemProcessed() {
-      cnt -= 1
-      maybeResume()
-    }
-    function maybeResume() {
-      if (resume && !done && cnt < concurrency && queue.length < highWaterMark) {
-        resume()
-        resume = null
-      }
-    }
-    async function pump() {
-      try {
-        for await (let val of stream) {
-          if (done) {
-            return
-          }
-          if (signal.aborted) {
-            throw new AbortError()
-          }
-          try {
-            val = fn(val, signalOpt)
-            if (val === kEmpty) {
-              continue
-            }
-            val = PromiseResolve(val)
-          } catch (err) {
-            val = PromiseReject(err)
-          }
-          cnt += 1
-          PromisePrototypeThen(val, afterItemProcessed, onCatch)
-          queue.push(val)
-          if (next) {
-            next()
-            next = null
-          }
-          if (!done && (queue.length >= highWaterMark || cnt >= concurrency)) {
-            await new Promise((resolve) => {
-              resume = resolve
-            })
-          }
-        }
-        queue.push(kEof)
-      } catch (err) {
-        const val = PromiseReject(err)
-        PromisePrototypeThen(val, afterItemProcessed, onCatch)
-        queue.push(val)
-      } finally {
-        done = true
-        if (next) {
-          next()
-          next = null
-        }
-      }
-    }
-    pump()
-    try {
-      while (true) {
-        while (queue.length > 0) {
-          const val = await queue[0]
-          if (val === kEof) {
-            return
-          }
-          if (signal.aborted) {
-            throw new AbortError()
-          }
-          if (val !== kEmpty) {
-            yield val
-          }
-          queue.shift()
-          maybeResume()
-        }
-        await new Promise((resolve) => {
-          next = resolve
-        })
-      }
-    } finally {
-      done = true
-      if (resume) {
-        resume()
-        resume = null
-      }
-    }
-  }.call(this)
-}
-function asIndexedPairs(options = undefined) {
-  if (options != null) {
-    validateObject(options, 'options')
-  }
-  if ((options === null || options === undefined ? undefined : options.signal) != null) {
-    validateAbortSignal(options.signal, 'options.signal')
-  }
-  return async function* asIndexedPairs() {
-    let index = 0
-    for await (const val of this) {
-      var _options$signal
-      if (
-        options !== null &&
-        options !== undefined &&
-        (_options$signal = options.signal) !== null &&
-        _options$signal !== undefined &&
-        _options$signal.aborted
-      ) {
-        throw new AbortError({
-          cause: options.signal.reason
-        })
-      }
-      yield [index++, val]
-    }
-  }.call(this)
-}
-async function some(fn, options = undefined) {
-  for await (const unused of filter.call(this, fn, options)) {
-    return true
-  }
-  return false
-}
-async function every(fn, options = undefined) {
-  if (typeof fn !== 'function') {
-    throw new ERR_INVALID_ARG_TYPE('fn', ['Function', 'AsyncFunction'], fn)
-  }
-  // https://en.wikipedia.org/wiki/De_Morgan%27s_laws
-  return !(await some.call(
-    this,
-    async (...args) => {
-      return !(await fn(...args))
-    },
-    options
-  ))
-}
-async function find(fn, options) {
-  for await (const result of filter.call(this, fn, options)) {
-    return result
-  }
-  return undefined
-}
-async function forEach(fn, options) {
-  if (typeof fn !== 'function') {
-    throw new ERR_INVALID_ARG_TYPE('fn', ['Function', 'AsyncFunction'], fn)
-  }
-  async function forEachFn(value, options) {
-    await fn(value, options)
-    return kEmpty
-  }
-  // eslint-disable-next-line no-unused-vars
-  for await (const unused of map.call(this, forEachFn, options));
-}
-function filter(fn, options) {
-  if (typeof fn !== 'function') {
-    throw new ERR_INVALID_ARG_TYPE('fn', ['Function', 'AsyncFunction'], fn)
-  }
-  async function filterFn(value, options) {
-    if (await fn(value, options)) {
-      return value
-    }
-    return kEmpty
-  }
-  return map.call(this, filterFn, options)
-}
-
-// Specific to provide better error to reduce since the argument is only
-// missing if the stream has no items in it - but the code is still appropriate
-class ReduceAwareErrMissingArgs extends ERR_MISSING_ARGS {
-  constructor() {
-    super('reduce')
-    this.message = 'Reduce of an empty stream requires an initial value'
-  }
-}
-async function reduce(reducer, initialValue, options) {
-  var _options$signal2
-  if (typeof reducer !== 'function') {
-    throw new ERR_INVALID_ARG_TYPE('reducer', ['Function', 'AsyncFunction'], reducer)
-  }
-  if (options != null) {
-    validateObject(options, 'options')
-  }
-  if ((options === null || options === undefined ? undefined : options.signal) != null) {
-    validateAbortSignal(options.signal, 'options.signal')
-  }
-  let hasInitialValue = arguments.length > 1
-  if (
-    options !== null &&
-    options !== undefined &&
-    (_options$signal2 = options.signal) !== null &&
-    _options$signal2 !== undefined &&
-    _options$signal2.aborted
-  ) {
-    const err = new AbortError(undefined, {
-      cause: options.signal.reason
-    })
-    this.once('error', () => {}) // The error is already propagated
-    await finished(this.destroy(err))
-    throw err
-  }
-  const ac = new AbortController()
-  const signal = ac.signal
-  if (options !== null && options !== undefined && options.signal) {
-    const opts = {
-      once: true,
-      [kWeakHandler]: this,
-      [kResistStopPropagation]: true
-    }
-    options.signal.addEventListener('abort', () => ac.abort(), opts)
-  }
-  let gotAnyItemFromStream = false
-  try {
-    for await (const value of this) {
-      var _options$signal3
-      gotAnyItemFromStream = true
-      if (
-        options !== null &&
-        options !== undefined &&
-        (_options$signal3 = options.signal) !== null &&
-        _options$signal3 !== undefined &&
-        _options$signal3.aborted
-      ) {
-        throw new AbortError()
-      }
-      if (!hasInitialValue) {
-        initialValue = value
-        hasInitialValue = true
-      } else {
-        initialValue = await reducer(initialValue, value, {
-          signal
-        })
-      }
-    }
-    if (!gotAnyItemFromStream && !hasInitialValue) {
-      throw new ReduceAwareErrMissingArgs()
-    }
-  } finally {
-    ac.abort()
-  }
-  return initialValue
-}
-async function toArray(options) {
-  if (options != null) {
-    validateObject(options, 'options')
-  }
-  if ((options === null || options === undefined ? undefined : options.signal) != null) {
-    validateAbortSignal(options.signal, 'options.signal')
-  }
-  const result = []
-  for await (const val of this) {
-    var _options$signal4
-    if (
-      options !== null &&
-      options !== undefined &&
-      (_options$signal4 = options.signal) !== null &&
-      _options$signal4 !== undefined &&
-      _options$signal4.aborted
-    ) {
-      throw new AbortError(undefined, {
-        cause: options.signal.reason
-      })
-    }
-    ArrayPrototypePush(result, val)
-  }
-  return result
-}
-function flatMap(fn, options) {
-  const values = map.call(this, fn, options)
-  return async function* flatMap() {
-    for await (const val of values) {
-      yield* val
-    }
-  }.call(this)
-}
-function toIntegerOrInfinity(number) {
-  // We coerce here to align with the spec
-  // https://github.com/tc39/proposal-iterator-helpers/issues/169
-  number = Number(number)
-  if (NumberIsNaN(number)) {
-    return 0
-  }
-  if (number < 0) {
-    throw new ERR_OUT_OF_RANGE('number', '>= 0', number)
-  }
-  return number
-}
-function drop(number, options = undefined) {
-  if (options != null) {
-    validateObject(options, 'options')
-  }
-  if ((options === null || options === undefined ? undefined : options.signal) != null) {
-    validateAbortSignal(options.signal, 'options.signal')
-  }
-  number = toIntegerOrInfinity(number)
-  return async function* drop() {
-    var _options$signal5
-    if (
-      options !== null &&
-      options !== undefined &&
-      (_options$signal5 = options.signal) !== null &&
-      _options$signal5 !== undefined &&
-      _options$signal5.aborted
-    ) {
-      throw new AbortError()
-    }
-    for await (const val of this) {
-      var _options$signal6
-      if (
-        options !== null &&
-        options !== undefined &&
-        (_options$signal6 = options.signal) !== null &&
-        _options$signal6 !== undefined &&
-        _options$signal6.aborted
-      ) {
-        throw new AbortError()
-      }
-      if (number-- <= 0) {
-        yield val
-      }
-    }
-  }.call(this)
-}
-function take(number, options = undefined) {
-  if (options != null) {
-    validateObject(options, 'options')
-  }
-  if ((options === null || options === undefined ? undefined : options.signal) != null) {
-    validateAbortSignal(options.signal, 'options.signal')
-  }
-  number = toIntegerOrInfinity(number)
-  return async function* take() {
-    var _options$signal7
-    if (
-      options !== null &&
-      options !== undefined &&
-      (_options$signal7 = options.signal) !== null &&
-      _options$signal7 !== undefined &&
-      _options$signal7.aborted
-    ) {
-      throw new AbortError()
-    }
-    for await (const val of this) {
-      var _options$signal8
-      if (
-        options !== null &&
-        options !== undefined &&
-        (_options$signal8 = options.signal) !== null &&
-        _options$signal8 !== undefined &&
-        _options$signal8.aborted
-      ) {
-        throw new AbortError()
-      }
-      if (number-- > 0) {
-        yield val
-      }
-
-      // Don't get another item from iterator in case we reached the end
-      if (number <= 0) {
-        return
-      }
-    }
-  }.call(this)
-}
-module.exports.streamReturningOperators = {
-  asIndexedPairs: deprecate(asIndexedPairs, 'readable.asIndexedPairs will be removed in a future version.'),
-  drop,
-  filter,
-  flatMap,
-  map,
-  take,
-  compose
-}
-module.exports.promiseReturningOperators = {
-  every,
-  forEach,
-  reduce,
-  toArray,
-  some,
-  find
-}
-
-
-/***/ },
-
 /***/ 9488
 (module, __unused_webpack_exports, __webpack_require__) {
 
@@ -46075,7 +46477,7 @@ function pipelineImpl(streams, callback, opts) {
   function abort() {
     finishImpl(new AbortError())
   }
-  addAbortListener = addAbortListener || (__webpack_require__(5356).addAbortListener)
+  addAbortListener = addAbortListener || (__webpack_require__(5356)/* .addAbortListener */ .gq)
   let disposable
   if (outerSignal) {
     disposable = addAbortListener(outerSignal, abort)
@@ -46416,7 +46818,7 @@ const { Stream, prependListener } = __webpack_require__(151)
 const { Buffer } = __webpack_require__(1048)
 const { addAbortSignal } = __webpack_require__(8855)
 const eos = __webpack_require__(4322)
-let debug = (__webpack_require__(5356).debuglog)('stream', (fn) => {
+let debug = (__webpack_require__(5356)/* .debuglog */ .k2)('stream', (fn) => {
   debug = fn
 })
 const BufferList = __webpack_require__(149)
@@ -49086,7 +49488,7 @@ const {
   codes: { ERR_SOCKET_BAD_PORT, ERR_INVALID_ARG_TYPE, ERR_INVALID_ARG_VALUE, ERR_OUT_OF_RANGE, ERR_UNKNOWN_SIGNAL }
 } = __webpack_require__(3895)
 const { normalizeEncoding } = __webpack_require__(5356)
-const { isAsyncFunction, isArrayBufferView } = (__webpack_require__(5356).types)
+const { isAsyncFunction, isArrayBufferView } = (__webpack_require__(5356)/* .types */ .gK)
 const signals = {}
 
 /**
@@ -50031,9 +50433,9 @@ module.exports = {
     return Object.setPrototypeOf(target, proto)
   },
   Promise,
-  PromisePrototypeCatch(self, fn) {
+  ...void (function (self, fn) {
     return self.catch(fn)
-  },
+  }),
   PromisePrototypeThen(self, thenFn, catchFn) {
     return self.then(thenFn, catchFn)
   },
@@ -50044,9 +50446,9 @@ module.exports = {
     return Promise.resolve(val)
   },
   ReflectApply: Reflect.apply,
-  RegExpPrototypeTest(self, value) {
+  ...void (function (self, value) {
     return self.test(value)
-  },
+  }),
   SafeSet: Set,
   String,
   StringPrototypeSlice(self, start, end) {
@@ -50117,7 +50519,7 @@ const validateFunction = (value, name) => {
   }
 }
 module.exports = {
-  AggregateError,
+  ...void (AggregateError),
   kEmptyObject: Object.freeze({}),
   once(callback) {
     let called = false
@@ -50154,12 +50556,12 @@ module.exports = {
       })
     })
   },
-  debuglog() {
+  k2() {
     return function () {}
   },
-  format,
+  ...void (format),
   inspect,
-  types: {
+  gK: {
     isAsyncFunction(fn) {
       return fn instanceof AsyncFunction
     },
@@ -50167,11 +50569,11 @@ module.exports = {
       return ArrayBuffer.isView(arr)
     }
   },
-  isBlob,
+  ...void (isBlob),
   deprecate(fn, message) {
     return fn
   },
-  addAbortListener:
+  gq:
     (__webpack_require__(46).addAbortListener) ||
     function addAbortListener(signal, listener) {
       if (signal === undefined) {
@@ -50202,7 +50604,7 @@ module.exports = {
         }
       }
     },
-  AbortSignalAny:
+  x4:
     AbortSignal.any ||
     function AbortSignalAny(signals) {
       // Fast path if there is only one signal.
@@ -50292,208 +50694,6 @@ module.exports = {
         return '{}'
     }
   }
-}
-
-
-/***/ },
-
-/***/ 3054
-(module, __unused_webpack_exports, __webpack_require__) {
-
-"use strict";
-// Copyright Joyent, Inc. and other Node contributors.
-//
-// Permission is hereby granted, free of charge, to any person obtaining a
-// copy of this software and associated documentation files (the
-// "Software"), to deal in the Software without restriction, including
-// without limitation the rights to use, copy, modify, merge, publish,
-// distribute, sublicense, and/or sell copies of the Software, and to permit
-// persons to whom the Software is furnished to do so, subject to the
-// following conditions:
-//
-// The above copyright notice and this permission notice shall be included
-// in all copies or substantial portions of the Software.
-//
-// THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS
-// OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
-// MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN
-// NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM,
-// DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR
-// OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE
-// USE OR OTHER DEALINGS IN THE SOFTWARE.
-
-
-
-/* replacement start */
-
-const { Buffer } = __webpack_require__(1048)
-
-/* replacement end */
-
-const { ObjectDefineProperty, ObjectKeys, ReflectApply } = __webpack_require__(210)
-const {
-  promisify: { custom: customPromisify }
-} = __webpack_require__(5356)
-const { streamReturningOperators, promiseReturningOperators } = __webpack_require__(4715)
-const {
-  codes: { ERR_ILLEGAL_CONSTRUCTOR }
-} = __webpack_require__(3895)
-const compose = __webpack_require__(3434)
-const { setDefaultHighWaterMark, getDefaultHighWaterMark } = __webpack_require__(7367)
-const { pipeline } = __webpack_require__(4810)
-const { destroyer } = __webpack_require__(6348)
-const eos = __webpack_require__(4322)
-const internalBuffer = (/* unused pure expression or super */ null && ({}))
-const promises = __webpack_require__(5339)
-const utils = __webpack_require__(9007)
-const Stream = (module.exports = __webpack_require__(151).Stream)
-Stream.isDestroyed = utils.isDestroyed
-Stream.isDisturbed = utils.isDisturbed
-Stream.isErrored = utils.isErrored
-Stream.isReadable = utils.isReadable
-Stream.isWritable = utils.isWritable
-Stream.Readable = __webpack_require__(260)
-for (const key of ObjectKeys(streamReturningOperators)) {
-  const op = streamReturningOperators[key]
-  function fn(...args) {
-    if (new.target) {
-      throw ERR_ILLEGAL_CONSTRUCTOR()
-    }
-    return Stream.Readable.from(ReflectApply(op, this, args))
-  }
-  ObjectDefineProperty(fn, 'name', {
-    __proto__: null,
-    value: op.name
-  })
-  ObjectDefineProperty(fn, 'length', {
-    __proto__: null,
-    value: op.length
-  })
-  ObjectDefineProperty(Stream.Readable.prototype, key, {
-    __proto__: null,
-    value: fn,
-    enumerable: false,
-    configurable: true,
-    writable: true
-  })
-}
-for (const key of ObjectKeys(promiseReturningOperators)) {
-  const op = promiseReturningOperators[key]
-  function fn(...args) {
-    if (new.target) {
-      throw ERR_ILLEGAL_CONSTRUCTOR()
-    }
-    return ReflectApply(op, this, args)
-  }
-  ObjectDefineProperty(fn, 'name', {
-    __proto__: null,
-    value: op.name
-  })
-  ObjectDefineProperty(fn, 'length', {
-    __proto__: null,
-    value: op.length
-  })
-  ObjectDefineProperty(Stream.Readable.prototype, key, {
-    __proto__: null,
-    value: fn,
-    enumerable: false,
-    configurable: true,
-    writable: true
-  })
-}
-Stream.Writable = __webpack_require__(2804)
-Stream.Duplex = __webpack_require__(1990)
-Stream.Transform = __webpack_require__(9746)
-Stream.PassThrough = __webpack_require__(9488)
-Stream.pipeline = pipeline
-const { addAbortSignal } = __webpack_require__(8855)
-Stream.addAbortSignal = addAbortSignal
-Stream.finished = eos
-Stream.destroy = destroyer
-Stream.compose = compose
-Stream.setDefaultHighWaterMark = setDefaultHighWaterMark
-Stream.getDefaultHighWaterMark = getDefaultHighWaterMark
-ObjectDefineProperty(Stream, 'promises', {
-  __proto__: null,
-  configurable: true,
-  enumerable: true,
-  get() {
-    return promises
-  }
-})
-ObjectDefineProperty(pipeline, customPromisify, {
-  __proto__: null,
-  enumerable: true,
-  get() {
-    return promises.pipeline
-  }
-})
-ObjectDefineProperty(eos, customPromisify, {
-  __proto__: null,
-  enumerable: true,
-  get() {
-    return promises.finished
-  }
-})
-
-// Backwards-compat with node 0.4.x
-Stream.Stream = Stream
-Stream._isUint8Array = function isUint8Array(value) {
-  return value instanceof Uint8Array
-}
-Stream._uint8ArrayToBuffer = function _uint8ArrayToBuffer(chunk) {
-  return Buffer.from(chunk.buffer, chunk.byteOffset, chunk.byteLength)
-}
-
-
-/***/ },
-
-/***/ 5339
-(module, __unused_webpack_exports, __webpack_require__) {
-
-"use strict";
-
-
-const { ArrayPrototypePop, Promise } = __webpack_require__(210)
-const { isIterable, isNodeStream, isWebStream } = __webpack_require__(9007)
-const { pipelineImpl: pl } = __webpack_require__(4810)
-const { finished } = __webpack_require__(4322)
-__webpack_require__(3054)
-function pipeline(...streams) {
-  return new Promise((resolve, reject) => {
-    let signal
-    let end
-    const lastArg = streams[streams.length - 1]
-    if (
-      lastArg &&
-      typeof lastArg === 'object' &&
-      !isNodeStream(lastArg) &&
-      !isIterable(lastArg) &&
-      !isWebStream(lastArg)
-    ) {
-      const options = ArrayPrototypePop(streams)
-      signal = options.signal
-      end = options.end
-    }
-    pl(
-      streams,
-      (err, value) => {
-        if (err) {
-          reject(err)
-        } else {
-          resolve(value)
-        }
-      },
-      {
-        signal,
-        end
-      }
-    )
-  })
-}
-module.exports = {
-  finished,
-  pipeline
 }
 
 
@@ -51158,7 +51358,13 @@ function ShExLoaderCjsModule(config = {}) {
                 const graph = new config.rdfjs.Store();
                 graph.addQuads(x.graph);
                 const graphParser = new schemaOptions.graphParser.validator(schemaOptions.graphParser.schema, schemaOptions.graphParser.rdfjsdb(graph), {});
-                const schemaRoot = graph.getQuads(null, ShExUtil.RDF.type, "http://www.w3.org/ns/shex#Schema")[0].subject;
+                // the schema node: the one the URL names (a document holding more than
+                // a schema names it with a fragment), else the first
+                const schemas = graph.getQuads(null, ShExUtil.RDF.type, "http://www.w3.org/ns/shex#Schema");
+                const named = schemas.find((q) => q.subject.termType === "NamedNode" && q.subject.value === url);
+                if (!named && schemas.length === 0)
+                    throw new ResourceError(`${url} holds no sx:Schema`, url);
+                const schemaRoot = (named || schemas[0]).subject;
                 // (validateNodeShapePair is the validator's API; .validate() went away with the old validator)
                 const val = graphParser.validateNodeShapePair(schemaRoot, schemaOptions.graphParser.validator.Start);
                 if ("errors" in val)
@@ -51228,6 +51434,4896 @@ function ShExLoaderCjsModule(config = {}) {
 }
 module.exports = ShExLoaderCjsModule;
 //# sourceMappingURL=shex-loader.js.map
+
+/***/ },
+
+/***/ 9418
+(__unused_webpack_module, exports, __webpack_require__) {
+
+"use strict";
+/**
+ * @shexjs/manifest -- read a shex.js examples manifest into the entries that
+ * `validate`, the web app and tools/manifest-runner.js consume, whether the
+ * manifest was written as YAML, as JSON, or as an RDF graph.
+ *
+ * THE FORMAT (doc/tests-manifest-ld.yaml in the shex.js repository explains
+ * it at length) is YAML-LD: a YAML text whose parse is JSON-LD,
+ *
+ *   "@context":
+ *     - https://www.w3.org/ns/shex-manifest.jsonld
+ *     - https://shex.js.org/doc/manifest-context.jsonld
+ *     - map: http://shex.io/extensions/Map/#
+ *       map:parms: {"@context": https://shexspec.github.io/extensions/Map/manifest-context.jsonld}
+ *   entries:
+ *   - schemaLabel: BP
+ *     schemaURL: BPfhir-schema.shex
+ *     map:parms:
+ *       pluginURL: ShExMapPlugin.js
+ *       outputSchemaURL: BPdam-schema.shex
+ *
+ * THE CONTEXTS are stacked.  The first is the ShEx manifest vocabulary's
+ * (http://www.w3.org/ns/shex-manifest#): what manifests of ShEx validations
+ * have in common, whoever writes them -- entries, name, an entry's schema,
+ * data and queryMap with their ...URL and ...Label spellings, comment, and
+ * node, shape and status from the ShEx vocabulary.  On it each author stacks
+ * its own terms: shex.js's (doc/manifest-context.jsonld: pluginURL,
+ * neighborhood, dataBase, ...) for its examples; the ShEx test vocabulary's
+ * (https://www.w3.org/ns/shex-test#: trait, approval, resultURL, ...) for
+ * the conformance suite's tests.  The shared vocabulary and shex.js's terms
+ * are the CORE: what a manifest with no @context is read with and a
+ * generated one stacks.  The suite's manifests are this same format, so the
+ * same reader reads them.
+ *
+ * An entry's attributes from those contexts are bare, and a neighborhood's
+ * or extension's own attributes are LEXICALLY SCOPED under one
+ * `<prefix>:parms` mapping, bare inside it, with `pluginURL` naming the
+ * module that implements that vocabulary.  The prefix is the manifest's
+ * own, bound in its @context beside the term whose scoped context is the
+ * vocabulary's file.
+ *
+ * WHAT COMES BACK is the classic entry shape every consumer already reads:
+ * the scoped attributes flattened beside the core ones and every pluginURL
+ * collected into `plugins` -- plus `parms`, the scopes as written, keyed by
+ * namespace, for a consumer that wants to know whose an attribute is.
+ *
+ * THE STEPS, for a YAML or JSON text (readManifest / readJson):
+ *
+ * 1. the JSON step, `upgrade`: whatever was deployed becomes the canonical
+ *    form.  A bare list (or one entry) is wrapped in `entries`, which the
+ *    shared vocabulary makes an ordered list; a missing @context defaults to
+ *    the core; a manifest with no @context also has its flat scoped attributes
+ *    (ShExMap's outputSchemaURL, a neighborhood's endpoint) moved into
+ *    their vocabulary's `<prefix>:parms`, the binding added to the
+ *    @context, and each of its `plugins` moved into the scope it
+ *    implements; a test manifest's `shex` becomes `schema`; and x/xURL is
+ *    settled (below).
+ * 2. `frameCheck`: is the canonical document one whose plain reading is
+ *    guaranteed to be its JSON-LD reading?  It is when its @context holds
+ *    only known top-level contexts and bindings of known scopes, and its
+ *    entries use no JSON-LD keyword but a string @id, no IRI-shaped key but
+ *    a bound `<prefix>:parms`, and no value object.  The check also lists
+ *    the keys no stacked context defines: JSON-LD would drop those, the
+ *    plain reading keeps them.
+ * 3. the plain reading (`entriesFromJson`) when the check passes; otherwise
+ *    the JSON-LD reading (`entriesViaJsonLd`): a JSON-LD processor the
+ *    caller hands in expands the document to RDF, and `entriesFromGraph`
+ *    reads the entries back.  The package's tests run both readings over
+ *    every manifest in the repository and demand the same entries.
+ *
+ * An RDF rendering of a manifest (Turtle, say) goes straight to
+ * `entriesFromGraph`, which reads a store back by predicate IRI through the
+ * known top-level contexts.  A vocabulary's parms arc is its namespace IRI +
+ * "parms".
+ * How the attributes inside are spelled is that vocabulary's context's to
+ * say -- outputSchemaURL for an IRI object under a @type: @id term, bare
+ * endpoint for an IRI that is a value -- so the reader looks the context
+ * up: in `scopes`, by the graph's own <namespace> shexjs:manifestContext
+ * <url> triple, or by namespace among the known vocabularies.  Failing all
+ * three, an IRI object spells `<local>URL` and a literal `<local>`.
+ *
+ * THE ROLL-UP (known-contexts.json, written by
+ * tools/rollup-manifest-contexts.js) holds every context a manifest is
+ * known to stack and what the reader needs to know about each vocabulary,
+ * so nothing here needs the network for a known vocabulary.
+ *
+ * x / xURL: an attribute `x` holds a document's text and `xURL` says where
+ * to fetch it.  Older manifests wrote a URL under `x`.  Given a `probe`, a
+ * value that resolves against the manifest's base to a resource (not a
+ * 404) is renamed xURL; otherwise it is the text.  A schema named without
+ * an extension is asked for in each of its representations
+ * (`representations`: as written, then .shex, .json, .ttl).  That goes for an
+ * entry's schema, data and queryMap, and for each pair a known scope's
+ * context defines (ShExReduce's overlay, ShExMap's outputSchema) inside
+ * that scope.  A queryMap that is plainly a shape map (`_:b0@START`,
+ * `:x@:S`: `looksLikeShapeMap`) is text without asking, so that reading a
+ * manifest doesn't cost a 404 for each.
+ * Without a probe, a schema or data value with whitespace or
+ * an angle bracket is text and anything else a reference -- the heuristic
+ * validate used -- and the rest are left alone, since `:x@:S` has neither.
+ */
+
+Object.defineProperty(exports, "__esModule", ({ value: true }));
+exports.QuadList = exports.REPRESENTATIONS = exports.DOCUMENTS = exports.TopContext = exports.CoreContext = exports.TopContextURLs = exports.CoreContextURLs = exports.KnownVocabularies = exports.KnownContexts = void 0;
+exports.stackedContext = stackedContext;
+exports.knownContextURL = knownContextURL;
+exports.documentLoader = documentLoader;
+exports.loadContext = loadContext;
+exports.vocabularyOfTerm = vocabularyOfTerm;
+exports.representations = representations;
+exports.resolveRepresentation = resolveRepresentation;
+exports.detectFormat = detectFormat;
+exports.readManifest = readManifest;
+exports.readJson = readJson;
+exports.prefixesOf = prefixesOf;
+exports.parmsNamespace = parmsNamespace;
+exports.canonicalize = canonicalize;
+exports.upgrade = upgrade;
+exports.documentPairs = documentPairs;
+exports.looksLikeShapeMap = looksLikeShapeMap;
+exports.frameCheck = frameCheck;
+exports.entriesFromJson = entriesFromJson;
+exports.vocabularyOf = vocabularyOf;
+exports.entriesFromGraph = entriesFromGraph;
+exports.entriesViaJsonLd = entriesViaJsonLd;
+const Rollup = __webpack_require__(1121);
+/** every context a manifest is known to stack, by URL */
+exports.KnownContexts = Rollup.contexts;
+/** the known scopes */
+exports.KnownVocabularies = Rollup.vocabularies;
+/** the core: the contexts a manifest with no @context is read with, and a
+ * generated one stacks -- the ShEx manifest vocabulary's, then shex.js's
+ * own terms -- by where each is published */
+exports.CoreContextURLs = Rollup.core;
+/** every context known to be stacked at a manifest's top level: the core,
+ * and the ShEx test vocabulary, which the conformance suite stacks on the
+ * shared one */
+exports.TopContextURLs = Rollup.tops;
+/** what stacking known contexts defines, as one context document: a later
+ * definition of a term replaces an earlier one, as JSON-LD has it (the
+ * roll-up tool refuses top-level contexts that disagree, so none does) */
+function stackedContext(urls) {
+    return { "@context": Object.assign({}, ...urls.map(url => exports.KnownContexts[url]["@context"])) };
+}
+/** the core vocabulary: the core contexts, stacked */
+exports.CoreContext = stackedContext(exports.CoreContextURLs);
+/** every known top-level context, stacked: what a graph is read back through */
+exports.TopContext = stackedContext(exports.TopContextURLs);
+const ABSOLUTE = /^(?:[a-z][a-z0-9+.-]*:\/\/|urn:)/i;
+const GEN_DELIM = /[\/#:?\[\]@]$/;
+const isAbsolute = (s) => ABSOLUTE.test(s);
+const asArray = (v) => Array.isArray(v) ? v : [v];
+const isMapping = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
+const resolve = (ref, base) => {
+    try {
+        return base ? new URL(ref, base).href : new URL(ref).href;
+    }
+    catch (e) {
+        return null;
+    }
+};
+/** the published URL of a known context, however it was referenced: by
+ * that URL; or, for a file of the shex.js repository or of the conformance
+ * suite, by any URL ending in the path the roll-up lists for it -- a
+ * checkout, a mirror of the site, the suite as an installed dependency, a
+ * relative reference from a manifest beside it.  null for anything else */
+function knownContextURL(ref, base) {
+    const abs = isAbsolute(ref) ? ref : (resolve(ref, base) || ref);
+    if (abs in exports.KnownContexts)
+        return abs;
+    const clean = abs.replace(/[?#].*$/, "");
+    if (isAbsolute(clean)) {
+        for (const [path, url] of Object.entries(Rollup.paths))
+            if (clean.endsWith("/" + path))
+                return url;
+        return null;
+    }
+    // a relative reference with nothing to resolve it against: by its tail,
+    // when exactly one known file ends that way
+    const tail = clean.replace(/^(?:\.\.?\/)+/, "");
+    const hits = Object.entries(Rollup.paths).filter(([path]) => path === tail || path.endsWith("/" + tail));
+    return hits.length === 1 ? hits[0][1] : null;
+}
+/** a JSON-LD documentLoader that answers the known contexts from the
+ * roll-up and hands anything else to `fallback` (jsonld.js's own loader,
+ * a fetch), or refuses it when there is none */
+function documentLoader(fallback) {
+    return async (url) => {
+        const known = knownContextURL(url);
+        if (known !== null)
+            return { contextUrl: null, documentUrl: url, document: exports.KnownContexts[known] };
+        if (fallback)
+            return fallback(url);
+        throw new Error(`context not in the known roll-up, and no loader to fetch it: ${url}`);
+    };
+}
+/** a context document by URL: from the roll-up, else fetched by `fetchText` */
+async function loadContext(url, fetchText) {
+    const known = knownContextURL(url);
+    if (known !== null)
+        return exports.KnownContexts[known];
+    if (fetchText)
+        return JSON.parse(await fetchText(url));
+    throw new Error(`context not in the known roll-up, and no fetch to load it: ${url}`);
+}
+/** the terms a context document defines (its keywords aside) */
+const termsOf = (context) => {
+    const ctx = context && typeof context === "object" && "@context" in context ? context["@context"] : context;
+    const out = {};
+    for (const [k, v] of Object.entries(ctx || {}))
+        if (!k.startsWith("@"))
+            out[k] = v;
+    return out;
+};
+const CoreTerms = termsOf(exports.CoreContext);
+/** the known vocabulary whose scope defines `key` and no other does -- a
+ * core term is nobody's.  How a writer of the canonical form knows which
+ * `<prefix>:parms` an attribute belongs in */
+function vocabularyOfTerm(key) {
+    if (key in CoreTerms)
+        return null;
+    const hits = exports.KnownVocabularies.filter(v => key in termsOf(exports.KnownContexts[v.context]));
+    return hits.length === 1 ? hits[0] : null;
+}
+// --- sniffing and parsing ------------------------------------------------------
+/** the attributes an entry has as text (`x`) or by reference (`xURL`); a
+ * scope's are the pairs its context defines (`documentPairs`) */
+exports.DOCUMENTS = ["schema", "data", "queryMap"];
+/** the representations a reference without an extension may be served
+ * as, in the order a reader prefers them: the reference as written, for a
+ * server that negotiates, then .shex, .json and .ttl.  The conformance
+ * suite's validation tests name their schemas this way (`../schemas/1dot`),
+ * so that a server can negotiate the representation and a reader can ask
+ * for the one it wants.  A reference with an extension is just itself. */
+exports.REPRESENTATIONS = [".shex", ".json", ".ttl"];
+function representations(ref) {
+    const last = ref.replace(/^.*\//, "");
+    return last === "" || /[.?#]/.test(last) ? [ref] : [ref].concat(exports.REPRESENTATIONS.map(ext => ref + ext));
+}
+/** the first of `ref`'s representations (or of `candidates`) that `exists`
+ * (a probe: does this URL name a resource?) finds -- absolute, when `base`
+ * is given -- or null when none is there */
+async function resolveRepresentation(ref, exists, base, candidates = representations(ref)) {
+    for (const candidate of candidates) {
+        const abs = base === undefined ? candidate : resolve(candidate, base);
+        if (abs !== null && await exists(abs))
+            return abs;
+    }
+    return null;
+}
+/** which of the three the text is.  The base URL's extension says it when
+ * it has one; otherwise the first thing past any leading comment lines (all
+ * three allow `#` comments) does: `[` or `{` is JSON, a Turtle directive or
+ * a term is Turtle, anything else is YAML */
+function detectFormat(text, url) {
+    const ext = url && /\.([a-z]+)(?:[?#].*)?$/i.exec(url);
+    if (ext) {
+        const e = ext[1].toLowerCase();
+        if (["ttl", "trig", "nt", "nq"].includes(e))
+            return "turtle";
+        if (["json", "jsonld"].includes(e))
+            return "json";
+        if (["yaml", "yml"].includes(e))
+            return "yaml";
+    }
+    const lead = text.replace(/^\s*(?:#[^\n]*\n\s*)*/, "");
+    if (/^[\[{]/.test(lead))
+        return "json";
+    if (/^(?:@prefix|@base|PREFIX|BASE|<[^>]*>\s|_:)/i.test(lead))
+        return "turtle";
+    return "yaml";
+}
+/** a manifest's text as its entries */
+async function readManifest(text, options = {}) {
+    const format = options.format || detectFormat(text, options.base);
+    if (format === "turtle") {
+        if (!options.parseTurtle)
+            throw new Error("readManifest: a Turtle manifest needs options.parseTurtle (this package carries no RDF parser); or parse it and call entriesFromGraph");
+        return await entriesFromGraph(options.parseTurtle(text, options.base), options);
+    }
+    let doc;
+    if (format === "json") {
+        try {
+            doc = JSON.parse(text);
+        }
+        catch (eJson) {
+            doc = (__webpack_require__(8233).load)(text); // JSON is YAML; YAML's error is the better one only for YAML
+        }
+    }
+    else {
+        doc = (__webpack_require__(8233).load)(text);
+    }
+    return readJson(doc, options);
+}
+/** the parsed YAML or JSON as its entries: upgraded to the canonical form,
+ * checked, and read plainly or as JSON-LD (see the file comment) */
+async function readJson(doc, options = {}) {
+    const canonical = await upgrade(doc, options);
+    const check = frameCheck(canonical, options);
+    if (options.onCheck)
+        options.onCheck(check);
+    if (check.faithful)
+        return entriesFromJson(canonical, options);
+    if (!options.jsonld)
+        throw new Error("manifest: this document has to be read as JSON-LD (" + check.reasons.join("; ") + "), which needs options.jsonld");
+    return entriesViaJsonLd(canonical, options);
+}
+/** the prefixes a manifest's @context declares inline: as JSON-LD 1.1 has
+ * it, a term whose IRI ends in a gen-delim (`/ # : ? [ ] @`), or an
+ * expanded definition marked @prefix -- so `map: http://shex.io/extensions/Map/#`
+ * is one and a scope file's `outputShapeMap: http://.../#outputShapeMap` is
+ * not.  A remote context in the list is not fetched: the bindings a
+ * manifest relies on are its own */
+function prefixesOf(context) {
+    const prefixes = {};
+    const walk = (ctx) => {
+        if (Array.isArray(ctx)) {
+            ctx.forEach(walk);
+        }
+        else if (ctx && typeof ctx === "object") {
+            if ("@context" in ctx) {
+                walk(ctx["@context"]);
+                return;
+            }
+            for (const [term, def] of Object.entries(ctx)) {
+                if (term.startsWith("@"))
+                    continue;
+                if (typeof def === "string") {
+                    if (isAbsolute(def) && GEN_DELIM.test(def))
+                        prefixes[term] = def;
+                }
+                else if (def && typeof def === "object") {
+                    const d = def;
+                    if (typeof d["@id"] === "string" && isAbsolute(d["@id"])
+                        && (d["@prefix"] === true || (d["@prefix"] !== false && GEN_DELIM.test(d["@id"]))))
+                        prefixes[term] = d["@id"];
+                }
+            }
+        }
+    };
+    walk(context);
+    return prefixes;
+}
+/** the namespace a `<prefix>:parms` key scopes, or null for any other key.
+ * A prefix the manifest never declared is an error: the scope would
+ * otherwise pass silently as an unknown attribute, its plugin never loaded */
+function parmsNamespace(key, prefixes) {
+    const m = /^([A-Za-z_][\w.-]*):parms$/.exec(key);
+    if (m) {
+        if (!(m[1] in prefixes))
+            throw new Error(`manifest: "${key}" uses a prefix the manifest's @context does not declare; bind it there -- "${m[1]}: <namespace>" and "${key}: {\\"@context\\": <the vocabulary's manifest-context.jsonld>}"`);
+        return prefixes[m[1]];
+    }
+    return null;
+}
+/** the scope contexts a manifest's @context binds inline: namespace -> the
+ * context reference of its `<prefix>:parms` term */
+function boundScopes(context) {
+    const prefixes = prefixesOf(context);
+    const bound = {};
+    for (const ctx of context === undefined ? [] : asArray(context))
+        if (isMapping(ctx))
+            for (const [term, def] of Object.entries(ctx)) {
+                const m = /^([A-Za-z_][\w.-]*):parms$/.exec(term);
+                if (m && m[1] in prefixes && isMapping(def))
+                    bound[prefixes[m[1]]] = { prefix: m[1], ref: def["@context"] };
+            }
+    return bound;
+}
+const hasGraph = (doc) => isMapping(doc) && "@graph" in doc;
+/** a node written the way only JSON-LD writes one: no bare key, every key a
+ * keyword or an IRI */
+const isJsonLdNode = (node) => isMapping(node) && Object.keys(node).length > 0 && Object.keys(node).every(k => k.startsWith("@") || /[:\/]/.test(k));
+/** JSON-LD that is not written as a manifest of entries: an @graph
+ * document, expanded or flattened nodes, or a document with an @context
+ * and no `entries` -- somebody else's names.  Not ours to rearrange: it
+ * goes to a JSON-LD processor as it is */
+const isForeignJsonLd = (doc) => hasGraph(doc)
+    || (Array.isArray(doc) && doc.length > 0 && doc.every(isJsonLdNode))
+    || (isMapping(doc) && !("entries" in doc) && ("@context" in doc || isJsonLdNode(doc)));
+/** the canonical form of a manifest: `{"@context": ..., entries: [...]}`.
+ *
+ * A document with an @context is taken as it says: only wrapped, should it
+ * be a bare entry.  One WITHOUT an @context is a deployed classic manifest,
+ * and is brought up to date: the core contexts by default; each flat
+ * attribute that a known vocabulary defines moved into that vocabulary's
+ * `<prefix>:parms`, with the binding added to the @context; each of its
+ * `plugins` moved, as pluginURL, into the scope of the vocabulary it
+ * implements (by its file name), or left at the entry when it implements
+ * none; a test manifest's `shex` renamed `schema`, and an entry's `title`
+ * (what the web app used to label an entry with no schemaLabel or
+ * dataLabel, and what ShapePath.js's and shex-form's manifests call an
+ * entry) renamed `name`, the shared vocabulary's.  Synchronous and pure:
+ * `upgrade` adds the x/xURL settlement, which may have to ask the network.
+ *
+ * JSON-LD written some other way -- an @graph document, expanded nodes, a
+ * document whose @context names its entries differently -- is nobody's to
+ * rearrange and comes back as is, for a JSON-LD processor to read. */
+function canonicalize(doc) {
+    if (isForeignJsonLd(doc))
+        return doc;
+    let entries;
+    let rest = {};
+    let context = undefined;
+    if (Array.isArray(doc)) {
+        entries = doc;
+    }
+    else if (isMapping(doc)) {
+        if ("entries" in doc) {
+            if (!Array.isArray(doc.entries))
+                throw new Error("manifest: `entries` must be a list");
+            ({ "@context": context, entries, ...rest } = doc);
+        }
+        else {
+            entries = [doc];
+        }
+    }
+    else {
+        throw new Error("manifest: expected a list of entries or a mapping with `entries`");
+    }
+    if (context !== undefined)
+        return Object.assign({ "@context": context }, rest, { entries });
+    // a classic manifest: bring it up to date
+    const contexts = exports.CoreContextURLs.slice();
+    const boundPrefix = new Map(); // namespace -> the prefix it got
+    const bind = (v) => {
+        if (!boundPrefix.has(v.namespace)) {
+            boundPrefix.set(v.namespace, v.prefix);
+            contexts.push({ [v.prefix]: v.namespace, [v.prefix + ":parms"]: { "@context": v.context } });
+        }
+        return boundPrefix.get(v.namespace) + ":parms";
+    };
+    const upgraded = entries.map(entry => {
+        if (!isMapping(entry))
+            throw new Error("manifest: an entry must be a mapping, not " + JSON.stringify(entry));
+        const out = {};
+        const loose = []; // plugins that implement no known vocabulary
+        const scopeOf = (v) => {
+            const key = bind(v);
+            if (!(key in out))
+                out[key] = {};
+            return out[key];
+        };
+        const plugins = [];
+        for (const [key, value] of Object.entries(entry)) {
+            if (key === "plugins") {
+                plugins.push(...asArray(value));
+                continue;
+            }
+            if (key === "shex" && !("schema" in entry)) { // a test manifest's spelling
+                out.schema = value;
+                continue;
+            }
+            if (key === "title" && !("name" in entry)) { // the shared vocabulary's name for it
+                out.name = value;
+                continue;
+            }
+            const v = vocabularyOfTerm(key);
+            if (v)
+                scopeOf(v)[key] = value;
+            else
+                out[key] = value;
+        }
+        for (const url of plugins) {
+            const file = String(url).replace(/[?#].*$/, "").split("/").pop();
+            const v = exports.KnownVocabularies.find(v => v.plugin !== undefined && v.plugin === file);
+            if (!v) {
+                loose.push(url);
+                continue;
+            }
+            const scope = scopeOf(v);
+            // first in its scope, where a reader looks for who implements it
+            const others = Object.assign({}, scope);
+            for (const k of Object.keys(scope))
+                delete scope[k];
+            scope.pluginURL = "pluginURL" in others ? asArray(others.pluginURL).concat([url]) : url;
+            delete others.pluginURL;
+            Object.assign(scope, others);
+        }
+        if (loose.length)
+            out.pluginURL = "pluginURL" in out ? asArray(out.pluginURL).concat(loose)
+                : loose.length === 1 ? loose[0] : loose;
+        return out;
+    });
+    return { "@context": contexts, entries: upgraded };
+}
+/** the JSON step: canonicalize, then settle x/xURL -- at each entry, and
+ * in each scope whose context the roll-up knows */
+async function upgrade(doc, options = {}) {
+    const canonical = canonicalize(doc);
+    if (isForeignJsonLd(canonical))
+        return canonical;
+    const scoped = options.probe ? scopeDocuments(canonical["@context"], options.base) : {};
+    for (const entry of canonical.entries)
+        if (isMapping(entry)) {
+            await settleReferences(entry, options.probe ? exports.DOCUMENTS : ["schema", "data"], options);
+            for (const [key, names] of Object.entries(scoped))
+                if (isMapping(entry[key]))
+                    await settleReferences(entry[key], names, options);
+        }
+    return canonical;
+}
+/** the names a context defines as a document pair: `x` for the text and
+ * `xURL`, typed @id, for the same IRI by reference */
+function documentPairs(context) {
+    return [...vocabularyOf(context).values()]
+        .filter(t => t.text !== undefined && t.url === t.text + "URL")
+        .map(t => t.text);
+}
+/** `<prefix>:parms` -> the document pairs of the scope it binds, for each
+ * binding to a context the roll-up knows */
+function scopeDocuments(context, base) {
+    const out = {};
+    for (const { prefix, ref } of Object.values(boundScopes(context))) {
+        const known = typeof ref === "string" ? knownContextURL(ref, base) : null;
+        if (known !== null && !exports.TopContextURLs.includes(known)) {
+            const names = documentPairs(exports.KnownContexts[known]);
+            if (names.length)
+                out[prefix + ":parms"] = names;
+        }
+    }
+    return out;
+}
+/** Is this, written without whitespace or angle brackets, a shape map and
+ * not the name of a file of one?  Each association is a node -- a blank
+ * node, a prefixed name or a literal -- then `@`, then START, a blank node
+ * or a prefixed name.  A prefixed name has no unescaped `/`, which is what
+ * keeps a reference with an `@` in it (`https://cdn.example/pkg@1.2/q.smap`,
+ * `../node_modules/@shexjs/x/q.json`) a reference. */
+const SM_PNAME = "(?:[A-Za-z][\\w.-]*)?:[^\\s/@,<>\"]*";
+const SM_BNODE = "_:[^\\s/@,<>\"]+";
+const SM_LITERAL = `"[^"]*"(?:\\^\\^${SM_PNAME}|@[A-Za-z]+(?:-[A-Za-z0-9]+)*)?|[+-]?[0-9][0-9.eE+-]*|true|false`;
+const SM_ASSOCIATION = `(?:${SM_BNODE}|${SM_PNAME}|${SM_LITERAL})@(?:START|${SM_BNODE}|${SM_PNAME})`;
+const SHAPE_MAP = new RegExp(`^${SM_ASSOCIATION}(?:,${SM_ASSOCIATION})*$`);
+function looksLikeShapeMap(text) {
+    return SHAPE_MAP.test(text);
+}
+/** x -> xURL (see the file comment) for the `candidates` of one mapping,
+ * an entry or a scope: with a probe each value that could be a reference
+ * is asked; without one, the heuristic */
+async function settleReferences(entry, candidates, options) {
+    for (const x of candidates) {
+        if (!(x in entry) || (x + "URL") in entry)
+            continue;
+        const values = asArray(entry[x]);
+        if (!values.every(v => typeof v === "string" && v.length > 0 && !/[\s<>]/.test(v)))
+            continue;
+        if (x === "queryMap" && values.every(looksLikeShapeMap))
+            continue; // a shape map, which nobody need be asked about
+        let isReference = true;
+        if (options.probe) {
+            // a schema without an extension is asked for in each of its representations
+            const answers = await Promise.all(values.map(async (v) => resolve(v, options.base) !== null
+                && await resolveRepresentation(v, options.probe, options.base, x === "schema" ? undefined : [v]) !== null));
+            isReference = answers.every(a => a);
+        }
+        if (isReference) {
+            // in place, so the attribute keeps its position in the entry
+            const renamed = {};
+            for (const [k, v] of Object.entries(entry))
+                renamed[k === x ? x + "URL" : k] = v;
+            for (const k of Object.keys(entry))
+                delete entry[k];
+            Object.assign(entry, renamed);
+        }
+    }
+}
+/** whether a canonical document can be read plainly.  The conditions, all
+ * of them checked against the roll-up and none against the network:
+ *
+ * - the document is `{"@context", entries: [...]}`, with at most an @id, an
+ *   @type and bare names beside them: no other keyword (@graph, @included,
+ *   @reverse, @nest) and no IRI-shaped key, which could hold entries of its
+ *   own;
+ * - each member of @context is a known top-level context, by any of its
+ *   URLs, or an inline mapping that holds only prefix bindings and
+ *   `<prefix>:parms` terms whose scoped @context is a known scope (@version
+ *   aside) -- so no term is redefined, and there is no @vocab, @base or
+ *   @language to change what a bare name or a value means -- and the
+ *   stacked contexts define `entries`;
+ * - each entry is a mapping whose keys are bare names or bound
+ *   `<prefix>:parms` scopes: no other key with a colon (an IRI or compact
+ *   IRI, which JSON-LD expands and the plain reading does not), and no
+ *   JSON-LD keyword but @id -- a string, not a blank node's label, and no
+ *   other entry's: two entries with one @id are one node of the graph;
+ * - a known term's value is a scalar, a list of scalars, or a mapping whose
+ *   keys are known terms (a nested node: a member of the Test scope's
+ *   prints that names the action which printed it) or absolute IRIs
+ *   (ShExMap's staticVars), with such values: no value object, no node
+ *   reference.  A term's @type does not change that: JSON-LD coerces only
+ *   a string to an IRI, so under an @type: @id term (the shared
+ *   vocabulary's entries is one) a mapping is the node it would be
+ *   anywhere;
+ * - under a term that is @type: @vocab, a string is a name in the
+ *   vocabulary the term's own scoped context sets: not a term itself, and
+ *   nothing with a colon.
+ *
+ * Under these conditions every known bare name means in JSON-LD what the
+ * reader takes it to mean, and the two readings give the same entries; the
+ * package's tests check that over every manifest in the repository, and
+ * over the conformance suite's. */
+function frameCheck(doc, options = {}) {
+    const reasons = [];
+    const unknown = [];
+    const done = () => ({ faithful: reasons.length === 0, reasons, unknown });
+    if (!isMapping(doc) || !Array.isArray(doc.entries)) {
+        reasons.push(hasGraph(doc) ? "a JSON-LD @graph document"
+            : isForeignJsonLd(doc) ? "JSON-LD not written as a manifest of entries"
+                : "not a mapping with an `entries` list");
+        return done();
+    }
+    // the contexts: first the ones stacked by reference, which say what the
+    // bare names mean
+    const contexts = doc["@context"] === undefined ? [] : asArray(doc["@context"]);
+    const stacked = [];
+    for (const ctx of contexts)
+        if (typeof ctx === "string") {
+            const known = knownContextURL(ctx, options.base);
+            if (known !== null && exports.TopContextURLs.includes(known))
+                stacked.push(known);
+            else if (known !== null)
+                reasons.push(`a scope context stacked at the top level: ${ctx}`);
+            else
+                reasons.push(`a context the roll-up does not know: ${ctx}`);
+        }
+    const terms = termsOf(stackedContext(stacked));
+    if (!("entries" in terms))
+        reasons.push("no stacked context defines `entries` (" + exports.CoreContextURLs[0] + " does)");
+    // ...then the manifest's own bindings
+    const scopes = {};
+    const prefixes = prefixesOf(doc["@context"]);
+    for (const ctx of contexts) {
+        if (typeof ctx === "string") {
+            // done above
+        }
+        else if (isMapping(ctx)) {
+            for (const [term, def] of Object.entries(ctx)) {
+                if (term === "@version")
+                    continue;
+                if (term.startsWith("@")) {
+                    reasons.push(`${term} in the @context`);
+                    continue;
+                }
+                const parms = /^([A-Za-z_][\w.-]*):parms$/.exec(term);
+                if (parms && parms[1] in prefixes && isMapping(def)) {
+                    const d = def;
+                    const extra = Object.keys(d).filter(k => k !== "@context" && !(k === "@id" && d[k] === term));
+                    const known = typeof d["@context"] === "string" ? knownContextURL(d["@context"], options.base) : null;
+                    if (extra.length)
+                        reasons.push(`"${term}" is defined with ${extra.join(", ")}`);
+                    else if (known === null || exports.TopContextURLs.includes(known))
+                        reasons.push(`"${term}" scopes a context the roll-up does not know as a scope: ${JSON.stringify(d["@context"])}`);
+                    else
+                        scopes[prefixes[parms[1]]] = { prefix: parms[1], terms: termsOf(exports.KnownContexts[known]) };
+                }
+                else if (term in prefixes && typeof def === "string") {
+                    if (term in terms && terms[term] !== def)
+                        reasons.push(`"${term}" redefines a term of the stacked contexts`);
+                }
+                else {
+                    reasons.push(`the @context defines "${term}"`);
+                }
+            }
+        }
+        else {
+            reasons.push("a null or malformed member of @context");
+        }
+    }
+    // the values
+    const isScalar = (v) => v === null || ["string", "number", "boolean"].includes(typeof v);
+    /** `visible`: the terms in scope where the value is written */
+    const checkValue = (where, def, value, visible) => {
+        const type = isMapping(def) ? def["@type"] : undefined;
+        // a name under an @type: @vocab term is an IRI in the vocabulary the
+        // term's scoped context sets, unless it is something else's name first
+        const vocab = type === "@vocab" && isMapping(def["@context"]) && typeof def["@context"]["@vocab"] === "string"
+            ? def["@context"] : null;
+        for (const v of asArray(value)) {
+            if (isScalar(v)) {
+                if (type === "@vocab" && typeof v === "string") {
+                    if (vocab === null)
+                        reasons.push(`${where} takes a name, in no vocabulary the roll-up knows`);
+                    else if (/[:@]/.test(v) || v in visible || v in termsOf(vocab))
+                        reasons.push(`"${v}" at ${where} is not a plain name in its vocabulary`);
+                }
+                continue;
+            }
+            if (Array.isArray(v)) {
+                reasons.push(`a list within a list at ${where}`);
+            }
+            else {
+                // a nested node reads the same either way when each of its keys is
+                // a known term, or an absolute IRI with scalar values
+                for (const [k, inner] of Object.entries(v)) {
+                    if (k.startsWith("@"))
+                        reasons.push(`${k} at ${where}`);
+                    else if (k in visible && !(k in prefixes))
+                        checkValue(`${where}/${k}`, visible[k], inner, visible);
+                    else if (!isAbsolute(k))
+                        reasons.push(`"${k}" at ${where} is not an absolute IRI`);
+                    else if (!asArray(inner).every(isScalar))
+                        reasons.push(`a nested node at ${where}`);
+                }
+            }
+        }
+    };
+    // beside the entries: what describes the manifest itself
+    for (const [key, value] of Object.entries(doc)) {
+        if (["@context", "entries", "@id", "@type"].includes(key))
+            continue;
+        if (key.startsWith("@"))
+            reasons.push(`${key} beside the entries`);
+        else if (/[:\/]/.test(key))
+            reasons.push(`an IRI-shaped key beside the entries: "${key}"`);
+        else if (key in prefixes)
+            reasons.push(`a prefix used as a key beside the entries: "${key}"`);
+        else if (key in terms)
+            checkValue("/" + key, terms[key], value, terms);
+        else if (!unknown.includes("/" + key))
+            unknown.push("/" + key);
+    }
+    // the entries
+    const ids = new Set();
+    doc.entries.forEach((entry, i) => {
+        if (!isMapping(entry)) {
+            reasons.push(`entry ${i} is not a mapping`);
+            return;
+        }
+        for (const [key, value] of Object.entries(entry)) {
+            if (key === "@id") {
+                if (typeof value !== "string" || value.startsWith("_:"))
+                    reasons.push(`the @id of entry ${i} is not an IRI reference`);
+                else if (ids.has(resolve(value, options.base) || value))
+                    reasons.push(`entry ${i} has the @id of an earlier entry: ${value}`);
+                else
+                    ids.add(resolve(value, options.base) || value);
+                continue;
+            }
+            if (key.startsWith("@")) {
+                reasons.push(`${key} in entry ${i}`);
+                continue;
+            }
+            const parms = /^([A-Za-z_][\w.-]*):parms$/.exec(key);
+            if (parms && parms[1] in prefixes) {
+                const scope = scopes[prefixes[parms[1]]];
+                if (scope === undefined || scope.prefix !== parms[1]) {
+                    if (!reasons.some(r => r.includes(`"${key}"`)))
+                        reasons.push(`"${key}" is not bound to a scope in the @context`);
+                }
+                else if (!isMapping(value)) {
+                    reasons.push(`"${key}" in entry ${i} is not a mapping`);
+                }
+                else {
+                    for (const [name, inner] of Object.entries(value)) {
+                        if (name.startsWith("@") || /[:\/]/.test(name))
+                            reasons.push(`"${name}" in ${key} of entry ${i}`);
+                        else if (name in scope.terms)
+                            checkValue(`${key}/${name}`, scope.terms[name], inner, Object.assign({}, terms, scope.terms));
+                        else if (name in terms)
+                            checkValue(`${key}/${name}`, terms[name], inner, Object.assign({}, terms, scope.terms));
+                        else if (!unknown.includes(`${key}/${name}`))
+                            unknown.push(`${key}/${name}`);
+                    }
+                }
+            }
+            else if (/[:\/]/.test(key)) {
+                reasons.push(`an IRI-shaped key in entry ${i}: "${key}"`);
+            }
+            else if (key in prefixes) {
+                reasons.push(`a prefix used as a key in entry ${i}: "${key}"`);
+            }
+            else if (key in terms) {
+                checkValue(key, terms[key], value, terms);
+            }
+            else if (!unknown.includes(key)) {
+                unknown.push(key);
+            }
+        }
+    });
+    return done();
+}
+// --- the plain reading ----------------------------------------------------------
+/** a scope's attributes beside the entry's own: the classic flat shape.
+ * pluginURL goes to `plugins`.  A name written twice is an error rather
+ * than a silent override: the manifest can still be read apart through
+ * `parms`, but no consumer of the flat shape could tell the two apart */
+function flatten(out, scope, plugins, from) {
+    for (const [name, value] of Object.entries(scope)) {
+        if (name === "pluginURL") {
+            plugins.push(...asArray(value));
+        }
+        else if (name in out) {
+            throw new Error(`manifest: "${name}" is written twice in one entry (in ${from} and before); read the scopes apart through entry.parms`);
+        }
+        else {
+            out[name] = value;
+        }
+    }
+}
+/** the plain reading of a manifest: a list, `{"@context", entries}`, or one
+ * entry; scopes flattened, plugins collected.  For a document the frame
+ * check passes -- readJson is the front door, and settles x/xURL first */
+function entriesFromJson(doc, _options = {}) {
+    let entries;
+    let context = undefined;
+    if (Array.isArray(doc)) {
+        entries = doc;
+    }
+    else if (isMapping(doc)) {
+        if (hasGraph(doc))
+            throw new Error("manifest: a JSON-LD @graph document is not read plainly");
+        if ("entries" in doc) {
+            if (!Array.isArray(doc.entries))
+                throw new Error("manifest: `entries` must be a list");
+            entries = doc.entries;
+            context = doc["@context"];
+        }
+        else {
+            entries = [doc];
+        }
+    }
+    else {
+        throw new Error("manifest: expected a list of entries or a mapping with `entries`");
+    }
+    const prefixes = prefixesOf(context);
+    return entries.map(entry => {
+        if (!isMapping(entry))
+            throw new Error("manifest: an entry must be a mapping, not " + JSON.stringify(entry));
+        const flat = {};
+        const parms = {};
+        const plugins = [];
+        for (const [key, value] of Object.entries(entry)) {
+            const ns = parmsNamespace(key, prefixes);
+            if (ns !== null) {
+                if (!isMapping(value))
+                    throw new Error(`manifest: "${key}" must be a mapping of that vocabulary's attributes`);
+                parms[ns] = value;
+                flatten(flat, value, plugins, key);
+            }
+            else if (key === "plugins" || key === "pluginURL") {
+                plugins.push(...asArray(value));
+            }
+            else if (key in flat) {
+                throw new Error(`manifest: "${key}" is written twice in one entry`);
+            }
+            else {
+                flat[key] = value;
+            }
+        }
+        if (plugins.length)
+            flat.plugins = plugins;
+        if (Object.keys(parms).length)
+            flat.parms = parms;
+        return flat;
+    });
+}
+/** predicate IRI -> attribute name(s), from a JSON-LD context: a term's @id
+ * (compact IRIs expanded through the context's own prefixes), @type: @id
+ * marking the ...URL spelling, @container kept for lists and sets, and for
+ * an @type: @vocab term the @vocab its scoped context sets, in which its
+ * values are names */
+function vocabularyOf(context) {
+    const ctx = context && typeof context === "object" && "@context" in context ? context["@context"] : context;
+    const defs = Array.isArray(ctx)
+        ? Object.assign({}, ...ctx.filter((c) => c && typeof c === "object"))
+        : (ctx || {});
+    const prefixes = prefixesOf(defs);
+    const expand = (v) => {
+        const i = v.indexOf(":");
+        if (i > 0 && !v.slice(i + 1).startsWith("//")) {
+            const p = v.slice(0, i);
+            if (p in prefixes)
+                return prefixes[p] + v.slice(i + 1);
+        }
+        return v;
+    };
+    const vocab = new Map();
+    for (const [term, def] of Object.entries(defs)) {
+        if (term.startsWith("@"))
+            continue;
+        let iri, isId = false, container, names;
+        if (typeof def === "string") {
+            iri = expand(def);
+        }
+        else if (def && typeof def === "object") {
+            iri = expand(typeof def["@id"] === "string" ? def["@id"] : term);
+            isId = def["@type"] === "@id";
+            container = def["@container"];
+            if (def["@type"] === "@vocab" && isMapping(def["@context"]) && typeof def["@context"]["@vocab"] === "string")
+                names = def["@context"]["@vocab"];
+        }
+        else {
+            continue;
+        }
+        if (!isAbsolute(iri) || prefixes[term] === iri) // a prefix declaration names no attribute
+            continue;
+        const t = vocab.get(iri) || {};
+        if (isId)
+            t.url = term;
+        else
+            t.text = term;
+        if (container)
+            t.container = container;
+        if (names)
+            t.vocab = names;
+        vocab.set(iri, t);
+    }
+    return vocab;
+}
+const RDF = "http://www.w3.org/1999/02/22-rdf-syntax-ns#";
+const XSD = "http://www.w3.org/2001/XMLSchema#";
+function literalValue(term) {
+    const dt = term.datatype && term.datatype.value;
+    if (dt === XSD + "boolean")
+        return term.value === "true";
+    if ([XSD + "integer", XSD + "decimal", XSD + "double", XSD + "float", XSD + "int", XSD + "long"].includes(dt))
+        return Number(term.value);
+    return term.value;
+}
+/** a key's value, one or several */
+function put(obj, key, value) {
+    if (!(key in obj))
+        obj[key] = value;
+    else if (Array.isArray(obj[key]))
+        obj[key].push(value);
+    else
+        obj[key] = [obj[key], value];
+}
+/** quads in a list, asked the one way entriesFromGraph asks: a term or an
+ * IRI string per position, null for any.  What a JSON-LD processor's toRDF
+ * returns goes in as is */
+class QuadList {
+    constructor(quads) {
+        this.quads = quads;
+    }
+    getQuads(s, p, o) {
+        const matches = (want, have) => want === null || want === undefined
+            || (typeof want === "string" ? have.termType === "NamedNode" && have.value === want
+                : have.termType === want.termType && have.value === want.value);
+        return this.quads.filter(q => matches(s, q.subject) && matches(p, q.predicate) && matches(o, q.object));
+    }
+}
+exports.QuadList = QuadList;
+/** the entries an RDF graph of the manifest holds: the members of its
+ * entries list (or, failing a list, every node with a schema), each read
+ * back by predicate through the known top-level vocabularies and the parms
+ * convention */
+async function entriesFromGraph(store, options = {}) {
+    const vocab = vocabularyOf(options.context || exports.TopContext);
+    const iriOf = (key) => {
+        for (const [iri, t] of vocab)
+            if (t.text === key || t.url === key)
+                return iri;
+        return undefined;
+    };
+    const entriesIRI = iriOf("entries");
+    const pluginIRI = iriOf("pluginURL");
+    const manifestContextIRI = iriOf("manifestContext");
+    /** the vocabulary of a scope, for spelling its attributes: from `scopes`;
+     * else the context the graph names for the namespace, from the roll-up or
+     * fetched; else a known vocabulary with that namespace; else nothing (the
+     * heuristic) */
+    const scopeVocabs = new Map();
+    const scopeVocab = async (ns) => {
+        if (scopeVocabs.has(ns))
+            return scopeVocabs.get(ns);
+        let ctx = options.scopes && ns in options.scopes ? options.scopes[ns] : undefined;
+        if (ctx === undefined && manifestContextIRI) {
+            const named = store.getQuads(null, manifestContextIRI, null)
+                .filter((q) => q.subject.termType === "NamedNode" && q.subject.value === ns);
+            if (named.length) {
+                const url = named[0].object.value;
+                const known = knownContextURL(url);
+                if (known !== null)
+                    ctx = exports.KnownContexts[known];
+                else if (options.loadContext)
+                    try {
+                        ctx = await options.loadContext(url);
+                    }
+                    catch (e) {
+                        ctx = undefined;
+                    }
+            }
+        }
+        if (ctx === undefined) {
+            const v = exports.KnownVocabularies.find(v => v.namespace === ns);
+            if (v)
+                ctx = exports.KnownContexts[v.context];
+        }
+        const v = ctx === undefined || ctx === null ? null : vocabularyOf(ctx);
+        scopeVocabs.set(ns, v);
+        return v;
+    };
+    const quads = (s, p, o) => store.getQuads(s, p, o);
+    const listOf = (head) => {
+        const items = [];
+        let node = head;
+        while (node && !(node.termType === "NamedNode" && node.value === RDF + "nil")) {
+            const first = quads(node, RDF + "first", null);
+            if (!first.length)
+                break;
+            items.push(first[0].object);
+            const rest = quads(node, RDF + "rest", null);
+            node = rest.length ? rest[0].object : null;
+        }
+        return items;
+    };
+    /** the attribute a predicate is written as, for this object: the term's
+     * ...URL spelling for an IRI, its text spelling otherwise, whichever it has */
+    const keyFor = (t, object) => object.termType === "NamedNode" ? (t.url || t.text) : (t.text || t.url);
+    /** a literal as itself; an IRI as its string, or under an @type: @vocab
+     * term as its name in that vocabulary; a blank node as the mapping of its
+     * predicates, each spelled as a known term (a nested node: a member of
+     * the Test scope's prints) or left an IRI (staticVars' variables) */
+    const valueOf = (term, spelling, t) => {
+        if (term.termType === "Literal")
+            return literalValue(term);
+        if (term.termType === "BlankNode") {
+            const o = {};
+            for (const q of quads(term, null, null)) {
+                const known = spelling(q.predicate.value);
+                if (!known)
+                    put(o, q.predicate.value, valueOf(q.object, spelling));
+                else if (known.container === "@list")
+                    o[keyFor(known, q.object)] = listOf(q.object).map(m => valueOf(m, spelling, known));
+                else
+                    put(o, keyFor(known, q.object), valueOf(q.object, spelling, known));
+            }
+            return o;
+        }
+        if (t && t.vocab && term.value.startsWith(t.vocab))
+            return term.value.slice(t.vocab.length);
+        return term.value;
+    };
+    const core = p => vocab.get(p);
+    let nodes = [];
+    if (entriesIRI)
+        for (const q of quads(null, entriesIRI, null))
+            nodes.push(...listOf(q.object));
+    if (!nodes.length) {
+        const seen = new Set();
+        for (const iri of [iriOf("schema"), iriOf("schemaURL")])
+            if (iri)
+                for (const q of quads(null, iri, null)) {
+                    const k = q.subject.termType + " " + q.subject.value;
+                    if (!seen.has(k)) {
+                        seen.add(k);
+                        nodes.push(q.subject);
+                    }
+                }
+    }
+    const entries = [];
+    for (const node of nodes) {
+        const flat = {};
+        const parms = {};
+        const plugins = [];
+        if (node.termType === "NamedNode")
+            flat["@id"] = node.value;
+        for (const q of quads(node, null, null)) {
+            const p = q.predicate.value;
+            const t = vocab.get(p);
+            if (t) {
+                const key = keyFor(t, q.object);
+                if (t.container === "@list") {
+                    const items = listOf(q.object).map(m => valueOf(m, core, t));
+                    if (key === "pluginURL")
+                        plugins.push(...items);
+                    else
+                        flat[key] = items;
+                }
+                else if (key === "pluginURL") {
+                    plugins.push(q.object.value);
+                }
+                else {
+                    put(flat, key, valueOf(q.object, core, t));
+                }
+            }
+            else if (p.endsWith("parms") && q.object.termType === "BlankNode") {
+                const ns = p.slice(0, -"parms".length);
+                const scoped = await scopeVocab(ns);
+                const inScope = p2 => (scoped && scoped.get(p2)) || vocab.get(p2);
+                const scope = {};
+                for (const q2 of quads(q.object, null, null)) {
+                    const isIri = q2.object.termType === "NamedNode";
+                    if (q2.predicate.value === pluginIRI) {
+                        put(scope, "pluginURL", q2.object.value); // flatten() collects it
+                    }
+                    else {
+                        const known = inScope(q2.predicate.value);
+                        const local = q2.predicate.value.startsWith(ns) ? q2.predicate.value.slice(ns.length) : q2.predicate.value;
+                        const name = known ? keyFor(known, q2.object) : (isIri ? local + "URL" : local);
+                        if (known && known.container === "@list")
+                            scope[name] = listOf(q2.object).map(m => valueOf(m, inScope, known));
+                        else
+                            put(scope, name, valueOf(q2.object, inScope, known));
+                    }
+                }
+                parms[ns] = scope;
+                flatten(flat, scope, plugins, "<" + p + ">");
+            }
+            else {
+                put(flat, p, valueOf(q.object, core));
+            }
+        }
+        if (plugins.length)
+            flat.plugins = plugins;
+        if (Object.keys(parms).length)
+            flat.parms = parms;
+        entries.push(flat);
+    }
+    return entries;
+}
+// --- the JSON-LD reading --------------------------------------------------------
+/** the JSON-LD reading of a manifest: the processor expands it to RDF, the
+ * known contexts answered from the roll-up, and the entries are read back
+ * from the graph.  What any JSON-LD document of a manifest means, framed or
+ * not: an expanded or flattened one, one with other prefixes or contexts */
+async function entriesViaJsonLd(doc, options = {}) {
+    let jsonld = options.jsonld;
+    if (typeof jsonld === "function" && typeof jsonld.toRDF !== "function")
+        jsonld = await jsonld();
+    if (!jsonld || typeof jsonld.toRDF !== "function")
+        throw new Error("manifest: entriesViaJsonLd needs options.jsonld, a JSON-LD processor with toRDF");
+    const fallback = options.loadContext
+        ? async (url) => ({ contextUrl: null, documentUrl: url, document: await options.loadContext(url) })
+        : undefined;
+    const quads = await jsonld.toRDF(doc, { base: options.base, documentLoader: documentLoader(fallback) });
+    // the scopes the document binds itself, so their attributes spell back
+    // the way it wrote them
+    const scopes = Object.assign({}, options.scopes);
+    for (const [ns, { ref }] of Object.entries(boundScopes(isMapping(doc) ? doc["@context"] : undefined))) {
+        if (ns in scopes)
+            continue;
+        if (isMapping(ref)) {
+            scopes[ns] = ref;
+        }
+        else if (typeof ref === "string") {
+            const known = knownContextURL(ref, options.base);
+            if (known !== null)
+                scopes[ns] = exports.KnownContexts[known];
+            else if (options.loadContext)
+                try {
+                    scopes[ns] = await options.loadContext(resolve(ref, options.base) || ref);
+                }
+                catch (e) {
+                    // spelled by the heuristic
+                }
+        }
+    }
+    return entriesFromGraph(new QuadList(quads), Object.assign({}, options, { scopes }));
+}
+//# sourceMappingURL=shex-manifest.js.map
+
+/***/ },
+
+/***/ 8233
+(__unused_webpack_module, exports) {
+
+/*! js-yaml 5.4.2 https://github.com/nodeca/js-yaml @license MIT */
+Object.defineProperty(exports, Symbol.toStringTag, { value: "Module" });
+//#region src/tag.ts
+/**
+* Returned by a scalar resolver when the source does not match its tag.
+*
+* @category Tags
+*/
+var NOT_RESOLVED = Symbol("NOT_RESOLVED");
+/**
+* Create a normalized scalar tag definition.
+*
+* @category Tags
+*/
+function defineScalarTag(tagName, options) {
+	var _options$implicit, _options$matchByTagPr, _options$implicitFirs, _options$represent, _options$representTag;
+	return {
+		tagName,
+		nodeKind: "scalar",
+		implicit: (_options$implicit = options.implicit) !== null && _options$implicit !== void 0 ? _options$implicit : false,
+		matchByTagPrefix: (_options$matchByTagPr = options.matchByTagPrefix) !== null && _options$matchByTagPr !== void 0 ? _options$matchByTagPr : false,
+		implicitFirstChars: (_options$implicitFirs = options.implicitFirstChars) !== null && _options$implicitFirs !== void 0 ? _options$implicitFirs : null,
+		resolve: options.resolve,
+		identify: options.identify,
+		represent: (_options$represent = options.represent) !== null && _options$represent !== void 0 ? _options$represent : ((data) => String(data)),
+		representTagName: (_options$representTag = options.representTagName) !== null && _options$representTag !== void 0 ? _options$representTag : (() => tagName)
+	};
+}
+/**
+* Create a normalized sequence tag definition.
+*
+* @category Tags
+*/
+function defineSequenceTag(tagName, options) {
+	var _options$matchByTagPr2, _options$finalize, _options$represent2, _options$representTag2;
+	const carrierIsResult = options.finalize === void 0;
+	return {
+		tagName,
+		nodeKind: "sequence",
+		implicit: false,
+		matchByTagPrefix: (_options$matchByTagPr2 = options.matchByTagPrefix) !== null && _options$matchByTagPr2 !== void 0 ? _options$matchByTagPr2 : false,
+		create: options.create,
+		addItem: options.addItem,
+		finalize: (_options$finalize = options.finalize) !== null && _options$finalize !== void 0 ? _options$finalize : ((carrier) => carrier),
+		carrierIsResult,
+		identify: options.identify,
+		represent: (_options$represent2 = options.represent) !== null && _options$represent2 !== void 0 ? _options$represent2 : ((data) => data),
+		representTagName: (_options$representTag2 = options.representTagName) !== null && _options$representTag2 !== void 0 ? _options$representTag2 : (() => tagName)
+	};
+}
+/**
+* Create a normalized mapping tag definition.
+*
+* @category Tags
+*/
+function defineMappingTag(tagName, options) {
+	var _options$matchByTagPr3, _options$finalize2, _options$represent3, _options$representTag3;
+	const carrierIsResult = options.finalize === void 0;
+	return {
+		tagName,
+		nodeKind: "mapping",
+		implicit: false,
+		matchByTagPrefix: (_options$matchByTagPr3 = options.matchByTagPrefix) !== null && _options$matchByTagPr3 !== void 0 ? _options$matchByTagPr3 : false,
+		create: options.create,
+		addPair: options.addPair,
+		has: options.has,
+		keys: options.keys,
+		get: options.get,
+		finalize: (_options$finalize2 = options.finalize) !== null && _options$finalize2 !== void 0 ? _options$finalize2 : ((carrier) => carrier),
+		carrierIsResult,
+		identify: options.identify,
+		represent: (_options$represent3 = options.represent) !== null && _options$represent3 !== void 0 ? _options$represent3 : ((data) => data),
+		representTagName: (_options$representTag3 = options.representTagName) !== null && _options$representTag3 !== void 0 ? _options$representTag3 : (() => tagName)
+	};
+}
+//#endregion
+//#region src/tag/scalar/str.ts
+/** @category Tags */
+var strTag = defineScalarTag("tag:yaml.org,2002:str", {
+	resolve: (source) => source,
+	identify: (data) => typeof data === "string"
+});
+//#endregion
+//#region src/tag/scalar/null_core.ts
+var NULL_VALUES$1 = [
+	"",
+	"~",
+	"null",
+	"Null",
+	"NULL"
+];
+/** @category Tags */
+var nullCoreTag = defineScalarTag("tag:yaml.org,2002:null", {
+	implicit: true,
+	implicitFirstChars: [
+		"",
+		"~",
+		"n",
+		"N"
+	],
+	resolve: (source) => {
+		if (NULL_VALUES$1.indexOf(source) !== -1) return null;
+		return NOT_RESOLVED;
+	},
+	identify: (object) => object === null,
+	represent: () => "null"
+});
+//#endregion
+//#region src/tag/scalar/null_json.ts
+/** @category Tags */
+var nullJsonTag = defineScalarTag("tag:yaml.org,2002:null", {
+	implicit: true,
+	implicitFirstChars: ["n"],
+	resolve: (source, isExplicit) => {
+		if (source === "null" || isExplicit && source === "") return null;
+		return NOT_RESOLVED;
+	},
+	identify: (object) => object === null,
+	represent: () => "null"
+});
+//#endregion
+//#region src/tag/scalar/null_yaml11.ts
+var NULL_VALUES = [
+	"",
+	"~",
+	"null",
+	"Null",
+	"NULL"
+];
+/** @category Tags */
+var nullYaml11Tag = defineScalarTag("tag:yaml.org,2002:null", {
+	implicit: true,
+	implicitFirstChars: [
+		"",
+		"~",
+		"n",
+		"N"
+	],
+	resolve: (source) => {
+		if (NULL_VALUES.indexOf(source) !== -1) return null;
+		return NOT_RESOLVED;
+	},
+	identify: (object) => object === null,
+	represent: () => "null"
+});
+//#endregion
+//#region src/tag/scalar/bool_core.ts
+var TRUE_VALUES$2 = [
+	"true",
+	"True",
+	"TRUE"
+];
+var FALSE_VALUES$2 = [
+	"false",
+	"False",
+	"FALSE"
+];
+/** @category Tags */
+var boolCoreTag = defineScalarTag("tag:yaml.org,2002:bool", {
+	implicit: true,
+	implicitFirstChars: [
+		"t",
+		"T",
+		"f",
+		"F"
+	],
+	resolve: (source) => {
+		if (TRUE_VALUES$2.indexOf(source) !== -1) return true;
+		if (FALSE_VALUES$2.indexOf(source) !== -1) return false;
+		return NOT_RESOLVED;
+	},
+	identify: (object) => Object.prototype.toString.call(object) === "[object Boolean]",
+	represent: (object) => object ? "true" : "false"
+});
+//#endregion
+//#region src/tag/scalar/bool_json.ts
+var TRUE_VALUES$1 = ["true"];
+var FALSE_VALUES$1 = ["false"];
+/** @category Tags */
+var boolJsonTag = defineScalarTag("tag:yaml.org,2002:bool", {
+	implicit: true,
+	implicitFirstChars: ["t", "f"],
+	resolve: (source) => {
+		if (TRUE_VALUES$1.indexOf(source) !== -1) return true;
+		if (FALSE_VALUES$1.indexOf(source) !== -1) return false;
+		return NOT_RESOLVED;
+	},
+	identify: (object) => Object.prototype.toString.call(object) === "[object Boolean]",
+	represent: (object) => object ? "true" : "false"
+});
+//#endregion
+//#region src/tag/scalar/bool_yaml11.ts
+var TRUE_VALUES = [
+	"true",
+	"True",
+	"TRUE",
+	"y",
+	"Y",
+	"yes",
+	"Yes",
+	"YES",
+	"on",
+	"On",
+	"ON"
+];
+var FALSE_VALUES = [
+	"false",
+	"False",
+	"FALSE",
+	"n",
+	"N",
+	"no",
+	"No",
+	"NO",
+	"off",
+	"Off",
+	"OFF"
+];
+/** @category Tags */
+var boolYaml11Tag = defineScalarTag("tag:yaml.org,2002:bool", {
+	implicit: true,
+	implicitFirstChars: [
+		"y",
+		"Y",
+		"n",
+		"N",
+		"t",
+		"T",
+		"f",
+		"F",
+		"o",
+		"O"
+	],
+	resolve: (source) => {
+		if (TRUE_VALUES.indexOf(source) !== -1) return true;
+		if (FALSE_VALUES.indexOf(source) !== -1) return false;
+		return NOT_RESOLVED;
+	},
+	identify: (object) => Object.prototype.toString.call(object) === "[object Boolean]",
+	represent: (object) => object ? "true" : "false"
+});
+//#endregion
+//#region src/tag/scalar/int_core.ts
+var YAML_INTEGER_IMPLICIT_PATTERN$1 = /* @__PURE__ */ new RegExp("^(?:0o[0-7]+|0x[0-9a-fA-F]+|[-+]?[0-9]+)$");
+var YAML_INTEGER_EXPLICIT_PATTERN$1 = /* @__PURE__ */ new RegExp("^(?:[-+]?0b[0-1]+|[-+]?0o[0-7]+|[-+]?0x[0-9a-fA-F]+|[-+]?[0-9]+)$");
+function parseYamlInteger$2(source) {
+	let value = source;
+	let sign = 1;
+	if (value[0] === "-" || value[0] === "+") {
+		if (value[0] === "-") sign = -1;
+		value = value.slice(1);
+	}
+	if (value.startsWith("0b")) return sign * parseInt(value.slice(2), 2);
+	if (value.startsWith("0o")) return sign * parseInt(value.slice(2), 8);
+	if (value.startsWith("0x")) return sign * parseInt(value.slice(2), 16);
+	return sign * parseInt(value, 10);
+}
+function resolveYamlInteger$2(source, isExplicit) {
+	if (isExplicit) {
+		if (!YAML_INTEGER_EXPLICIT_PATTERN$1.test(source)) return NOT_RESOLVED;
+	} else if (!YAML_INTEGER_IMPLICIT_PATTERN$1.test(source)) return NOT_RESOLVED;
+	const result = parseYamlInteger$2(source);
+	return Number.isFinite(result) ? result : NOT_RESOLVED;
+}
+/** @category Tags */
+var intCoreTag = defineScalarTag("tag:yaml.org,2002:int", {
+	implicit: true,
+	implicitFirstChars: [
+		"-",
+		"+",
+		..."0123456789"
+	],
+	resolve: resolveYamlInteger$2,
+	identify: (object) => Number.isInteger(object) && !Object.is(object, -0) && object.toString(10).indexOf("e") < 0,
+	represent: (object) => object.toString(10)
+});
+//#endregion
+//#region src/tag/scalar/int_json.ts
+var YAML_INTEGER_IMPLICIT_PATTERN = /* @__PURE__ */ new RegExp("^-?(?:0|[1-9][0-9]*)$");
+var YAML_INTEGER_EXPLICIT_PATTERN = /* @__PURE__ */ new RegExp("^(?:[-+]?0b[0-1]+|[-+]?0o[0-7]+|[-+]?0x[0-9a-fA-F]+|[-+]?[0-9]+)$");
+function parseYamlInteger$1(source) {
+	let value = source;
+	let sign = 1;
+	if (value[0] === "-" || value[0] === "+") {
+		if (value[0] === "-") sign = -1;
+		value = value.slice(1);
+	}
+	if (value.startsWith("0b")) return sign * parseInt(value.slice(2), 2);
+	if (value.startsWith("0o")) return sign * parseInt(value.slice(2), 8);
+	if (value.startsWith("0x")) return sign * parseInt(value.slice(2), 16);
+	return sign * parseInt(value, 10);
+}
+function resolveYamlInteger$1(source, isExplicit) {
+	if (isExplicit) {
+		if (!YAML_INTEGER_EXPLICIT_PATTERN.test(source)) return NOT_RESOLVED;
+	} else if (!YAML_INTEGER_IMPLICIT_PATTERN.test(source)) return NOT_RESOLVED;
+	const result = parseYamlInteger$1(source);
+	return Number.isFinite(result) ? result : NOT_RESOLVED;
+}
+/** @category Tags */
+var intJsonTag = defineScalarTag("tag:yaml.org,2002:int", {
+	implicit: true,
+	implicitFirstChars: ["-", ..."0123456789"],
+	resolve: resolveYamlInteger$1,
+	identify: (object) => Number.isInteger(object) && !Object.is(object, -0) && object.toString(10).indexOf("e") < 0,
+	represent: (object) => object.toString(10)
+});
+//#endregion
+//#region src/tag/scalar/int_yaml11.ts
+var YAML_INTEGER_PATTERN = /* @__PURE__ */ new RegExp("^(?:[-+]?0b[0-1_]+|[-+]?0[0-7_]+|[-+]?0x[0-9a-fA-F_]+|[-+]?[0-9][0-9_]*(?::[0-5]?[0-9])+|[-+]?(?:0|[1-9][0-9_]*))$");
+function parseYamlInteger(source) {
+	let value = source.replace(/_/g, "");
+	let sign = 1;
+	if (value[0] === "-" || value[0] === "+") {
+		if (value[0] === "-") sign = -1;
+		value = value.slice(1);
+	}
+	if (value.startsWith("0b")) return sign * parseInt(value.slice(2), 2);
+	if (value.startsWith("0x")) return sign * parseInt(value.slice(2), 16);
+	if (value.includes(":")) {
+		let result = 0;
+		for (const part of value.split(":")) result = result * 60 + Number(part);
+		return sign * result;
+	}
+	if (value !== "0" && value[0] === "0") return sign * parseInt(value, 8);
+	return sign * parseInt(value, 10);
+}
+function resolveYamlInteger(source) {
+	if (!YAML_INTEGER_PATTERN.test(source)) return NOT_RESOLVED;
+	const result = parseYamlInteger(source);
+	return Number.isFinite(result) ? result : NOT_RESOLVED;
+}
+/** @category Tags */
+var intYaml11Tag = defineScalarTag("tag:yaml.org,2002:int", {
+	implicit: true,
+	implicitFirstChars: [
+		"-",
+		"+",
+		..."0123456789"
+	],
+	resolve: resolveYamlInteger,
+	identify: (object) => Number.isInteger(object) && !Object.is(object, -0) && object.toString(10).indexOf("e") < 0,
+	represent: (object) => object.toString(10)
+});
+//#endregion
+//#region src/tag/scalar/float_core.ts
+var YAML_FLOAT_PATTERN$1 = /* @__PURE__ */ new RegExp("^(?:[-+]?[0-9]+(?:\\.[0-9]*)?(?:[eE][-+]?[0-9]+)?|[-+]?\\.[0-9]+(?:[eE][-+]?[0-9]+)?|[-+]?\\.(?:inf|Inf|INF)|\\.(?:nan|NaN|NAN))$");
+var YAML_FLOAT_SPECIAL_PATTERN$1 = /* @__PURE__ */ new RegExp("^(?:[-+]?\\.(?:inf|Inf|INF)|\\.(?:nan|NaN|NAN))$");
+function resolveYamlFloat$2(source) {
+	if (!YAML_FLOAT_PATTERN$1.test(source)) return NOT_RESOLVED;
+	let value = source.toLowerCase();
+	const sign = value[0] === "-" ? -1 : 1;
+	if ("+-".includes(value[0])) value = value.slice(1);
+	if (value === ".inf") return sign === 1 ? Number.POSITIVE_INFINITY : Number.NEGATIVE_INFINITY;
+	if (value === ".nan") return NaN;
+	const result = sign * parseFloat(value);
+	if (Number.isFinite(result) || YAML_FLOAT_SPECIAL_PATTERN$1.test(source)) return result;
+	return NOT_RESOLVED;
+}
+function representYamlFloat$2(object) {
+	if (isNaN(object)) return ".nan";
+	if (object === Number.POSITIVE_INFINITY) return ".inf";
+	if (object === Number.NEGATIVE_INFINITY) return "-.inf";
+	if (Object.is(object, -0)) return "-0.0";
+	const result = object.toString(10);
+	return /^[-+]?[0-9]+e/.test(result) ? result.replace("e", ".e") : result;
+}
+/** @category Tags */
+var floatCoreTag = defineScalarTag("tag:yaml.org,2002:float", {
+	implicit: true,
+	implicitFirstChars: [
+		"-",
+		"+",
+		".",
+		..."0123456789"
+	],
+	resolve: resolveYamlFloat$2,
+	identify: (object) => typeof object === "number" && (!Number.isInteger(object) || Object.is(object, -0) || object.toString(10).indexOf("e") >= 0),
+	represent: representYamlFloat$2
+});
+//#endregion
+//#region src/tag/scalar/float_json.ts
+var YAML_FLOAT_IMPLICIT_PATTERN = /* @__PURE__ */ new RegExp("^-?(?:0|[1-9][0-9]*)(?:\\.[0-9]*)?(?:[eE][-+]?[0-9]+)?$");
+var YAML_FLOAT_EXPLICIT_PATTERN = /* @__PURE__ */ new RegExp("^(?:[-+]?[0-9]+(?:\\.[0-9]*)?(?:[eE][-+]?[0-9]+)?|[-+]?\\.[0-9]+(?:[eE][-+]?[0-9]+)?|[-+]?\\.(?:inf|Inf|INF)|\\.(?:nan|NaN|NAN))$");
+function resolveYamlFloat$1(source, isExplicit) {
+	if (isExplicit) {
+		if (!YAML_FLOAT_EXPLICIT_PATTERN.test(source)) return NOT_RESOLVED;
+		let value = source.toLowerCase();
+		const sign = value[0] === "-" ? -1 : 1;
+		if ("+-".includes(value[0])) value = value.slice(1);
+		if (value === ".inf") return sign === 1 ? Number.POSITIVE_INFINITY : Number.NEGATIVE_INFINITY;
+		if (value === ".nan") return NaN;
+		const result = sign * parseFloat(value);
+		return Number.isFinite(result) ? result : NOT_RESOLVED;
+	}
+	if (!YAML_FLOAT_IMPLICIT_PATTERN.test(source)) return NOT_RESOLVED;
+	const result = Number(source);
+	if (Number.isFinite(result)) return result;
+	return NOT_RESOLVED;
+}
+function representYamlFloat$1(object) {
+	if (isNaN(object)) return ".nan";
+	if (object === Number.POSITIVE_INFINITY) return ".inf";
+	if (object === Number.NEGATIVE_INFINITY) return "-.inf";
+	if (Object.is(object, -0)) return "-0.0";
+	const result = object.toString(10);
+	return /^[-+]?[0-9]+e/.test(result) ? result.replace("e", ".e") : result;
+}
+/** @category Tags */
+var floatJsonTag = defineScalarTag("tag:yaml.org,2002:float", {
+	implicit: true,
+	implicitFirstChars: ["-", ..."0123456789"],
+	resolve: resolveYamlFloat$1,
+	identify: (object) => typeof object === "number" && (!Number.isInteger(object) || Object.is(object, -0) || object.toString(10).indexOf("e") >= 0),
+	represent: representYamlFloat$1
+});
+//#endregion
+//#region src/tag/scalar/float_yaml11.ts
+var YAML_FLOAT_PATTERN = /* @__PURE__ */ new RegExp("^(?:[-+]?(?:(?:[0-9][0-9_]*)?\\.[0-9_]*)(?:[eE][-+][0-9]+)?|[-+]?[0-9][0-9_]*(?::[0-5]?[0-9])+\\.[0-9_]*|[-+]?\\.(?:inf|Inf|INF)|\\.(?:nan|NaN|NAN))$");
+var YAML_FLOAT_SPECIAL_PATTERN = /* @__PURE__ */ new RegExp("^(?:[-+]?\\.(?:inf|Inf|INF)|\\.(?:nan|NaN|NAN))$");
+function resolveYamlFloat(source) {
+	if (!YAML_FLOAT_PATTERN.test(source)) return NOT_RESOLVED;
+	let value = source.toLowerCase().replace(/_/g, "");
+	const sign = value[0] === "-" ? -1 : 1;
+	if ("+-".includes(value[0])) value = value.slice(1);
+	if (value === ".inf") return sign === 1 ? Number.POSITIVE_INFINITY : Number.NEGATIVE_INFINITY;
+	if (value === ".nan") return NaN;
+	let result = 0;
+	if (value.includes(":")) {
+		for (const part of value.split(":")) result = result * 60 + Number(part);
+		result *= sign;
+	} else result = sign * parseFloat(value);
+	if (Number.isFinite(result) || YAML_FLOAT_SPECIAL_PATTERN.test(source)) return result;
+	return NOT_RESOLVED;
+}
+function representYamlFloat(object) {
+	if (isNaN(object)) return ".nan";
+	if (object === Number.POSITIVE_INFINITY) return ".inf";
+	if (object === Number.NEGATIVE_INFINITY) return "-.inf";
+	if (Object.is(object, -0)) return "-0.0";
+	const result = object.toString(10);
+	return /^[-+]?[0-9]+e/.test(result) ? result.replace("e", ".e") : result;
+}
+/** @category Tags */
+var floatYaml11Tag = defineScalarTag("tag:yaml.org,2002:float", {
+	implicit: true,
+	implicitFirstChars: [
+		"-",
+		"+",
+		".",
+		..."0123456789"
+	],
+	resolve: resolveYamlFloat,
+	identify: (object) => typeof object === "number" && (!Number.isInteger(object) || Object.is(object, -0) || object.toString(10).indexOf("e") >= 0),
+	represent: representYamlFloat
+});
+//#endregion
+//#region src/tag/scalar/merge.ts
+/**
+* Enables merge keys in {@link CORE_SCHEMA} when added with
+* {@link Schema.withTags}.
+*
+* @category Tags
+*/
+var mergeTag = defineScalarTag("tag:yaml.org,2002:merge", {
+	implicit: true,
+	implicitFirstChars: ["<"],
+	resolve: (source, isExplicit) => {
+		if (source === "<<" || isExplicit && source === "") return "<<";
+		return NOT_RESOLVED;
+	},
+	identify: () => false
+});
+//#endregion
+//#region src/tag/scalar/binary.ts
+var BASE64_PATTERN = /^[A-Za-z0-9+/]*={0,2}$/;
+function resolveYamlBinary(source) {
+	const input = source.replace(/\s/g, "");
+	if (input.length % 4 !== 0 || !BASE64_PATTERN.test(input)) return NOT_RESOLVED;
+	const binary = atob(input);
+	const result = new Uint8Array(binary.length);
+	for (let index = 0; index < binary.length; index++) result[index] = binary.charCodeAt(index);
+	return result;
+}
+function representYamlBinary(object) {
+	let binary = "";
+	for (let index = 0; index < object.length; index++) binary += String.fromCharCode(object[index]);
+	return btoa(binary);
+}
+/**
+* The `!!binary` tag, represented as a `Uint8Array`.
+*
+* @category Tags
+*/
+var binaryTag = defineScalarTag("tag:yaml.org,2002:binary", {
+	resolve: resolveYamlBinary,
+	identify: (object) => Object.prototype.toString.call(object) === "[object Uint8Array]",
+	represent: representYamlBinary
+});
+//#endregion
+//#region src/tag/scalar/timestamp.ts
+var YAML_DATE_REGEXP = /* @__PURE__ */ new RegExp("^([0-9][0-9][0-9][0-9])-([0-9][0-9])-([0-9][0-9])$");
+var YAML_TIMESTAMP_REGEXP = /* @__PURE__ */ new RegExp("^([0-9][0-9][0-9][0-9])-([0-9][0-9]?)-([0-9][0-9]?)(?:[Tt]|[ \\t]+)([0-9][0-9]?):([0-9][0-9]):([0-9][0-9])(?:\\.([0-9]*))?(?:[ \\t]*(Z|([-+])([0-9][0-9]?)(?::([0-9][0-9]))?))?$");
+function makeUtcDate(year, month, day, hour = 0, minute = 0, second = 0, fraction = 0) {
+	const date = new Date(Date.UTC(year, month, day, hour, minute, second, fraction));
+	date.setUTCFullYear(year, month, day);
+	return date;
+}
+function resolveYamlTimestamp(source) {
+	let match = YAML_DATE_REGEXP.exec(source);
+	if (match === null) match = YAML_TIMESTAMP_REGEXP.exec(source);
+	if (match === null) return NOT_RESOLVED;
+	const year = +match[1];
+	const month = +match[2] - 1;
+	const day = +match[3];
+	if (!match[4]) {
+		const date = makeUtcDate(year, month, day);
+		if (date.getUTCFullYear() !== year || date.getUTCMonth() !== month || date.getUTCDate() !== day) return NOT_RESOLVED;
+		return date;
+	}
+	const hour = +match[4];
+	const minute = +match[5];
+	const second = +match[6];
+	let fraction = 0;
+	if (hour > 23 || minute > 59 || second > 59) return NOT_RESOLVED;
+	if (match[7]) {
+		let value = match[7].slice(0, 3);
+		while (value.length < 3) value += "0";
+		fraction = +value;
+	}
+	const date = makeUtcDate(year, month, day, hour, minute, second, fraction);
+	if (date.getUTCFullYear() !== year || date.getUTCMonth() !== month || date.getUTCDate() !== day) return NOT_RESOLVED;
+	if (match[9]) {
+		const offsetHour = +match[10];
+		const offsetMinute = +(match[11] || 0);
+		if (offsetHour > 23 || offsetMinute > 59) return NOT_RESOLVED;
+		const offset = (offsetHour * 60 + offsetMinute) * 6e4;
+		date.setTime(date.getTime() - (match[9] === "-" ? -offset : offset));
+	}
+	return date;
+}
+/**
+* The YAML 1.1 `!!timestamp` tag, represented as a JavaScript `Date`.
+*
+* @category Tags
+*/
+var timestampTag = defineScalarTag("tag:yaml.org,2002:timestamp", {
+	implicit: true,
+	implicitFirstChars: [..."0123456789"],
+	resolve: resolveYamlTimestamp,
+	identify: (object) => object instanceof Date,
+	represent: (object) => object.toISOString()
+});
+//#endregion
+//#region src/tag/sequence/seq.ts
+/** @category Tags */
+var seqTag = defineSequenceTag("tag:yaml.org,2002:seq", {
+	create: () => [],
+	addItem: (container, item) => {
+		container.push(item);
+	},
+	identify: Array.isArray
+});
+//#endregion
+//#region src/common/object.ts
+function isPlainObject(data) {
+	if (data === null || typeof data !== "object" || Array.isArray(data)) return false;
+	const prototype = Object.getPrototypeOf(data);
+	return prototype === null || prototype === Object.prototype;
+}
+function pick(object, keys) {
+	const result = {};
+	for (const key of keys) if (object[key] !== void 0) result[key] = object[key];
+	return result;
+}
+//#endregion
+//#region src/tag/sequence/omap.ts
+/**
+* Provided only for YAML 1.1 compatibility and supported by the loader only.
+* JavaScript has no dedicated class to represent this type, so it cannot be
+* identified and dumped.
+*
+* ```yaml
+* !!omap
+*   - one: 1
+*   - two: 2
+* ```
+*
+* is loaded as
+*
+* ```javascript
+* [
+*   { one: 1 },
+*   { two: 2 }
+* ]
+* ```
+*
+* @category Tags
+*/
+var omapTag = defineSequenceTag("tag:yaml.org,2002:omap", {
+	create: () => ({
+		list: [],
+		seen: /* @__PURE__ */ new Set()
+	}),
+	addItem: (carrier, item) => {
+		let key;
+		if (item instanceof Map) {
+			if (item.size !== 1) return "cannot resolve an ordered map item";
+			key = item.keys().next().value;
+		} else if (isPlainObject(item)) {
+			const itemKeys = Object.keys(item);
+			if (itemKeys.length !== 1) return "cannot resolve an ordered map item";
+			key = itemKeys[0];
+		} else return "cannot resolve an ordered map item";
+		if (carrier.seen.has(key)) return "duplicate key in ordered map";
+		carrier.seen.add(key);
+		carrier.list.push(item);
+		return "";
+	},
+	finalize: (carrier) => carrier.list,
+	identify: () => false
+});
+//#endregion
+//#region src/tag/sequence/pairs.ts
+/**
+* Provided only for YAML 1.1 compatibility and supported by the loader only.
+* JavaScript has no dedicated class to represent this type, so it cannot be
+* identified and dumped.
+*
+* ```yaml
+* !!pairs
+*   - one: 1
+*   - two: 2
+* ```
+*
+* is loaded as
+*
+* ```javascript
+* [
+*   ['one', 1],
+*   ['two', 2]
+* ]
+* ```
+*
+* @category Tags
+*/
+var pairsTag = defineSequenceTag("tag:yaml.org,2002:pairs", {
+	create: () => [],
+	addItem: (container, item) => {
+		if (item instanceof Map) {
+			if (item.size !== 1) return "cannot resolve a pairs item";
+			container.push(item.entries().next().value);
+			return "";
+		}
+		if (Object.prototype.toString.call(item) !== "[object Object]") return "cannot resolve a pairs item";
+		const object = item;
+		const keys = Object.keys(object);
+		if (keys.length !== 1) return "cannot resolve a pairs item";
+		container.push([keys[0], object[keys[0]]]);
+		return "";
+	},
+	identify: () => false
+});
+//#endregion
+//#region src/tag/mapping/map.ts
+/**
+* This is the default mapping implementation. It uses `{}` objects and has only
+* partial functionality due to language limitations. This choice was made
+* because users expect to get JavaScript objects, and it was left unchanged to
+* avoid too many breaking changes in the v5 release.
+*
+* Side effects:
+*
+* - `Object.hasOwn()` checks or `for...of` loops are required for safe use (to
+*   avoid falling through to prototypes).
+* - Only scalar string keys are supported properly.
+* - Other scalar keys, such as `null` and numbers, are converted to strings.
+*   This is historical behaviour, and it can cause side effects such as
+*   problems with `!!merge`.
+*
+* Note that non-string scalar keys may be deprecated in future versions.
+*
+* Ideally, use {@link realMapTag} instead.
+*
+* @category Tags
+*/
+var mapTag = defineMappingTag("tag:yaml.org,2002:map", {
+	create: () => ({}),
+	identify: isPlainObject,
+	represent: (o) => {
+		const map = /* @__PURE__ */ new Map();
+		for (const key of Object.keys(o)) map.set(key, o[key]);
+		return map;
+	},
+	addPair: (container, key, value) => {
+		if (key !== null && typeof key === "object") return "object-based map does not support complex keys";
+		const normalizedKey = String(key);
+		if (normalizedKey === "__proto__") Object.defineProperty(container, normalizedKey, {
+			value,
+			enumerable: true,
+			configurable: true,
+			writable: true
+		});
+		else container[normalizedKey] = value;
+		return "";
+	},
+	has: (container, key) => {
+		if (key !== null && typeof key === "object") return false;
+		return Object.prototype.hasOwnProperty.call(container, String(key));
+	},
+	keys: (container) => Object.keys(container),
+	get: (container, key) => {
+		const normalizedKey = String(key);
+		if (!Object.prototype.hasOwnProperty.call(container, normalizedKey)) return null;
+		return container[normalizedKey];
+	}
+});
+//#endregion
+//#region src/tag/mapping/set.ts
+/**
+* The YAML 1.1 `!!set` tag, represented as a JavaScript `Set`.
+*
+* @category Tags
+*/
+var setTag = defineMappingTag("tag:yaml.org,2002:set", {
+	create: () => /* @__PURE__ */ new Set(),
+	identify: (data) => data instanceof Set,
+	represent: (data) => {
+		const map = /* @__PURE__ */ new Map();
+		for (const key of data) map.set(key, null);
+		return map;
+	},
+	addPair: (container, key, value) => {
+		if (value !== null) return "cannot resolve a set item";
+		container.add(key);
+		return "";
+	},
+	has: (container, key) => container.has(key),
+	keys: (container) => container.keys(),
+	get: () => null
+});
+//#endregion
+//#region \0@oxc-project+runtime@0.137.0/helpers/esm/typeof.js
+function _typeof(o) {
+	"@babel/helpers - typeof";
+	return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function(o) {
+		return typeof o;
+	} : function(o) {
+		return o && "function" == typeof Symbol && o.constructor === Symbol && o !== Symbol.prototype ? "symbol" : typeof o;
+	}, _typeof(o);
+}
+//#endregion
+//#region \0@oxc-project+runtime@0.137.0/helpers/esm/toPrimitive.js
+function toPrimitive(t, r) {
+	if ("object" != _typeof(t) || !t) return t;
+	var e = t[Symbol.toPrimitive];
+	if (void 0 !== e) {
+		var i = e.call(t, r || "default");
+		if ("object" != _typeof(i)) return i;
+		throw new TypeError("@@toPrimitive must return a primitive value.");
+	}
+	return ("string" === r ? String : Number)(t);
+}
+//#endregion
+//#region \0@oxc-project+runtime@0.137.0/helpers/esm/toPropertyKey.js
+function toPropertyKey(t) {
+	var i = toPrimitive(t, "string");
+	return "symbol" == _typeof(i) ? i : i + "";
+}
+//#endregion
+//#region \0@oxc-project+runtime@0.137.0/helpers/esm/defineProperty.js
+function _defineProperty(e, r, t) {
+	return (r = toPropertyKey(r)) in e ? Object.defineProperty(e, r, {
+		value: t,
+		enumerable: !0,
+		configurable: !0,
+		writable: !0
+	}) : e[r] = t, e;
+}
+//#endregion
+//#region \0@oxc-project+runtime@0.137.0/helpers/esm/objectSpread2.js
+function ownKeys(e, r) {
+	var t = Object.keys(e);
+	if (Object.getOwnPropertySymbols) {
+		var o = Object.getOwnPropertySymbols(e);
+		r && (o = o.filter(function(r) {
+			return Object.getOwnPropertyDescriptor(e, r).enumerable;
+		})), t.push.apply(t, o);
+	}
+	return t;
+}
+function _objectSpread2(e) {
+	for (var r = 1; r < arguments.length; r++) {
+		var t = null != arguments[r] ? arguments[r] : {};
+		r % 2 ? ownKeys(Object(t), !0).forEach(function(r) {
+			_defineProperty(e, r, t[r]);
+		}) : Object.getOwnPropertyDescriptors ? Object.defineProperties(e, Object.getOwnPropertyDescriptors(t)) : ownKeys(Object(t)).forEach(function(r) {
+			Object.defineProperty(e, r, Object.getOwnPropertyDescriptor(t, r));
+		});
+	}
+	return e;
+}
+//#endregion
+//#region src/schema.ts
+function createTagDefinitionMap() {
+	return {
+		scalar: Object.create(null),
+		sequence: Object.create(null),
+		mapping: Object.create(null)
+	};
+}
+function createTagDefinitionListMap() {
+	return {
+		scalar: [],
+		sequence: [],
+		mapping: []
+	};
+}
+function compileTags(tags) {
+	const result = [];
+	for (const tag of tags) {
+		let index = result.length;
+		for (let previousIndex = 0; previousIndex < result.length; previousIndex++) {
+			const previous = result[previousIndex];
+			if (previous.nodeKind === tag.nodeKind && previous.tagName === tag.tagName && previous.matchByTagPrefix === tag.matchByTagPrefix) {
+				index = previousIndex;
+				break;
+			}
+		}
+		result[index] = tag;
+	}
+	return result;
+}
+/**
+* Controls tag resolution when loading and type selection when dumping.
+*
+* @category Schemas
+*/
+var Schema = class Schema {
+	constructor(tags) {
+		_defineProperty(this, "tags", void 0);
+		_defineProperty(
+			this,
+			/** @internal */
+			"implicitScalarTags",
+			void 0
+		);
+		_defineProperty(
+			this,
+			/**
+			* Dispatch implicit scalar resolvers by `source.charAt(0)`. Each bucket holds
+			* the resolvers that may match that key, in schema order; a key absent from
+			* the map uses
+			* {@link Schema.implicitScalarAnyFirstChar}
+			* (resolvers that declared no first-char constraint, so they apply to any
+			* first character).
+			*/
+			"implicitScalarByFirstChar",
+			void 0
+		);
+		_defineProperty(this, "implicitScalarAnyFirstChar", void 0);
+		_defineProperty(
+			this,
+			/**
+			* The default scalar tag (`!!str`), resolved once so the composer's fallback
+			* for unresolved plain scalars avoids a keyed lookup per scalar.
+			*
+			* @internal
+			*/
+			"defaultScalarTag",
+			void 0
+		);
+		_defineProperty(
+			this,
+			/**
+			* The default container tags (`!!seq` / `!!map`), used by the dumper: when a
+			* value is identified by its default tag, the tag is implicit and not
+			* printed. Undefined if the schema does not define them (then such values
+			* can't be dumped).
+			*
+			* @internal
+			*/
+			"defaultSequenceTag",
+			void 0
+		);
+		_defineProperty(
+			this,
+			/** @internal */
+			"defaultMappingTag",
+			void 0
+		);
+		_defineProperty(this, "exact", void 0);
+		_defineProperty(this, "prefix", void 0);
+		const compiledTags = compileTags(tags);
+		const implicitScalarTags = [];
+		const exact = createTagDefinitionMap();
+		const prefix = createTagDefinitionListMap();
+		for (const tag of compiledTags) {
+			if (tag.nodeKind === "scalar" && tag.implicit) {
+				if (tag.matchByTagPrefix) throw new Error("Implicit scalar tags cannot match by tag prefix");
+				implicitScalarTags.push(tag);
+			}
+			switch (tag.nodeKind) {
+				case "scalar":
+					if (tag.matchByTagPrefix) prefix.scalar.push(tag);
+					else exact.scalar[tag.tagName] = tag;
+					break;
+				case "sequence":
+					if (tag.matchByTagPrefix) prefix.sequence.push(tag);
+					else exact.sequence[tag.tagName] = tag;
+					break;
+				case "mapping":
+					if (tag.matchByTagPrefix) prefix.mapping.push(tag);
+					else exact.mapping[tag.tagName] = tag;
+					break;
+			}
+		}
+		const implicitScalarAnyFirstChar = implicitScalarTags.filter((tag) => tag.implicitFirstChars === null);
+		const keys = /* @__PURE__ */ new Set();
+		for (const tag of implicitScalarTags) if (tag.implicitFirstChars !== null) for (const key of tag.implicitFirstChars) keys.add(key);
+		const implicitScalarByFirstChar = /* @__PURE__ */ new Map();
+		for (const key of keys) implicitScalarByFirstChar.set(key, implicitScalarTags.filter((tag) => tag.implicitFirstChars === null || tag.implicitFirstChars.indexOf(key) !== -1));
+		const defaultScalarTag = exact.scalar["tag:yaml.org,2002:str"];
+		if (!defaultScalarTag) throw new Error("schema does not define the default scalar tag (tag:yaml.org,2002:str)");
+		this.tags = compiledTags;
+		this.implicitScalarTags = implicitScalarTags;
+		this.implicitScalarByFirstChar = implicitScalarByFirstChar;
+		this.implicitScalarAnyFirstChar = implicitScalarAnyFirstChar;
+		this.defaultScalarTag = defaultScalarTag;
+		this.defaultSequenceTag = exact.sequence["tag:yaml.org,2002:seq"];
+		this.defaultMappingTag = exact.mapping["tag:yaml.org,2002:map"];
+		this.exact = exact;
+		this.prefix = prefix;
+	}
+	/** @internal */
+	lookupScalarTag(tagName) {
+		const exactTag = this.exact.scalar[tagName];
+		if (exactTag) return exactTag;
+		for (const tag of this.prefix.scalar) if (tagName.startsWith(tag.tagName)) return tag;
+	}
+	/** @internal */
+	lookupSequenceTag(tagName) {
+		const exactTag = this.exact.sequence[tagName];
+		if (exactTag) return exactTag;
+		for (const tag of this.prefix.sequence) if (tagName.startsWith(tag.tagName)) return tag;
+	}
+	/** @internal */
+	lookupMappingTag(tagName) {
+		const exactTag = this.exact.mapping[tagName];
+		if (exactTag) return exactTag;
+		for (const tag of this.prefix.mapping) if (tagName.startsWith(tag.tagName)) return tag;
+	}
+	/** @internal */
+	resolveImplicitScalarTag(source) {
+		var _this$implicitScalarB;
+		const candidates = (_this$implicitScalarB = this.implicitScalarByFirstChar.get(source.charAt(0))) !== null && _this$implicitScalarB !== void 0 ? _this$implicitScalarB : this.implicitScalarAnyFirstChar;
+		for (const tag of candidates) {
+			const value = tag.resolve(source, false, tag.tagName);
+			if (value !== NOT_RESOLVED) return {
+				value,
+				tag
+			};
+		}
+		const tag = this.defaultScalarTag;
+		return {
+			value: tag.resolve(source, false, tag.tagName),
+			tag
+		};
+	}
+	/**
+	* Creates a new schema with the specified tags added. If a tag already
+	* exists, it is replaced by the specified tag.
+	*
+	* @example
+	*
+	* ```javascript
+	* import { CORE_SCHEMA, mergeTag, realMapTag } from 'js-yaml'
+	*
+	* const schema = CORE_SCHEMA.withTags(mergeTag, realMapTag)
+	* ```
+	*/
+	withTags(...tags) {
+		let flatTags = [];
+		for (const tag of tags) flatTags = flatTags.concat(tag);
+		return new Schema([...this.tags, ...flatTags]);
+	}
+};
+/**
+* The YAML 1.2 Failsafe Schema: strings, sequences, and mappings.
+*
+* @category Schemas
+*/
+var FAILSAFE_SCHEMA = new Schema([
+	strTag,
+	seqTag,
+	mapTag
+]);
+/**
+* The YAML 1.2 JSON Schema. It uses JSON scalar forms while retaining YAML
+* collection syntax.
+*
+* @category Schemas
+*/
+var JSON_SCHEMA = new Schema([
+	...FAILSAFE_SCHEMA.tags,
+	nullJsonTag,
+	boolJsonTag,
+	intJsonTag,
+	floatJsonTag
+]);
+/**
+* The default schema for the loaders. Note, {@link CORE_SCHEMA} comes
+* without the `!!merge` tag. You can easily enable it if needed.
+*
+* @example
+* Enable {@link mergeTag}:
+*
+* ```javascript
+* import { load, CORE_SCHEMA, mergeTag } from 'js-yaml'
+*
+* try {
+*   load(data, { schema: CORE_SCHEMA.withTags(mergeTag) })
+* } catch (e) {
+*   console.error(e)
+* }
+* ```
+*
+* @category Schemas
+*/
+var CORE_SCHEMA = new Schema([
+	...FAILSAFE_SCHEMA.tags,
+	nullCoreTag,
+	boolCoreTag,
+	intCoreTag,
+	floatCoreTag
+]);
+/**
+* YAML 1.1-compatible schema.
+*
+* @category Schemas
+*/
+var YAML11_SCHEMA = new Schema([
+	...FAILSAFE_SCHEMA.tags,
+	nullYaml11Tag,
+	boolYaml11Tag,
+	intYaml11Tag,
+	floatYaml11Tag,
+	timestampTag,
+	mergeTag,
+	binaryTag,
+	omapTag,
+	pairsTag,
+	setTag
+]);
+/**
+* The dumper schema for maximum compatibility. It combines all supported type
+* variants from YAML 1.1 and YAML 1.2 so strings matching any of them are
+* quoted. This makes the generated YAML more compatible with other parsers.
+*
+* The schema is based on YAML 1.1, but extends `!!int` and `!!float` to accept
+* both YAML 1.1 and Core Schema forms, since Core Schema supports some forms
+* that YAML 1.1 does not.
+*
+* @category Schemas
+*/
+var DUMP_SCHEMA = YAML11_SCHEMA.withTags(_objectSpread2(_objectSpread2({}, intYaml11Tag), {}, { resolve: (source, isExplicit, tagName) => {
+	const result = intYaml11Tag.resolve(source, isExplicit, tagName);
+	return result === NOT_RESOLVED ? intCoreTag.resolve(source, isExplicit, tagName) : result;
+} }), _objectSpread2(_objectSpread2({}, floatYaml11Tag), {}, { resolve: (source, isExplicit, tagName) => {
+	const result = floatYaml11Tag.resolve(source, isExplicit, tagName);
+	return result === NOT_RESOLVED ? floatCoreTag.resolve(source, isExplicit, tagName) : result;
+} }));
+//#endregion
+//#region src/tag/mapping/real_map.ts
+/**
+* Recommended when non-string keys are actually needed. It uses native
+* JavaScript `Map` objects, so keys keep their constructed types instead of
+* being converted to strings.
+*
+* It is not the default to avoid widespread breaking changes in existing
+* projects. `Map` has a different access API and does not pass deep equality
+* checks against `{}`-based fixtures. Alongside the other changes in v5,
+* making it the default was considered too disruptive.
+*
+* If these differences are acceptable for your project, we recommend using
+* {@link realMapTag} to guarantee the absence of problems and side effects.
+*
+* @example
+* Enable {@link realMapTag}:
+*
+* ```javascript
+* import { load, CORE_SCHEMA, realMapTag } from 'js-yaml'
+*
+* try {
+*   load(data, { schema: CORE_SCHEMA.withTags(realMapTag) })
+* } catch (e) {
+*   console.error(e)
+* }
+* ```
+*
+* @category Tags
+*/
+var realMapTag = defineMappingTag("tag:yaml.org,2002:map", {
+	create: () => /* @__PURE__ */ new Map(),
+	addPair: (container, key, value) => {
+		container.set(key, value);
+		return "";
+	},
+	has: (container, key) => container.has(key),
+	keys: (container) => container.keys(),
+	get: (container, key) => container.get(key),
+	identify: (data) => data instanceof Map || isPlainObject(data),
+	represent: (data) => {
+		if (data instanceof Map) return data;
+		const map = /* @__PURE__ */ new Map();
+		const obj = data;
+		for (const key of Object.keys(obj)) map.set(key, obj[key]);
+		return map;
+	}
+});
+//#endregion
+//#region src/tag/mapping/legacy_map.ts
+function normalizeKey(key) {
+	if (Array.isArray(key)) {
+		const array = Array.prototype.slice.call(key);
+		for (let index = 0; index < array.length; index++) {
+			if (Array.isArray(array[index])) return null;
+			if (typeof array[index] === "object" && Object.prototype.toString.call(array[index]) === "[object Object]") array[index] = "[object Object]";
+		}
+		return String(array);
+	}
+	if (typeof key === "object" && Object.prototype.toString.call(key) === "[object Object]") return "[object Object]";
+	return String(key);
+}
+/**
+* This implementation exists solely to reproduce v4 behavior exactly. Its use
+* is strongly discouraged. If complex or non-string keys are needed, use
+* {@link realMapTag} instead.
+*
+* @category Tags
+*/
+var legacyMapTag = defineMappingTag("tag:yaml.org,2002:map", {
+	create: () => ({}),
+	identify: isPlainObject,
+	represent: (o) => {
+		const map = /* @__PURE__ */ new Map();
+		for (const key of Object.keys(o)) map.set(key, o[key]);
+		return map;
+	},
+	addPair: (container, key, value) => {
+		const normalizedKey = normalizeKey(key);
+		if (normalizedKey === null) return "nested arrays are not supported inside keys";
+		if (normalizedKey === "__proto__") Object.defineProperty(container, normalizedKey, {
+			value,
+			enumerable: true,
+			configurable: true,
+			writable: true
+		});
+		else container[normalizedKey] = value;
+		return "";
+	},
+	has: (container, key) => {
+		const normalizedKey = normalizeKey(key);
+		return normalizedKey !== null && Object.prototype.hasOwnProperty.call(container, normalizedKey);
+	},
+	keys: (container) => Object.keys(container),
+	get: (container, key) => {
+		const normalizedKey = String(key);
+		if (!Object.prototype.hasOwnProperty.call(container, normalizedKey)) return null;
+		return container[normalizedKey];
+	}
+});
+//#endregion
+//#region src/common/snippet.ts
+var DEFAULT_SNIPPET_OPTIONS = {
+	maxLength: 79,
+	indent: 1,
+	linesBefore: 3,
+	linesAfter: 2
+};
+function getLine(buffer, lineStart, lineEnd, position, maxLineLength) {
+	let head = "";
+	let tail = "";
+	const maxHalfLength = Math.floor(maxLineLength / 2) - 1;
+	if (position - lineStart > maxHalfLength) {
+		head = " ... ";
+		lineStart = position - maxHalfLength + head.length;
+	}
+	if (lineEnd - position > maxHalfLength) {
+		tail = " ...";
+		lineEnd = position + maxHalfLength - tail.length;
+	}
+	return {
+		str: head + buffer.slice(lineStart, lineEnd).replace(/\t/g, "→") + tail,
+		pos: position - lineStart + head.length
+	};
+}
+function padStart(string, max) {
+	return " ".repeat(Math.max(max - string.length, 0)) + string;
+}
+function makeSnippet(mark, options) {
+	if (!mark.buffer) return null;
+	const opts = _objectSpread2(_objectSpread2({}, DEFAULT_SNIPPET_OPTIONS), options);
+	const re = /\r?\n|\r|\0/g;
+	const lineStarts = [0];
+	const lineEnds = [];
+	let match;
+	let foundLineNo = -1;
+	while (match = re.exec(mark.buffer)) {
+		lineEnds.push(match.index);
+		lineStarts.push(match.index + match[0].length);
+		if (mark.position <= match.index && foundLineNo < 0) foundLineNo = lineStarts.length - 2;
+	}
+	if (foundLineNo < 0) foundLineNo = lineStarts.length - 1;
+	let result = "";
+	const lineNoLength = Math.min(mark.line + opts.linesAfter, lineEnds.length).toString().length;
+	const maxLineLength = opts.maxLength - (opts.indent + lineNoLength + 3);
+	for (let i = 1; i <= opts.linesBefore; i++) {
+		if (foundLineNo - i < 0) break;
+		const line = getLine(mark.buffer, lineStarts[foundLineNo - i], lineEnds[foundLineNo - i], mark.position - (lineStarts[foundLineNo] - lineStarts[foundLineNo - i]), maxLineLength);
+		result = `${" ".repeat(opts.indent)}${padStart((mark.line - i + 1).toString(), lineNoLength)} | ${line.str}\n${result}`;
+	}
+	const line = getLine(mark.buffer, lineStarts[foundLineNo], lineEnds[foundLineNo], mark.position, maxLineLength);
+	result += `${" ".repeat(opts.indent)}${padStart((mark.line + 1).toString(), lineNoLength)} | ${line.str}\n`;
+	result += `${"-".repeat(opts.indent + lineNoLength + 3 + line.pos)}^\n`;
+	for (let i = 1; i <= opts.linesAfter; i++) {
+		if (foundLineNo + i >= lineEnds.length) break;
+		const line = getLine(mark.buffer, lineStarts[foundLineNo + i], lineEnds[foundLineNo + i], mark.position - (lineStarts[foundLineNo] - lineStarts[foundLineNo + i]), maxLineLength);
+		result += `${" ".repeat(opts.indent)}${padStart((mark.line + i + 1).toString(), lineNoLength)} | ${line.str}\n`;
+	}
+	return result.replace(/\n$/, "");
+}
+//#endregion
+//#region src/common/exception.ts
+function formatError(exception, compact) {
+	let where = "";
+	if (!exception.mark) return exception.reason;
+	if (exception.mark.name) where += `in "${exception.mark.name}" `;
+	where += `(${exception.mark.line + 1}:${exception.mark.column + 1})`;
+	if (!compact && exception.mark.snippet) where += `\n\n${exception.mark.snippet}`;
+	return `${exception.reason} ${where}`;
+}
+/**
+* A YAML error. Unlike an ordinary `Error`, it adds a source snippet showing
+* the location of the problem to the error message, when available.
+*
+* @category Main
+*/
+var YAMLException = class YAMLException extends Error {
+	/**
+	* Optional `mark` contains source snippet data. Usually, use
+	* {@link YAMLException.throwAt} instead of passing it directly.
+	*/
+	constructor(reason, mark) {
+		super();
+		_defineProperty(this, "reason", void 0);
+		_defineProperty(this, "mark", void 0);
+		this.name = "YAMLException";
+		this.reason = reason;
+		this.mark = mark;
+		this.message = formatError(this, false);
+		if (Error.captureStackTrace) Error.captureStackTrace(this, this.constructor);
+	}
+	/**
+	* Returns the formatted error, omitting the source snippet in compact mode.
+	*/
+	toString(compact) {
+		return `${this.name}: ${formatError(this, compact)}`;
+	}
+	/**
+	* Builds a YAMLException with a source snippet and throws it. `source` is
+	* the raw input text; `position` is an offset into it.
+	*/
+	static throwAt(source, position, message, filename = "") {
+		let line = 0;
+		let lineStart = 0;
+		for (let index = 0; index < position; index++) {
+			const ch = source.charCodeAt(index);
+			if (ch === 10) {
+				line++;
+				lineStart = index + 1;
+			} else if (ch === 13) {
+				line++;
+				if (source.charCodeAt(index + 1) === 10) index++;
+				lineStart = index + 1;
+			}
+		}
+		const mark = {
+			name: filename,
+			buffer: source,
+			position,
+			line,
+			column: position - lineStart
+		};
+		mark.snippet = makeSnippet(mark);
+		throw new YAMLException(message, mark);
+	}
+};
+//#endregion
+//#region src/parser/events.ts
+/** @category Events */
+var EVENT_ID = {
+	DOCUMENT: 1,
+	SEQUENCE: 2,
+	MAPPING: 3,
+	SCALAR: 4,
+	ALIAS: 5,
+	POP: 6
+};
+/** @category Nodes */
+var SCALAR_STYLE = {
+	PLAIN: 1,
+	SINGLE_QUOTED: 2,
+	DOUBLE_QUOTED: 3,
+	LITERAL_BLOCK: 4,
+	FOLDED_BLOCK: 5
+};
+/** @category Nodes */
+var COLLECTION_STYLE = {
+	BLOCK: 1,
+	FLOW: 2
+};
+/** @category Nodes */
+var CHOMPING_MODE = {
+	CLIP: 1,
+	STRIP: 2,
+	KEEP: 3
+};
+//#endregion
+//#region src/parser/parser_scalar.ts
+var NO_RANGE$3 = -1;
+function simpleEscapeSequence(c) {
+	switch (c) {
+		case 48: return "\0";
+		case 97: return "\x07";
+		case 98: return "\b";
+		case 116: return "	";
+		case 9: return "	";
+		case 110: return "\n";
+		case 118: return "\v";
+		case 102: return "\f";
+		case 114: return "\r";
+		case 101: return "\x1B";
+		case 32: return " ";
+		case 34: return "\"";
+		case 47: return "/";
+		case 92: return "\\";
+		case 78: return "";
+		case 95: return "\xA0";
+		case 76: return "\u2028";
+		case 80: return "\u2029";
+		default: return "";
+	}
+}
+var simpleEscapeCheck = new Array(256);
+var simpleEscapeMap = new Array(256);
+for (let i = 0; i < 256; i++) {
+	simpleEscapeCheck[i] = simpleEscapeSequence(i) ? 1 : 0;
+	simpleEscapeMap[i] = simpleEscapeSequence(i);
+}
+function charFromCodepoint(c) {
+	if (c <= 65535) return String.fromCharCode(c);
+	return String.fromCharCode((c - 65536 >> 10) + 55296, (c - 65536 & 1023) + 56320);
+}
+function fromHexCode$1(c) {
+	if (c >= 48 && c <= 57) return c - 48;
+	return (c | 32) - 97 + 10;
+}
+function escapedHexLen$1(c) {
+	if (c === 120) return 2;
+	if (c === 117) return 4;
+	return 8;
+}
+function skipFoldedBreaks(input, position, end) {
+	let breaks = 0;
+	while (position < end) {
+		const ch = input.charCodeAt(position);
+		if (ch === 10) {
+			breaks++;
+			position++;
+		} else if (ch === 13) {
+			breaks++;
+			position++;
+			if (input.charCodeAt(position) === 10) position++;
+		} else if (ch === 32 || ch === 9) position++;
+		else break;
+	}
+	return {
+		position,
+		breaks
+	};
+}
+function foldedBreaks(count) {
+	if (count === 1) return " ";
+	return "\n".repeat(count - 1);
+}
+function getPlainValue(input, start, end) {
+	let result = "";
+	let position = start;
+	let captureStart = start;
+	let captureEnd = start;
+	while (position < end) {
+		const ch = input.charCodeAt(position);
+		if (ch === 10 || ch === 13) {
+			result += input.slice(captureStart, captureEnd);
+			const fold = skipFoldedBreaks(input, position, end);
+			result += foldedBreaks(fold.breaks);
+			position = captureStart = captureEnd = fold.position;
+		} else {
+			position++;
+			if (ch !== 32 && ch !== 9) captureEnd = position;
+		}
+	}
+	return result + input.slice(captureStart, captureEnd);
+}
+function getSingleQuotedValue(input, start, end) {
+	let result = "";
+	let position = start;
+	let captureStart = start;
+	let captureEnd = start;
+	while (position < end) {
+		const ch = input.charCodeAt(position);
+		if (ch === 39) {
+			result += input.slice(captureStart, position) + "'";
+			position += 2;
+			captureStart = captureEnd = position;
+		} else if (ch === 10 || ch === 13) {
+			result += input.slice(captureStart, captureEnd);
+			const fold = skipFoldedBreaks(input, position, end);
+			result += foldedBreaks(fold.breaks);
+			position = captureStart = captureEnd = fold.position;
+		} else {
+			position++;
+			if (ch !== 32 && ch !== 9) captureEnd = position;
+		}
+	}
+	return result + input.slice(captureStart, end);
+}
+function getDoubleQuotedValue(input, start, end) {
+	let result = "";
+	let position = start;
+	let captureStart = start;
+	let captureEnd = start;
+	while (position < end) {
+		const ch = input.charCodeAt(position);
+		if (ch === 92) {
+			result += input.slice(captureStart, position);
+			position++;
+			const escaped = input.charCodeAt(position);
+			if (escaped === 10 || escaped === 13) position = skipFoldedBreaks(input, position, end).position;
+			else if (escaped < 256 && simpleEscapeCheck[escaped]) {
+				result += simpleEscapeMap[escaped];
+				position++;
+			} else {
+				let hexLength = escapedHexLen$1(escaped);
+				let hexResult = 0;
+				for (; hexLength > 0; hexLength--) {
+					position++;
+					const digit = fromHexCode$1(input.charCodeAt(position));
+					hexResult = (hexResult << 4) + digit;
+				}
+				result += charFromCodepoint(hexResult);
+				position++;
+			}
+			captureStart = captureEnd = position;
+		} else if (ch === 10 || ch === 13) {
+			result += input.slice(captureStart, captureEnd);
+			const fold = skipFoldedBreaks(input, position, end);
+			result += foldedBreaks(fold.breaks);
+			position = captureStart = captureEnd = fold.position;
+		} else {
+			position++;
+			if (ch !== 32 && ch !== 9) captureEnd = position;
+		}
+	}
+	return result + input.slice(captureStart, end);
+}
+function getBlockValue(input, start, end, indent, chomping, folded) {
+	const textIndent = indent < 0 ? 0 : indent;
+	const region = input.slice(start, end).replace(/\r\n?/g, "\n");
+	const lines = region === "" ? [] : (region.endsWith("\n") ? region.slice(0, -1) : region).split("\n");
+	let result = "";
+	let didReadContent = false;
+	let emptyLines = 0;
+	let atMoreIndented = false;
+	for (const line of lines) {
+		let column = 0;
+		while (column < textIndent && line.charCodeAt(column) === 32) column++;
+		if (indent < 0 || column >= line.length) {
+			emptyLines++;
+			continue;
+		}
+		const content = line.slice(textIndent);
+		const first = content.charCodeAt(0);
+		if (folded) if (first === 32 || first === 9) {
+			atMoreIndented = true;
+			result += "\n".repeat(didReadContent ? 1 + emptyLines : emptyLines);
+		} else if (atMoreIndented) {
+			atMoreIndented = false;
+			result += "\n".repeat(emptyLines + 1);
+		} else if (emptyLines === 0) {
+			if (didReadContent) result += " ";
+		} else result += "\n".repeat(emptyLines);
+		else result += "\n".repeat(didReadContent ? 1 + emptyLines : emptyLines);
+		result += content;
+		didReadContent = true;
+		emptyLines = 0;
+	}
+	if (chomping === CHOMPING_MODE.KEEP) result += "\n".repeat(didReadContent ? 1 + emptyLines : emptyLines);
+	else if (chomping !== CHOMPING_MODE.STRIP) {
+		if (didReadContent) result += "\n";
+	}
+	return result;
+}
+/**
+* Decodes the scalar referenced by event offsets in `input`.
+*
+* @category Events
+*/
+function getScalarValue(input, scalar) {
+	if (scalar.valueStart === NO_RANGE$3) return "";
+	const { valueStart, valueEnd } = scalar;
+	if (scalar.fast) return input.slice(valueStart, valueEnd);
+	switch (scalar.style) {
+		case SCALAR_STYLE.SINGLE_QUOTED: return getSingleQuotedValue(input, valueStart, valueEnd);
+		case SCALAR_STYLE.DOUBLE_QUOTED: return getDoubleQuotedValue(input, valueStart, valueEnd);
+		case SCALAR_STYLE.LITERAL_BLOCK: return getBlockValue(input, valueStart, valueEnd, scalar.indent, scalar.chomping, false);
+		case SCALAR_STYLE.FOLDED_BLOCK: return getBlockValue(input, valueStart, valueEnd, scalar.indent, scalar.chomping, true);
+		default: return getPlainValue(input, valueStart, valueEnd);
+	}
+}
+//#endregion
+//#region src/common/tagname.ts
+var DEFAULT_TAG_HANDLERS = Object.assign(Object.create(null), {
+	"!": "!",
+	"!!": "tag:yaml.org,2002:"
+});
+function tagPercentEncode(source) {
+	return encodeURI(source).replace(/!/g, "%21");
+}
+function tagNameFull(rawTag, tagHandlers) {
+	var _ref, _tagHandlers$handle;
+	if (rawTag.startsWith("!<") && rawTag.endsWith(">")) return decodeURIComponent(rawTag.slice(2, -1));
+	const handleEnd = rawTag.indexOf("!", 1);
+	const handle = handleEnd === -1 ? "!" : rawTag.slice(0, handleEnd + 1);
+	const prefix = (_ref = (_tagHandlers$handle = tagHandlers === null || tagHandlers === void 0 ? void 0 : tagHandlers[handle]) !== null && _tagHandlers$handle !== void 0 ? _tagHandlers$handle : DEFAULT_TAG_HANDLERS[handle]) !== null && _ref !== void 0 ? _ref : handle;
+	return decodeURIComponent(prefix) + decodeURIComponent(rawTag.slice(handle.length));
+}
+function tagNameShort(fullTag) {
+	let tag = fullTag;
+	if (tag.charCodeAt(0) === 33) {
+		tag = tag.slice(1);
+		return `!${tagPercentEncode(tag)}`;
+	}
+	if (tag.slice(0, 18) === "tag:yaml.org,2002:") return `!!${tagPercentEncode(tag.slice(18))}`;
+	return `!<${tagPercentEncode(tag)}>`;
+}
+//#endregion
+//#region src/parser/constructor.ts
+var NO_RANGE$2 = -1;
+var MERGE_TAG_NAME = "tag:yaml.org,2002:merge";
+var DEFAULT_CONSTRUCTOR_OPTIONS = {
+	filename: "",
+	schema: CORE_SCHEMA,
+	json: false,
+	maxTotalMergeKeys: 1e4,
+	maxAliases: -1
+};
+function eventPosition$1(event) {
+	if ("tagStart" in event && event.tagStart !== NO_RANGE$2) return event.tagStart;
+	if ("anchorStart" in event && event.anchorStart !== NO_RANGE$2) return event.anchorStart;
+	if ("valueStart" in event && event.valueStart !== NO_RANGE$2) return event.valueStart;
+	if ("start" in event) return event.start;
+	return 0;
+}
+function throwError$1(state, message) {
+	YAMLException.throwAt(state.source, state.position, message, state.filename);
+}
+function finalizeCollection(state, position, tag, carrier) {
+	try {
+		return tag.finalize(carrier);
+	} catch (error) {
+		if (error instanceof YAMLException) throw error;
+		YAMLException.throwAt(state.source, position, error instanceof Error ? error.message : String(error), state.filename);
+	}
+}
+function constructScalar(state, event) {
+	const source = getScalarValue(state.source, event);
+	const rawTag = event.tagStart === NO_RANGE$2 ? "" : state.source.slice(event.tagStart, event.tagEnd);
+	const strTag = state.schema.defaultScalarTag;
+	if (rawTag !== "") {
+		var _state$schema$lookupM;
+		if (rawTag === "!") return {
+			value: source,
+			tag: strTag
+		};
+		const tagName = tagNameFull(rawTag, state.tagHandlers);
+		const scalarTag = state.schema.lookupScalarTag(tagName);
+		if (scalarTag) {
+			const result = scalarTag.resolve(source, true, tagName);
+			if (result === NOT_RESOLVED) throwError$1(state, `cannot resolve a node with !<${tagName}> explicit tag`);
+			return {
+				value: result,
+				tag: scalarTag
+			};
+		}
+		const collectionTagDef = (_state$schema$lookupM = state.schema.lookupMappingTag(tagName)) !== null && _state$schema$lookupM !== void 0 ? _state$schema$lookupM : state.schema.lookupSequenceTag(tagName);
+		if (collectionTagDef) {
+			if (source !== "") throwError$1(state, `cannot resolve a node with !<${tagName}> explicit tag`);
+			const carrier = collectionTagDef.create(tagName);
+			return {
+				value: collectionTagDef.carrierIsResult ? carrier : finalizeCollection(state, state.position, collectionTagDef, carrier),
+				tag: collectionTagDef
+			};
+		}
+		throwError$1(state, `unknown scalar tag !<${tagName}>`);
+	}
+	if (event.style === SCALAR_STYLE.PLAIN) return state.schema.resolveImplicitScalarTag(source);
+	return {
+		value: strTag.resolve(source, false, strTag.tagName),
+		tag: strTag
+	};
+}
+function collectionTagName(state, event, defaultTagName) {
+	const rawTag = event.tagStart === NO_RANGE$2 ? "" : state.source.slice(event.tagStart, event.tagEnd);
+	return rawTag === "" || rawTag === "!" ? defaultTagName : tagNameFull(rawTag, state.tagHandlers);
+}
+function isMappingTag(tag) {
+	return tag.nodeKind === "mapping";
+}
+function chargeMergeWork(state) {
+	state.totalMergeKeys++;
+	if (state.maxTotalMergeKeys !== -1 && state.totalMergeKeys > state.maxTotalMergeKeys) throwError$1(state, `merge keys exceeded maxTotalMergeKeys (${state.maxTotalMergeKeys})`);
+}
+function mergeKeys(state, frame, source, sourceTag) {
+	chargeMergeWork(state);
+	for (const sourceKey of sourceTag.keys(source)) {
+		var _frame$overridable;
+		chargeMergeWork(state);
+		if (frame.tag.has(frame.value, sourceKey)) continue;
+		const err = frame.tag.addPair(frame.value, sourceKey, sourceTag.get(source, sourceKey));
+		if (err) throwError$1(state, err);
+		(_frame$overridable = frame.overridable) !== null && _frame$overridable !== void 0 || (frame.overridable = /* @__PURE__ */ new Set());
+		frame.overridable.add(sourceKey);
+	}
+}
+function mergeSource(state, frame, source, sourceTag) {
+	state.position = frame.keyPosition;
+	if (isMappingTag(sourceTag)) mergeKeys(state, frame, source, sourceTag);
+	else if (sourceTag.nodeKind === "sequence" && Array.isArray(source)) {
+		if (source.length > 100) throwError$1(state, "abnormal merge sequence size");
+		for (const element of source) {
+			const elementTag = state.nodeTags.get(element);
+			if (!elementTag) throwError$1(state, "cannot merge mappings; the provided source object is unacceptable");
+			mergeKeys(state, frame, element, elementTag);
+		}
+	} else throwError$1(state, "cannot merge mappings; the provided source object is unacceptable");
+}
+function addMappingValue(state, frame, key, value, tag) {
+	var _frame$overridable2, _frame$overridable3;
+	state.position = frame.keyPosition;
+	if (frame.keyIsMerge) {
+		mergeSource(state, frame, value, tag);
+		return;
+	}
+	if (!state.json && frame.tag.has(frame.value, key) && !((_frame$overridable2 = frame.overridable) === null || _frame$overridable2 === void 0 ? void 0 : _frame$overridable2.has(key))) throwError$1(state, "duplicated mapping key");
+	const err = frame.tag.addPair(frame.value, key, value);
+	if (err) throwError$1(state, err);
+	(_frame$overridable3 = frame.overridable) === null || _frame$overridable3 === void 0 || _frame$overridable3.delete(key);
+}
+function addValue(state, value, tag) {
+	const frame = state.frames[state.frames.length - 1];
+	if (frame.kind === "document") {
+		frame.value = value;
+		frame.hasValue = true;
+	} else if (frame.kind === "sequence") {
+		if (isMappingTag(tag)) state.nodeTags.set(value, tag);
+		const err = frame.tag.addItem(frame.value, value, frame.index++);
+		if (err) throwError$1(state, err);
+	} else if (frame.hasKey) {
+		const key = frame.key;
+		frame.key = void 0;
+		frame.hasKey = false;
+		addMappingValue(state, frame, key, value, tag);
+	} else {
+		frame.key = value;
+		frame.keyPosition = state.position;
+		frame.hasKey = true;
+		frame.keyIsMerge = tag.tagName === MERGE_TAG_NAME;
+	}
+}
+function storeAnchor(state, event, value, tag, isValueFinal) {
+	if (event.anchorStart !== NO_RANGE$2) {
+		const anchor = {
+			value,
+			tag,
+			isValueFinal
+		};
+		state.anchors.set(state.source.slice(event.anchorStart, event.anchorEnd), anchor);
+		return anchor;
+	}
+	return null;
+}
+/**
+* Constructs JavaScript documents directly from parser events, without an
+* intermediate AST.
+*
+* @category Events
+*/
+function constructFromEvents(events, options) {
+	const state = _objectSpread2(_objectSpread2(_objectSpread2({}, DEFAULT_CONSTRUCTOR_OPTIONS), options), {}, {
+		events,
+		documents: [],
+		eventIndex: 0,
+		position: 0,
+		frames: [],
+		anchors: /* @__PURE__ */ new Map(),
+		nodeTags: /* @__PURE__ */ new Map(),
+		tagHandlers: Object.create(null),
+		totalMergeKeys: 0,
+		aliasCount: 0
+	});
+	while (state.eventIndex < state.events.length) {
+		const event = state.events[state.eventIndex++];
+		state.position = eventPosition$1(event);
+		switch (event.type) {
+			case EVENT_ID.DOCUMENT:
+				state.anchors = /* @__PURE__ */ new Map();
+				state.nodeTags = /* @__PURE__ */ new Map();
+				state.aliasCount = 0;
+				state.tagHandlers = Object.create(null);
+				for (const directive of event.directives) if (directive.kind === "tag") state.tagHandlers[directive.handle] = directive.prefix;
+				state.frames.push({
+					kind: "document",
+					position: state.position,
+					value: void 0,
+					hasValue: false
+				});
+				break;
+			case EVENT_ID.SCALAR: {
+				const { value, tag } = constructScalar(state, event);
+				storeAnchor(state, event, value, tag, true);
+				addValue(state, value, tag);
+				break;
+			}
+			case EVENT_ID.SEQUENCE: {
+				const tagName = collectionTagName(state, event, "tag:yaml.org,2002:seq");
+				const tag = state.schema.lookupSequenceTag(tagName);
+				if (!tag) throwError$1(state, `unknown sequence tag !<${tagName}>`);
+				const value = tag.create(tagName);
+				const anchor = storeAnchor(state, event, value, tag, tag.carrierIsResult);
+				state.frames.push({
+					kind: "sequence",
+					position: state.position,
+					value,
+					tag,
+					anchor,
+					index: 0
+				});
+				break;
+			}
+			case EVENT_ID.MAPPING: {
+				const tagName = collectionTagName(state, event, "tag:yaml.org,2002:map");
+				const tag = state.schema.lookupMappingTag(tagName);
+				if (!tag) throwError$1(state, `unknown mapping tag !<${tagName}>`);
+				const value = tag.create(tagName);
+				const anchor = storeAnchor(state, event, value, tag, tag.carrierIsResult);
+				state.frames.push({
+					kind: "mapping",
+					position: state.position,
+					value,
+					tag,
+					anchor,
+					key: void 0,
+					keyPosition: state.position,
+					hasKey: false,
+					keyIsMerge: false,
+					overridable: null
+				});
+				break;
+			}
+			case EVENT_ID.ALIAS: {
+				if (state.maxAliases !== -1 && ++state.aliasCount > state.maxAliases) throwError$1(state, `aliases exceeded maxAliases (${state.maxAliases})`);
+				const name = state.source.slice(event.anchorStart, event.anchorEnd);
+				const anchor = state.anchors.get(name);
+				if (!anchor) throwError$1(state, `unidentified alias "${name}"`);
+				if (!anchor.isValueFinal) throwError$1(state, `recursive alias "${name}" is not supported for tag ${anchor.tag.tagName} because it uses finalize()`);
+				addValue(state, anchor.value, anchor.tag);
+				break;
+			}
+			case EVENT_ID.POP: {
+				const frame = state.frames.pop();
+				if (frame.kind === "mapping" && frame.hasKey) {
+					state.position = frame.keyPosition;
+					throwError$1(state, "incomplete mapping pair in event stream");
+				}
+				if (frame.kind === "document") state.documents.push(frame.value);
+				else {
+					const value = frame.tag.carrierIsResult ? frame.value : finalizeCollection(state, frame.position, frame.tag, frame.value);
+					if (frame.anchor) {
+						frame.anchor.value = value;
+						frame.anchor.isValueFinal = true;
+					}
+					addValue(state, value, frame.tag);
+				}
+				break;
+			}
+		}
+	}
+	return state.documents;
+}
+//#endregion
+//#region src/parser/parser.ts
+var NO_RANGE$1 = -1;
+var HAS_OWN = Object.prototype.hasOwnProperty;
+var CONTEXT_FLOW_IN = 1;
+var CONTEXT_FLOW_OUT = 2;
+var CONTEXT_BLOCK_IN = 3;
+var CONTEXT_BLOCK_OUT = 4;
+var PATTERN_NON_PRINTABLE = /[\x00-\x08\x0B\x0C\x0E-\x1F\x7F-\x84\x86-\x9F\uFFFE\uFFFF]|[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?:[^\uD800-\uDBFF]|^)[\uDC00-\uDFFF]/;
+var PATTERN_FLOW_INDICATORS = /[,\[\]{}]/;
+var PATTERN_TAG_HANDLE = /^(?:!|!!|![0-9A-Za-z-]+!)$/;
+var NS_URI_CHAR = String.raw`(?:%[0-9A-Fa-f]{2}|[0-9A-Za-z\-#;/?:@&=+$,_.!~*'()\[\]])`;
+var NS_TAG_CHAR = String.raw`(?:%[0-9A-Fa-f]{2}|[0-9A-Za-z\-#;/?:@&=+$.~*'()_])`;
+var PATTERN_TAG_URI = new RegExp(`^(?:${NS_URI_CHAR})*$`);
+var PATTERN_TAG_SUFFIX = new RegExp(`^(?:${NS_TAG_CHAR})+$`);
+var PATTERN_TAG_PREFIX = new RegExp(`^(?:!(?:${NS_URI_CHAR})*|${NS_TAG_CHAR}(?:${NS_URI_CHAR})*)$`);
+var DEFAULT_PARSER_OPTIONS = {
+	filename: "",
+	maxDepth: 100
+};
+function addDocumentEvent(state, explicitStart, explicitEnd) {
+	state.events.push({
+		type: EVENT_ID.DOCUMENT,
+		explicitStart,
+		explicitEnd,
+		directives: state.directives
+	});
+}
+function addSequenceEvent(state, start, anchorStart, anchorEnd, tagStart, tagEnd, style) {
+	state.events.push({
+		type: EVENT_ID.SEQUENCE,
+		start,
+		anchorStart,
+		anchorEnd,
+		tagStart,
+		tagEnd,
+		style
+	});
+}
+function addMappingEvent(state, start, anchorStart, anchorEnd, tagStart, tagEnd, style) {
+	state.events.push({
+		type: EVENT_ID.MAPPING,
+		start,
+		anchorStart,
+		anchorEnd,
+		tagStart,
+		tagEnd,
+		style
+	});
+}
+function insertFlowPairMappingEvent(state, snapshot) {
+	state.events.splice(snapshot.eventsLength, 0, {
+		type: EVENT_ID.MAPPING,
+		start: snapshot.position,
+		anchorStart: NO_RANGE$1,
+		anchorEnd: NO_RANGE$1,
+		tagStart: NO_RANGE$1,
+		tagEnd: NO_RANGE$1,
+		style: COLLECTION_STYLE.FLOW
+	});
+}
+function addScalarEvent(state, valueStart, valueEnd, anchorStart, anchorEnd, tagStart, tagEnd, style, chomping = CHOMPING_MODE.CLIP, indent = -1, fast = false) {
+	state.events.push({
+		type: EVENT_ID.SCALAR,
+		valueStart,
+		valueEnd,
+		anchorStart,
+		anchorEnd,
+		tagStart,
+		tagEnd,
+		style,
+		chomping,
+		indent,
+		fast
+	});
+}
+function addAliasEvent(state, anchorStart, anchorEnd) {
+	state.events.push({
+		type: EVENT_ID.ALIAS,
+		anchorStart,
+		anchorEnd
+	});
+}
+function addPopEvent(state) {
+	state.events.push({ type: EVENT_ID.POP });
+}
+function addEmptyScalarEvent(state) {
+	addScalarEvent(state, NO_RANGE$1, NO_RANGE$1, NO_RANGE$1, NO_RANGE$1, NO_RANGE$1, NO_RANGE$1, SCALAR_STYLE.PLAIN);
+}
+function emptyProperties() {
+	return {
+		anchorStart: NO_RANGE$1,
+		anchorEnd: NO_RANGE$1,
+		tagStart: NO_RANGE$1,
+		tagEnd: NO_RANGE$1
+	};
+}
+function snapshotState(state) {
+	return {
+		position: state.position,
+		line: state.line,
+		lineStart: state.lineStart,
+		lineIndent: state.lineIndent,
+		firstTabInLine: state.firstTabInLine,
+		eventsLength: state.events.length
+	};
+}
+function restoreState(state, snapshot) {
+	state.position = snapshot.position;
+	state.line = snapshot.line;
+	state.lineStart = snapshot.lineStart;
+	state.lineIndent = snapshot.lineIndent;
+	state.firstTabInLine = snapshot.firstTabInLine;
+	state.events.length = snapshot.eventsLength;
+}
+function throwError(state, message) {
+	YAMLException.throwAt(state.input.slice(0, state.length), state.position, message, state.filename);
+}
+function isEol(c) {
+	return c === 10 || c === 13;
+}
+function isWhiteSpace(c) {
+	return c === 9 || c === 32;
+}
+function isWsOrEol(c) {
+	return isWhiteSpace(c) || isEol(c);
+}
+function isWsOrEolOrEnd(c) {
+	return c === 0 || isWsOrEol(c);
+}
+function isFlowIndicator(c) {
+	return c === 44 || c === 91 || c === 93 || c === 123 || c === 125;
+}
+function fromDecimalCode(c) {
+	return c >= 48 && c <= 57 ? c - 48 : -1;
+}
+function fromHexCode(c) {
+	if (c >= 48 && c <= 57) return c - 48;
+	const lc = c | 32;
+	if (lc >= 97 && lc <= 102) return lc - 97 + 10;
+	return -1;
+}
+function escapedHexLen(c) {
+	if (c === 120) return 2;
+	if (c === 117) return 4;
+	if (c === 85) return 8;
+	return 0;
+}
+function isSimpleEscape(c) {
+	return c === 48 || c === 97 || c === 98 || c === 116 || c === 9 || c === 110 || c === 118 || c === 102 || c === 114 || c === 101 || c === 32 || c === 34 || c === 47 || c === 92 || c === 78 || c === 95 || c === 76 || c === 80;
+}
+function consumeLineBreak(state) {
+	if (state.input.charCodeAt(state.position) === 10) state.position++;
+	else {
+		state.position++;
+		if (state.input.charCodeAt(state.position) === 10) state.position++;
+	}
+	state.line++;
+	state.lineStart = state.position;
+	state.lineIndent = 0;
+	state.firstTabInLine = -1;
+}
+function skipSeparationSpace(state, allowComments) {
+	let lineBreaks = 0;
+	let ch = state.input.charCodeAt(state.position);
+	let hasSeparation = state.position === state.lineStart || isWsOrEol(state.input.charCodeAt(state.position - 1));
+	while (ch !== 0) {
+		while (isWhiteSpace(ch)) {
+			hasSeparation = true;
+			if (ch === 9 && state.firstTabInLine === -1) state.firstTabInLine = state.position;
+			ch = state.input.charCodeAt(++state.position);
+		}
+		if (allowComments && hasSeparation && ch === 35) do
+			ch = state.input.charCodeAt(++state.position);
+		while (!isEol(ch) && ch !== 0);
+		if (!isEol(ch)) break;
+		consumeLineBreak(state);
+		lineBreaks++;
+		hasSeparation = true;
+		ch = state.input.charCodeAt(state.position);
+		while (ch === 32) {
+			state.lineIndent++;
+			ch = state.input.charCodeAt(++state.position);
+		}
+	}
+	return lineBreaks;
+}
+function testDocumentSeparator(state, position = state.position) {
+	const ch = state.input.charCodeAt(position);
+	if ((ch === 45 || ch === 46) && ch === state.input.charCodeAt(position + 1) && ch === state.input.charCodeAt(position + 2)) {
+		const following = state.input.charCodeAt(position + 3);
+		return following === 0 || isWsOrEol(following);
+	}
+	return false;
+}
+function skipByteOrderMark(state) {
+	if (state.position === state.lineStart && state.input.charCodeAt(state.position) === 65279) {
+		state.position++;
+		state.lineStart = state.position;
+	}
+}
+function testDocumentBoundary(state) {
+	if (state.position !== state.lineStart) return false;
+	if (testDocumentSeparator(state)) return true;
+	if (state.input.charCodeAt(state.position) !== 65279) return false;
+	const snapshot = snapshotState(state);
+	skipByteOrderMark(state);
+	skipSeparationSpace(state, true);
+	const ch = state.input.charCodeAt(state.position);
+	const result = state.position === state.lineStart && (ch === 37 || ch === 45 && testDocumentSeparator(state));
+	restoreState(state, snapshot);
+	return result;
+}
+function skipUntilLineEnd(state) {
+	let ch = state.input.charCodeAt(state.position);
+	while (ch !== 0 && !isEol(ch)) ch = state.input.charCodeAt(++state.position);
+}
+function checkPrintable(state, start, end) {
+	if (PATTERN_NON_PRINTABLE.test(state.input.slice(start, end))) throwError(state, "the stream contains non-printable characters");
+}
+function readTagProperty(state, props, inFlow) {
+	if (state.input.charCodeAt(state.position) !== 33) return false;
+	if (props.tagStart !== NO_RANGE$1) throwError(state, "duplication of a tag property");
+	const start = state.position;
+	let isVerbatim = false;
+	let isNamed = false;
+	let tagHandle = "!";
+	let ch = state.input.charCodeAt(++state.position);
+	if (ch === 60) {
+		isVerbatim = true;
+		ch = state.input.charCodeAt(++state.position);
+	} else if (ch === 33) {
+		isNamed = true;
+		tagHandle = "!!";
+		ch = state.input.charCodeAt(++state.position);
+	}
+	let suffixStart = state.position;
+	let tagName;
+	if (isVerbatim) {
+		while (ch !== 0 && ch !== 62) ch = state.input.charCodeAt(++state.position);
+		if (ch !== 62) throwError(state, "unexpected end of the stream within a verbatim tag");
+		tagName = state.input.slice(suffixStart, state.position);
+		state.position++;
+	} else {
+		while (ch !== 0 && !isWsOrEol(ch) && !(inFlow && isFlowIndicator(ch))) {
+			if (ch === 33) if (!isNamed) {
+				tagHandle = state.input.slice(suffixStart - 1, state.position + 1);
+				if (!PATTERN_TAG_HANDLE.test(tagHandle)) throwError(state, "named tag handle cannot contain such characters");
+				isNamed = true;
+				suffixStart = state.position + 1;
+			} else throwError(state, "tag suffix cannot contain exclamation marks");
+			ch = state.input.charCodeAt(++state.position);
+		}
+		tagName = state.input.slice(suffixStart, state.position);
+		if (PATTERN_FLOW_INDICATORS.test(tagName)) throwError(state, "tag suffix cannot contain flow indicator characters");
+	}
+	if (tagName && !(isVerbatim ? PATTERN_TAG_URI.test(tagName) : PATTERN_TAG_SUFFIX.test(tagName))) throwError(state, `tag name cannot contain such characters: ${tagName}`);
+	if (!isVerbatim && tagHandle !== "!" && tagHandle !== "!!" && !HAS_OWN.call(state.tagHandlers, tagHandle)) throwError(state, `undeclared tag handle "${tagHandle}"`);
+	props.tagStart = start;
+	props.tagEnd = state.position;
+	return true;
+}
+function readAnchorProperty(state, props) {
+	if (state.input.charCodeAt(state.position) !== 38) return false;
+	if (props.anchorStart !== NO_RANGE$1) throwError(state, "duplication of an anchor property");
+	state.position++;
+	const start = state.position;
+	while (state.input.charCodeAt(state.position) !== 0 && !isWsOrEol(state.input.charCodeAt(state.position)) && !isFlowIndicator(state.input.charCodeAt(state.position))) state.position++;
+	if (state.position === start) throwError(state, "name of an anchor node must contain at least one character");
+	props.anchorStart = start;
+	props.anchorEnd = state.position;
+	return true;
+}
+function readAlias(state, props) {
+	if (state.input.charCodeAt(state.position) !== 42) return false;
+	if (props.anchorStart !== NO_RANGE$1 || props.tagStart !== NO_RANGE$1) throwError(state, "alias node should not have any properties");
+	state.position++;
+	const start = state.position;
+	while (state.input.charCodeAt(state.position) !== 0 && !isWsOrEol(state.input.charCodeAt(state.position)) && !isFlowIndicator(state.input.charCodeAt(state.position))) state.position++;
+	if (state.position === start) throwError(state, "name of an alias node must contain at least one character");
+	addAliasEvent(state, start, state.position);
+	return true;
+}
+function readFlowScalarBreak(state, nodeIndent) {
+	skipSeparationSpace(state, false);
+	if (state.lineIndent < nodeIndent) throwError(state, "deficient indentation");
+}
+function readSingleQuotedScalar(state, nodeIndent, props) {
+	if (state.input.charCodeAt(state.position) !== 39) return false;
+	state.position++;
+	const start = state.position;
+	let simple = true;
+	while (state.input.charCodeAt(state.position) !== 0) {
+		const ch = state.input.charCodeAt(state.position);
+		if (ch === 39) {
+			if (state.input.charCodeAt(state.position + 1) === 39) {
+				simple = false;
+				state.position += 2;
+				continue;
+			}
+			const end = state.position;
+			state.position++;
+			addScalarEvent(state, start, end, props.anchorStart, props.anchorEnd, props.tagStart, props.tagEnd, SCALAR_STYLE.SINGLE_QUOTED, CHOMPING_MODE.CLIP, -1, simple);
+			return true;
+		}
+		if (isEol(ch)) {
+			simple = false;
+			readFlowScalarBreak(state, nodeIndent);
+		} else if (state.position === state.lineStart && testDocumentSeparator(state)) throwError(state, "unexpected end of the document within a single quoted scalar");
+		else if (ch !== 9 && ch < 32) throwError(state, "expected valid JSON character");
+		else state.position++;
+	}
+	throwError(state, "unexpected end of the stream within a single quoted scalar");
+}
+function readDoubleQuotedScalar(state, nodeIndent, props) {
+	if (state.input.charCodeAt(state.position) !== 34) return false;
+	state.position++;
+	const start = state.position;
+	let simple = true;
+	while (state.input.charCodeAt(state.position) !== 0) {
+		const ch = state.input.charCodeAt(state.position);
+		if (ch === 34) {
+			const end = state.position;
+			state.position++;
+			addScalarEvent(state, start, end, props.anchorStart, props.anchorEnd, props.tagStart, props.tagEnd, SCALAR_STYLE.DOUBLE_QUOTED, CHOMPING_MODE.CLIP, -1, simple);
+			return true;
+		}
+		if (ch === 92) {
+			simple = false;
+			const escaped = state.input.charCodeAt(++state.position);
+			if (isEol(escaped)) readFlowScalarBreak(state, nodeIndent);
+			else if (isSimpleEscape(escaped)) state.position++;
+			else {
+				let hexLength = escapedHexLen(escaped);
+				if (hexLength === 0) throwError(state, "unknown escape sequence");
+				while (hexLength-- > 0) {
+					state.position++;
+					if (fromHexCode(state.input.charCodeAt(state.position)) < 0) throwError(state, "expected hexadecimal character");
+				}
+				state.position++;
+			}
+		} else if (isEol(ch)) {
+			simple = false;
+			readFlowScalarBreak(state, nodeIndent);
+		} else if (state.position === state.lineStart && testDocumentSeparator(state)) throwError(state, "unexpected end of the document within a double quoted scalar");
+		else if (ch !== 9 && ch < 32) throwError(state, "expected valid JSON character");
+		else state.position++;
+	}
+	throwError(state, "unexpected end of the stream within a double quoted scalar");
+}
+function readBlockScalar(state, parentIndent, props) {
+	const ch = state.input.charCodeAt(state.position);
+	let chomping = CHOMPING_MODE.CLIP;
+	let indent = -1;
+	let detectedIndent = false;
+	if (ch !== 124 && ch !== 62) return false;
+	const style = ch === 124 ? SCALAR_STYLE.LITERAL_BLOCK : SCALAR_STYLE.FOLDED_BLOCK;
+	state.position++;
+	while (state.input.charCodeAt(state.position) !== 0) {
+		const current = state.input.charCodeAt(state.position);
+		const digit = fromDecimalCode(current);
+		if (current === 43 || current === 45) {
+			if (chomping !== CHOMPING_MODE.CLIP) throwError(state, "repeat of a chomping mode identifier");
+			chomping = current === 43 ? CHOMPING_MODE.KEEP : CHOMPING_MODE.STRIP;
+			state.position++;
+		} else if (digit >= 0) {
+			if (digit === 0) throwError(state, "bad explicit indentation width of a block scalar; it cannot be less than one");
+			if (detectedIndent) throwError(state, "repeat of an indentation width identifier");
+			indent = parentIndent + digit - 1;
+			detectedIndent = true;
+			state.position++;
+		} else break;
+	}
+	let hadWhitespace = false;
+	while (isWhiteSpace(state.input.charCodeAt(state.position))) {
+		hadWhitespace = true;
+		state.position++;
+	}
+	if (hadWhitespace && state.input.charCodeAt(state.position) === 35) skipUntilLineEnd(state);
+	if (isEol(state.input.charCodeAt(state.position))) consumeLineBreak(state);
+	else if (state.input.charCodeAt(state.position) !== 0) throwError(state, "a line break is expected");
+	let contentIndent = detectedIndent ? indent : -1;
+	let maxLeadingIndent = 0;
+	const valueStart = state.position;
+	let valueEnd = state.position;
+	while (state.input.charCodeAt(state.position) !== 0) {
+		const linePosition = state.position;
+		let column = 0;
+		while (state.input.charCodeAt(linePosition + column) === 32) column++;
+		const first = state.input.charCodeAt(linePosition + column);
+		if (first === 0) {
+			if (contentIndent >= 0) {
+				if (column > contentIndent) valueEnd = linePosition + column;
+			} else if (column > 0) valueEnd = linePosition + column;
+			break;
+		}
+		if (testDocumentBoundary(state)) break;
+		if (!detectedIndent && contentIndent === -1 && isEol(first)) maxLeadingIndent = Math.max(maxLeadingIndent, column);
+		if (!detectedIndent && contentIndent === -1 && !isEol(first)) {
+			if (first === 9 && column < parentIndent) {
+				state.position = linePosition + column;
+				throwError(state, "tab characters must not be used in indentation");
+			}
+			if (column < maxLeadingIndent) {
+				state.position = linePosition + column;
+				throwError(state, "bad indentation of a mapping entry");
+			}
+		}
+		if (contentIndent === -1 && first !== 0 && !isEol(first) && column < parentIndent) {
+			state.lineIndent = column;
+			state.position = linePosition + column;
+			break;
+		}
+		if (!detectedIndent && first !== 0 && !isEol(first) && contentIndent === -1) contentIndent = column;
+		const requiredIndent = contentIndent === -1 ? parentIndent + 1 : contentIndent;
+		if (first !== 0 && !isEol(first) && column < requiredIndent) {
+			state.lineIndent = column;
+			state.position = linePosition + column;
+			break;
+		}
+		skipUntilLineEnd(state);
+		valueEnd = state.position;
+		if (isEol(state.input.charCodeAt(state.position))) {
+			consumeLineBreak(state);
+			valueEnd = state.position;
+		}
+	}
+	checkPrintable(state, valueStart, valueEnd);
+	addScalarEvent(state, valueStart, valueEnd, props.anchorStart, props.anchorEnd, props.tagStart, props.tagEnd, style, chomping, contentIndent);
+	return true;
+}
+function canStartPlainScalar(state, nodeContext) {
+	const ch = state.input.charCodeAt(state.position);
+	const inFlow = nodeContext === CONTEXT_FLOW_IN;
+	if (ch === 0 || isWsOrEol(ch) || ch === 35 || ch === 38 || ch === 42 || ch === 33 || ch === 124 || ch === 62 || ch === 39 || ch === 34 || ch === 37 || ch === 64 || ch === 96 || inFlow && isFlowIndicator(ch)) return false;
+	if (ch === 63 || ch === 45) {
+		const following = state.input.charCodeAt(state.position + 1);
+		if (isWsOrEolOrEnd(following) || inFlow && isFlowIndicator(following)) return false;
+	}
+	return true;
+}
+function readPlainScalar(state, nodeIndent, nodeContext, props) {
+	if (!canStartPlainScalar(state, nodeContext)) return false;
+	const start = state.position;
+	let end = state.position;
+	let ch = state.input.charCodeAt(state.position);
+	const inFlow = nodeContext === CONTEXT_FLOW_IN;
+	let multiline = false;
+	while (ch !== 0) {
+		if (testDocumentBoundary(state)) break;
+		if (ch === 58) {
+			const following = state.input.charCodeAt(state.position + 1);
+			if (isWsOrEolOrEnd(following) || inFlow && isFlowIndicator(following)) break;
+		} else if (ch === 35) {
+			if (isWsOrEol(state.input.charCodeAt(state.position - 1))) break;
+		} else if (inFlow && isFlowIndicator(ch)) break;
+		else if (isEol(ch)) {
+			const savedPosition = state.position;
+			const savedLine = state.line;
+			const savedLineStart = state.lineStart;
+			const savedLineIndent = state.lineIndent;
+			skipSeparationSpace(state, false);
+			if (state.lineIndent >= nodeIndent) {
+				multiline = true;
+				ch = state.input.charCodeAt(state.position);
+				continue;
+			}
+			state.position = savedPosition;
+			state.line = savedLine;
+			state.lineStart = savedLineStart;
+			state.lineIndent = savedLineIndent;
+			break;
+		}
+		if (!isWhiteSpace(ch)) end = state.position + 1;
+		ch = state.input.charCodeAt(++state.position);
+	}
+	if (end === start) return false;
+	checkPrintable(state, start, end);
+	addScalarEvent(state, start, end, props.anchorStart, props.anchorEnd, props.tagStart, props.tagEnd, SCALAR_STYLE.PLAIN, CHOMPING_MODE.CLIP, -1, !multiline);
+	return true;
+}
+function skipFlowSeparationSpace(state, nodeIndent) {
+	const startLine = state.line;
+	skipSeparationSpace(state, true);
+	if (state.line > startLine && state.lineIndent < nodeIndent || state.firstTabInLine !== -1 && state.lineIndent < nodeIndent) throwError(state, "deficient indentation");
+}
+function readFlowCollection(state, nodeIndent, props) {
+	const ch = state.input.charCodeAt(state.position);
+	const isMapping = ch === 123;
+	const start = state.position;
+	let readNext = true;
+	if (ch !== 91 && ch !== 123) return false;
+	const terminator = isMapping ? 125 : 93;
+	if (isMapping) addMappingEvent(state, start, props.anchorStart, props.anchorEnd, props.tagStart, props.tagEnd, COLLECTION_STYLE.FLOW);
+	else addSequenceEvent(state, start, props.anchorStart, props.anchorEnd, props.tagStart, props.tagEnd, COLLECTION_STYLE.FLOW);
+	state.position++;
+	while (state.input.charCodeAt(state.position) !== 0) {
+		skipFlowSeparationSpace(state, nodeIndent);
+		let ch = state.input.charCodeAt(state.position);
+		if (ch === terminator) {
+			state.position++;
+			addPopEvent(state);
+			return true;
+		} else if (!readNext) throwError(state, "missed comma between flow collection entries");
+		else if (ch === 44) throwError(state, "expected the node content, but found ','");
+		let isPair = false;
+		let isExplicitPair = false;
+		if (ch === 63 && isWsOrEol(state.input.charCodeAt(state.position + 1))) {
+			isPair = isExplicitPair = true;
+			state.position += 1;
+			skipFlowSeparationSpace(state, nodeIndent);
+		}
+		const entryLine = state.line;
+		const entryStart = snapshotState(state);
+		const keyWasRead = parseNode(state, nodeIndent, CONTEXT_FLOW_IN, false, true);
+		skipFlowSeparationSpace(state, nodeIndent);
+		ch = state.input.charCodeAt(state.position);
+		if ((isMapping || isExplicitPair || state.line === entryLine) && ch === 58) {
+			isPair = true;
+			state.position++;
+			skipFlowSeparationSpace(state, nodeIndent);
+			if (!isMapping) {
+				insertFlowPairMappingEvent(state, entryStart);
+				if (!keyWasRead) addEmptyScalarEvent(state);
+			} else if (!keyWasRead) addEmptyScalarEvent(state);
+			if (!parseNode(state, nodeIndent, CONTEXT_FLOW_IN, false, true)) addEmptyScalarEvent(state);
+			skipFlowSeparationSpace(state, nodeIndent);
+			if (!isMapping) addPopEvent(state);
+		} else if (isMapping && isPair) {
+			if (!keyWasRead) addEmptyScalarEvent(state);
+			addEmptyScalarEvent(state);
+		} else if (isMapping) addEmptyScalarEvent(state);
+		else if (isPair) {
+			insertFlowPairMappingEvent(state, entryStart);
+			if (!keyWasRead) addEmptyScalarEvent(state);
+			addEmptyScalarEvent(state);
+			addPopEvent(state);
+		}
+		ch = state.input.charCodeAt(state.position);
+		if (ch === 44) {
+			readNext = true;
+			state.position++;
+		} else readNext = false;
+	}
+	throwError(state, "unexpected end of the stream within a flow collection");
+}
+function readBlockSequence(state, nodeIndent, props) {
+	if (state.firstTabInLine !== -1 || state.input.charCodeAt(state.position) !== 45 || !isWsOrEolOrEnd(state.input.charCodeAt(state.position + 1))) return false;
+	addSequenceEvent(state, state.position, props.anchorStart, props.anchorEnd, props.tagStart, props.tagEnd, COLLECTION_STYLE.BLOCK);
+	while (state.input.charCodeAt(state.position) === 45 && isWsOrEolOrEnd(state.input.charCodeAt(state.position + 1))) {
+		if (state.firstTabInLine !== -1) {
+			state.position = state.firstTabInLine;
+			throwError(state, "tab characters must not be used in indentation");
+		}
+		const entryLine = state.line;
+		state.position++;
+		const hadBreak = skipSeparationSpace(state, true) > 0;
+		if (state.firstTabInLine !== -1 && state.input.charCodeAt(state.position) === 45 && isWsOrEolOrEnd(state.input.charCodeAt(state.position + 1))) throwError(state, "bad indentation of a sequence entry");
+		if (hadBreak && state.lineIndent <= nodeIndent) addEmptyScalarEvent(state);
+		else parseNode(state, nodeIndent, CONTEXT_BLOCK_IN, false, true);
+		skipSeparationSpace(state, true);
+		if (state.lineIndent < nodeIndent || state.position >= state.length) break;
+		if (state.lineIndent > nodeIndent) throwError(state, "bad indentation of a sequence entry");
+		if (state.line === entryLine && state.input.charCodeAt(state.position) === 45 && isWsOrEolOrEnd(state.input.charCodeAt(state.position + 1))) throwError(state, "bad indentation of a sequence entry");
+	}
+	addPopEvent(state);
+	return true;
+}
+function readBlockMapping(state, nodeIndent, flowIndent, props) {
+	let atExplicitKey = false;
+	let detected = false;
+	let mappingOpened = false;
+	let pendingExplicitKey = false;
+	if (state.firstTabInLine !== -1) return false;
+	let ch = state.input.charCodeAt(state.position);
+	while (ch !== 0) {
+		if (!atExplicitKey && state.firstTabInLine !== -1) {
+			state.position = state.firstTabInLine;
+			throwError(state, "tab characters must not be used in indentation");
+		}
+		const following = state.input.charCodeAt(state.position + 1);
+		const entryLine = state.line;
+		if ((ch === 63 || ch === 58) && isWsOrEolOrEnd(following)) {
+			if (!mappingOpened) {
+				addMappingEvent(state, state.position, props.anchorStart, props.anchorEnd, props.tagStart, props.tagEnd, COLLECTION_STYLE.BLOCK);
+				mappingOpened = true;
+			}
+			if (ch === 63) {
+				if (atExplicitKey) addEmptyScalarEvent(state);
+				detected = true;
+				atExplicitKey = true;
+			} else if (atExplicitKey) atExplicitKey = false;
+			else {
+				addEmptyScalarEvent(state);
+				detected = true;
+				atExplicitKey = false;
+			}
+			state.position += 1;
+			pendingExplicitKey = true;
+		} else {
+			if (atExplicitKey) {
+				addEmptyScalarEvent(state);
+				atExplicitKey = false;
+			}
+			const beforeKey = snapshotState(state);
+			if (!parseNode(state, flowIndent, CONTEXT_FLOW_OUT, false, true)) break;
+			if (state.line === entryLine) {
+				ch = state.input.charCodeAt(state.position);
+				while (isWhiteSpace(ch)) ch = state.input.charCodeAt(++state.position);
+				if (ch === 58) {
+					ch = state.input.charCodeAt(++state.position);
+					if (!isWsOrEolOrEnd(ch)) throwError(state, "a whitespace character is expected after the key-value separator within a block mapping");
+					if (!mappingOpened) {
+						restoreState(state, beforeKey);
+						addMappingEvent(state, beforeKey.position, props.anchorStart, props.anchorEnd, props.tagStart, props.tagEnd, COLLECTION_STYLE.BLOCK);
+						mappingOpened = true;
+						parseNode(state, flowIndent, CONTEXT_FLOW_OUT, false, true);
+						ch = state.input.charCodeAt(state.position);
+						while (isWhiteSpace(ch)) ch = state.input.charCodeAt(++state.position);
+						state.position++;
+					}
+					detected = true;
+					atExplicitKey = false;
+					pendingExplicitKey = false;
+				} else if (detected) throwError(state, "expected ':' after a mapping key");
+				else {
+					if (props.anchorStart !== NO_RANGE$1 || props.tagStart !== NO_RANGE$1) {
+						restoreState(state, beforeKey);
+						return false;
+					}
+					return true;
+				}
+			} else if (detected) throwError(state, "can not read a block mapping entry; a multiline key may not be an implicit key");
+			else {
+				if (props.anchorStart !== NO_RANGE$1 || props.tagStart !== NO_RANGE$1) {
+					restoreState(state, beforeKey);
+					return false;
+				}
+				return true;
+			}
+		}
+		if (parseNode(state, nodeIndent, CONTEXT_BLOCK_OUT, true, pendingExplicitKey)) pendingExplicitKey = false;
+		if (!atExplicitKey) {
+			if (pendingExplicitKey) {
+				addEmptyScalarEvent(state);
+				pendingExplicitKey = false;
+			}
+		}
+		skipSeparationSpace(state, true);
+		ch = state.input.charCodeAt(state.position);
+		if ((state.line === entryLine || state.lineIndent > nodeIndent) && ch !== 0) throwError(state, "bad indentation of a mapping entry");
+		else if (state.lineIndent < nodeIndent) break;
+	}
+	if (!detected) return false;
+	if (atExplicitKey) addEmptyScalarEvent(state);
+	if (mappingOpened) addPopEvent(state);
+	return true;
+}
+function parseNode(state, parentIndent, nodeContext, allowToSeek, allowCompact, allowPropertyMapping = true) {
+	if (state.depth >= state.maxDepth) throwError(state, `nesting exceeded maxDepth (${state.maxDepth})`);
+	state.depth++;
+	let indentStatus = 1;
+	let atNewLine = false;
+	let hasContent = false;
+	let propertyStart = null;
+	const props = emptyProperties();
+	let allowBlockScalars = nodeContext === CONTEXT_BLOCK_OUT || nodeContext === CONTEXT_BLOCK_IN;
+	let allowBlockCollections = allowBlockScalars;
+	const allowBlockStyles = allowBlockScalars;
+	if (allowToSeek && skipSeparationSpace(state, true)) {
+		atNewLine = true;
+		if (state.lineIndent > parentIndent) indentStatus = 1;
+		else if (state.lineIndent === parentIndent) indentStatus = 0;
+		else indentStatus = -1;
+	}
+	if (indentStatus === 1) while (true) {
+		const ch = state.input.charCodeAt(state.position);
+		const propertyState = snapshotState(state);
+		if (atNewLine && indentStatus !== 1 && (ch === 33 || ch === 38)) break;
+		if (atNewLine && allowBlockStyles && (props.tagStart !== NO_RANGE$1 || props.anchorStart !== NO_RANGE$1) && (ch === 33 || ch === 38)) {
+			var _state$events$fallbac;
+			const fallbackState = snapshotState(state);
+			const flowIndent = parentIndent + 1;
+			if (readBlockMapping(state, state.position - state.lineStart, flowIndent, props) && ((_state$events$fallbac = state.events[fallbackState.eventsLength]) === null || _state$events$fallbac === void 0 ? void 0 : _state$events$fallbac.type) === EVENT_ID.MAPPING) {
+				state.depth--;
+				return true;
+			}
+			restoreState(state, fallbackState);
+		}
+		if (atNewLine && (ch === 33 && props.tagStart !== NO_RANGE$1 || ch === 38 && props.anchorStart !== NO_RANGE$1)) break;
+		if (!readTagProperty(state, props, nodeContext === CONTEXT_FLOW_IN) && !readAnchorProperty(state, props)) break;
+		if (propertyStart === null) propertyStart = propertyState;
+		if (skipSeparationSpace(state, true)) {
+			atNewLine = true;
+			allowBlockCollections = allowBlockStyles;
+			if (state.lineIndent > parentIndent) indentStatus = 1;
+			else if (state.lineIndent === parentIndent) indentStatus = 0;
+			else indentStatus = -1;
+		} else allowBlockCollections = false;
+	}
+	if (allowBlockCollections) allowBlockCollections = atNewLine || allowCompact;
+	if (indentStatus === 1 || nodeContext === CONTEXT_BLOCK_OUT) {
+		const flowIndent = nodeContext === CONTEXT_FLOW_IN || nodeContext === CONTEXT_FLOW_OUT ? parentIndent : parentIndent + 1;
+		const blockIndent = state.position - state.lineStart;
+		if (indentStatus === 1) if (allowBlockCollections && (readBlockSequence(state, blockIndent, props) || readBlockMapping(state, blockIndent, flowIndent, props)) || readFlowCollection(state, flowIndent, props)) hasContent = true;
+		else {
+			const ch = state.input.charCodeAt(state.position);
+			if (propertyStart !== null && allowPropertyMapping && allowBlockStyles && !allowBlockCollections && ch !== 124 && ch !== 62) {
+				var _state$events$fallbac2;
+				const fallbackState = snapshotState(state);
+				const propertyIndent = propertyStart.position - propertyStart.lineStart;
+				restoreState(state, propertyStart);
+				if (readBlockMapping(state, propertyIndent, flowIndent, emptyProperties()) && ((_state$events$fallbac2 = state.events[fallbackState.eventsLength]) === null || _state$events$fallbac2 === void 0 ? void 0 : _state$events$fallbac2.type) === EVENT_ID.MAPPING) hasContent = true;
+				else restoreState(state, fallbackState);
+			}
+			if (!hasContent && (allowBlockScalars && readBlockScalar(state, flowIndent, props) || readSingleQuotedScalar(state, flowIndent, props) || readDoubleQuotedScalar(state, flowIndent, props) || readAlias(state, props) || readPlainScalar(state, flowIndent, nodeContext, props))) hasContent = true;
+		}
+		else if (indentStatus === 0) hasContent = allowBlockCollections && readBlockSequence(state, blockIndent, props);
+	}
+	allowBlockScalars = allowBlockScalars && !hasContent;
+	if (!hasContent && (props.anchorStart !== NO_RANGE$1 || props.tagStart !== NO_RANGE$1 || allowBlockScalars)) {
+		addScalarEvent(state, NO_RANGE$1, NO_RANGE$1, props.anchorStart, props.anchorEnd, props.tagStart, props.tagEnd, SCALAR_STYLE.PLAIN);
+		hasContent = true;
+	}
+	state.depth--;
+	return hasContent || props.anchorStart !== NO_RANGE$1 || props.tagStart !== NO_RANGE$1;
+}
+function readDirective(state) {
+	if (state.lineIndent > 0 || state.input.charCodeAt(state.position) !== 37) return false;
+	state.position++;
+	const nameStart = state.position;
+	while (state.input.charCodeAt(state.position) !== 0 && !isWsOrEol(state.input.charCodeAt(state.position))) state.position++;
+	const name = state.input.slice(nameStart, state.position);
+	const args = [];
+	if (name.length === 0) throwError(state, "directive name must not be less than one character in length");
+	while (state.input.charCodeAt(state.position) !== 0 && !isEol(state.input.charCodeAt(state.position))) {
+		while (isWhiteSpace(state.input.charCodeAt(state.position))) state.position++;
+		if (state.input.charCodeAt(state.position) === 35 || isEol(state.input.charCodeAt(state.position)) || state.input.charCodeAt(state.position) === 0) break;
+		const start = state.position;
+		while (state.input.charCodeAt(state.position) !== 0 && !isWsOrEol(state.input.charCodeAt(state.position))) state.position++;
+		args.push(state.input.slice(start, state.position));
+	}
+	if (isEol(state.input.charCodeAt(state.position))) consumeLineBreak(state);
+	if (name === "YAML") {
+		if (state.directives.some((directive) => directive.kind === "yaml")) throwError(state, "duplication of %YAML directive");
+		if (args.length !== 1) throwError(state, "YAML directive accepts exactly one argument");
+		const match = /^([0-9]+)\.([0-9]+)$/.exec(args[0]);
+		if (match === null) throwError(state, "ill-formed argument of the YAML directive");
+		if (parseInt(match[1], 10) !== 1) throwError(state, "unacceptable YAML version of the document");
+		state.directives.push({
+			kind: "yaml",
+			version: args[0]
+		});
+	} else if (name === "TAG") {
+		if (args.length !== 2) throwError(state, "TAG directive accepts exactly two arguments");
+		const [handle, prefix] = args;
+		if (!PATTERN_TAG_HANDLE.test(handle)) throwError(state, "ill-formed tag handle (first argument) of the TAG directive");
+		if (HAS_OWN.call(state.tagHandlers, handle)) throwError(state, `there is a previously declared suffix for "${handle}" tag handle`);
+		if (!PATTERN_TAG_PREFIX.test(prefix)) throwError(state, "ill-formed tag prefix (second argument) of the TAG directive");
+		state.tagHandlers[handle] = prefix;
+		state.directives.push({
+			kind: "tag",
+			handle,
+			prefix
+		});
+	}
+	return true;
+}
+function readDocument(state) {
+	state.directives = [];
+	state.tagHandlers = Object.create(null);
+	let hasDirectives = false;
+	skipSeparationSpace(state, true);
+	while (readDirective(state)) {
+		hasDirectives = true;
+		skipSeparationSpace(state, true);
+	}
+	let explicitStart = false;
+	let explicitEnd = false;
+	let allowCompact = true;
+	if (state.lineIndent === 0 && state.input.charCodeAt(state.position) === 45 && state.input.charCodeAt(state.position + 1) === 45 && state.input.charCodeAt(state.position + 2) === 45 && isWsOrEolOrEnd(state.input.charCodeAt(state.position + 3))) {
+		explicitStart = true;
+		const markerLine = state.line;
+		state.position += 3;
+		skipSeparationSpace(state, true);
+		allowCompact = state.line > markerLine;
+	} else if (hasDirectives) throwError(state, "directives end mark is expected");
+	const documentEventIndex = state.events.length;
+	if (!explicitStart && state.position === state.lineStart && state.input.charCodeAt(state.position) === 46 && testDocumentSeparator(state)) {
+		state.position += 3;
+		skipSeparationSpace(state, true);
+		return;
+	}
+	addDocumentEvent(state, explicitStart, false);
+	if (!parseNode(state, state.lineIndent - 1, CONTEXT_BLOCK_OUT, false, allowCompact, allowCompact)) addEmptyScalarEvent(state);
+	skipSeparationSpace(state, true);
+	if (state.position === state.lineStart && testDocumentSeparator(state)) {
+		explicitEnd = state.input.charCodeAt(state.position) === 46;
+		if (explicitEnd) {
+			const markerLine = state.line;
+			state.position += 3;
+			skipSeparationSpace(state, true);
+			if (state.line === markerLine && state.position < state.length) throwError(state, "end of the stream or a document separator is expected");
+		}
+	}
+	const documentEvent = state.events[documentEventIndex];
+	if ((documentEvent === null || documentEvent === void 0 ? void 0 : documentEvent.type) === EVENT_ID.DOCUMENT) documentEvent.explicitEnd = explicitEnd;
+	addPopEvent(state);
+	if (!explicitEnd && state.position < state.length && !testDocumentBoundary(state)) throwError(state, "end of the stream or a document separator is expected");
+}
+/**
+* Parses YAML into a flat event stream referencing source text by offsets.
+*
+* @category Events
+*/
+function parseEvents(input, options) {
+	const length = input.length;
+	const state = _objectSpread2(_objectSpread2(_objectSpread2({}, DEFAULT_PARSER_OPTIONS), options), {}, {
+		input: `${input}\0`,
+		length,
+		position: 0,
+		line: 0,
+		lineStart: 0,
+		lineIndent: 0,
+		firstTabInLine: -1,
+		depth: 0,
+		directives: [],
+		tagHandlers: Object.create(null),
+		events: []
+	});
+	const nullpos = input.indexOf("\0");
+	if (nullpos !== -1) YAMLException.throwAt(input, nullpos, "null byte is not allowed in input", state.filename);
+	while (state.position < state.length) {
+		skipByteOrderMark(state);
+		skipSeparationSpace(state, true);
+		if (state.position >= state.length) break;
+		const documentStart = state.position;
+		readDocument(state);
+		if (state.position === documentStart)
+ /* c8 ignore next */
+		throwError(state, "can not read a document");
+	}
+	return state.events;
+}
+//#endregion
+//#region src/load.ts
+var DEFAULT_LOAD_OPTIONS = _objectSpread2(_objectSpread2({}, DEFAULT_PARSER_OPTIONS), DEFAULT_CONSTRUCTOR_OPTIONS);
+function loadDocuments(input, options = {}) {
+	const opts = _objectSpread2(_objectSpread2({}, DEFAULT_LOAD_OPTIONS), options);
+	const source = String(input);
+	const PARSER_OPT_KEYS = Object.keys(DEFAULT_PARSER_OPTIONS);
+	const CONSTRUCTOR_OPT_KEYS = Object.keys(DEFAULT_CONSTRUCTOR_OPTIONS);
+	return constructFromEvents(parseEvents(source, pick(opts, PARSER_OPT_KEYS)), _objectSpread2(_objectSpread2({}, pick(opts, CONSTRUCTOR_OPT_KEYS)), {}, { source }));
+}
+function loadAll(input, iteratorOrOptions, options) {
+	let iterator = null;
+	if (typeof iteratorOrOptions === "function") iterator = iteratorOrOptions;
+	else if (iteratorOrOptions !== null && typeof iteratorOrOptions === "object") options = iteratorOrOptions;
+	const documents = loadDocuments(input, options);
+	if (iterator === null) return documents;
+	for (const document of documents) iterator(document);
+}
+/**
+* Parses `string` as a single YAML document. Throws {@link YAMLException} on
+* error. This function does not understand multi-document or empty sources; it
+* throws an exception on those.
+*
+* > [!NOTE]
+* > 1. When processing untrusted input, see the
+* >    [security considerations](../docs/safety.md).
+* > 2. All exceptions MUST be caught, not just {@link YAMLException}.
+* > 3. The default {@link CORE_SCHEMA} comes without the `!!merge` tag. You can
+* >    easily enable it if needed.
+* > 4. The default {@link mapTag} is `{}`-object based, with known limitations
+* >    (see description). For full compatibility use {@link realMapTag}
+* >    instead (it uses native JS `Map`).
+*
+* @example
+* Enable {@link mergeTag} and {@link realMapTag}:
+*
+* ```javascript
+* import { load, CORE_SCHEMA, mergeTag, realMapTag } from 'js-yaml'
+*
+* try {
+*   load(data, { schema: CORE_SCHEMA.withTags(mergeTag, realMapTag) })
+* } catch (e) {
+*   console.error(e)
+* }
+* ```
+*
+* @category Main
+*/
+function load(input, options) {
+	const documents = loadDocuments(input, options);
+	if (documents.length === 0) throw new YAMLException("expected a document, but the input is empty");
+	if (documents.length === 1) return documents[0];
+	throw new YAMLException("expected a single document in the stream, but found more");
+}
+//#endregion
+//#region src/ast/from_js.ts
+var INVALID = Symbol("INVALID");
+function buildRepresentTypes(schema) {
+	const defaultTags = new Set([
+		schema.defaultScalarTag,
+		schema.defaultSequenceTag,
+		schema.defaultMappingTag
+	].filter((t) => t !== void 0));
+	const implicitScalars = schema.implicitScalarTags;
+	const explicitTags = schema.tags.filter((t) => !(t.nodeKind === "scalar" && t.implicit) && !defaultTags.has(t));
+	const defaultTagsLast = schema.tags.filter((t) => defaultTags.has(t));
+	return [
+		...implicitScalars.map((tag) => ({
+			tag,
+			implicitTag: true
+		})),
+		...explicitTags.map((tag) => ({
+			tag,
+			implicitTag: false
+		})),
+		...defaultTagsLast.map((tag) => ({
+			tag,
+			implicitTag: true
+		}))
+	];
+}
+function matchTag(state, object) {
+	for (let index = 0, length = state.representTypes.length; index < length; index += 1) {
+		const { tag, implicitTag } = state.representTypes[index];
+		if (tag.identify(object)) {
+			let tagName;
+			if (tag.matchByTagPrefix) tagName = tag.representTagName(object);
+			else tagName = tag.tagName;
+			return {
+				tag,
+				tagName,
+				implicitTag
+			};
+		}
+	}
+	return null;
+}
+function build(state, object) {
+	if (!state.noRefs && object !== null && typeof object === "object") {
+		const existing = state.refs.get(object);
+		if (existing) {
+			if (existing.anchor === void 0) existing.anchor = `ref_${state.refCounter++}`;
+			return {
+				kind: "alias",
+				anchor: existing.anchor
+			};
+		}
+	}
+	const matched = matchTag(state, object);
+	if (!matched) {
+		if (object === void 0) return INVALID;
+		if (state.skipInvalid) return INVALID;
+		throw new YAMLException(`unacceptable kind of an object to dump ${Object.prototype.toString.call(object)}`);
+	}
+	const { tag, tagName, implicitTag } = matched;
+	const nodeTagName = implicitTag ? tagName : tagNameShort(tagName);
+	if (tag.nodeKind === "scalar") return {
+		kind: "scalar",
+		tag: nodeTagName,
+		tagged: !implicitTag,
+		style: SCALAR_STYLE.PLAIN,
+		value: tag.represent(object)
+	};
+	if (tag.nodeKind === "sequence") {
+		const container = tag.represent(object);
+		const node = {
+			kind: "sequence",
+			tag: nodeTagName,
+			tagged: !implicitTag,
+			style: COLLECTION_STYLE.BLOCK,
+			items: []
+		};
+		if (!state.noRefs) state.refs.set(object, node);
+		for (let index = 0, length = container.length; index < length; index += 1) {
+			let item = build(state, container[index]);
+			if (item === INVALID && container[index] === void 0) item = build(state, null);
+			if (item === INVALID) continue;
+			node.items.push(item);
+		}
+		return node;
+	}
+	const map = tag.represent(object);
+	const node = {
+		kind: "mapping",
+		tag: nodeTagName,
+		tagged: !implicitTag,
+		style: COLLECTION_STYLE.BLOCK,
+		items: []
+	};
+	if (!state.noRefs) state.refs.set(object, node);
+	for (const [objectKey, objectValue] of map) {
+		const key = build(state, objectKey);
+		if (key === INVALID) continue;
+		const value = build(state, objectValue);
+		if (value === INVALID) continue;
+		node.items.push({
+			key,
+			value
+		});
+	}
+	return node;
+}
+/**
+* Convert JS object to AST. A JS value is one YAML document. An unrepresentable
+* root becomes an empty document, which the presenter renders as an empty
+* string.
+*
+* @category AST
+*/
+function jsToAst(input, schema, options = {}) {
+	var _options$noRefs, _options$skipInvalid;
+	const root = build({
+		representTypes: buildRepresentTypes(schema),
+		noRefs: (_options$noRefs = options.noRefs) !== null && _options$noRefs !== void 0 ? _options$noRefs : false,
+		skipInvalid: (_options$skipInvalid = options.skipInvalid) !== null && _options$skipInvalid !== void 0 ? _options$skipInvalid : false,
+		refs: /* @__PURE__ */ new Map(),
+		refCounter: 0
+	}, input);
+	return [{
+		contents: root === INVALID ? null : root,
+		directives: []
+	}];
+}
+//#endregion
+//#region src/ast/visit.ts
+/**
+* Return from a visitor to stop the whole traversal.
+*
+* @category AST
+*/
+var VISIT_BREAK = Symbol("visit:break");
+/**
+* Return from a visitor to skip the current node's children.
+*
+* @category AST
+*/
+var VISIT_SKIP = Symbol("visit:skip");
+function visitNode(node, visitor, ctx) {
+	const control = visitor(node, ctx);
+	if (control === VISIT_BREAK) return true;
+	if (control === VISIT_SKIP) return false;
+	const depth = ctx.depth + 1;
+	switch (node.kind) {
+		case "sequence":
+			for (const item of node.items) if (visitNode(item, visitor, {
+				depth,
+				parent: node,
+				isKey: false
+			})) return true;
+			break;
+		case "mapping":
+			for (const { key, value } of node.items) {
+				if (visitNode(key, visitor, {
+					depth,
+					parent: node,
+					isKey: true
+				})) return true;
+				if (visitNode(value, visitor, {
+					depth,
+					parent: node,
+					isKey: false
+				})) return true;
+			}
+			break;
+	}
+	return false;
+}
+/**
+* Walk every node in the documents, calling {@link Visitor} once per
+* node (pre-order).
+*
+* @category AST
+*/
+function visit(documents, visitor) {
+	for (const doc of documents) if (doc.contents && visitNode(doc.contents, visitor, {
+		depth: 0,
+		parent: null,
+		isKey: false
+	})) return;
+}
+//#endregion
+//#region src/ast/styler_defaults.ts
+function hasBit(mask, bit) {
+	return (mask & 1 << bit) !== 0;
+}
+/**
+* Default scalar styling rules in application order.
+* See [Scalar styling](../../docs/scalar_styling.md) for usage details.
+*
+* @category AST
+*/
+var DEFAULT_SCALAR_STYLE_RULES = {
+	applyQuoteFlowKeysOption,
+	doubleQuoteForInvisibles,
+	doubleQuoteWhitespaceOnly,
+	applyForceQuotesOption,
+	tryLongOrMultilineAsBlock,
+	quoteInvalidPlain,
+	fallbackToDoubleQuoted
+};
+function _preferredQuotedStyle(layout) {
+	if (layout.presenterOptions.quoteStyle === "single" && hasBit(layout.allowedStylesMask, SCALAR_STYLE.SINGLE_QUOTED)) return SCALAR_STYLE.SINGLE_QUOTED;
+	return SCALAR_STYLE.DOUBLE_QUOTED;
+}
+function applyQuoteFlowKeysOption(layout) {
+	if (!layout.presenterOptions.quoteFlowKeys) return;
+	if (!layout.isKey || !layout.flowOnly || layout.style !== SCALAR_STYLE.PLAIN) return;
+	layout.style = SCALAR_STYLE.DOUBLE_QUOTED;
+}
+function doubleQuoteForInvisibles(layout) {
+	if (layout.style === SCALAR_STYLE.PLAIN && /[\t\x7F-\xA0\u2028\u2029\uFEFF\uFFFE\uFFFF]/.test(layout.node.value)) layout.style = SCALAR_STYLE.DOUBLE_QUOTED;
+}
+function doubleQuoteWhitespaceOnly(layout) {
+	if (layout.style === SCALAR_STYLE.PLAIN && /^\s+$/.test(layout.node.value)) layout.style = SCALAR_STYLE.DOUBLE_QUOTED;
+}
+function applyForceQuotesOption(layout) {
+	if (!layout.presenterOptions.forceQuotes) return;
+	if (layout.isKey || layout.style !== SCALAR_STYLE.PLAIN) return;
+	if (layout.node.tag !== layout.presenterOptions.schema.defaultScalarTag.tagName) return;
+	layout.style = layout.node.value.includes("\n") ? SCALAR_STYLE.DOUBLE_QUOTED : _preferredQuotedStyle(layout);
+}
+function tryLongOrMultilineAsBlock(layout) {
+	if (layout.style !== SCALAR_STYLE.PLAIN || layout.isKey) return;
+	const value = layout.node.value;
+	const multiline = value.indexOf("\n") !== -1;
+	if (!hasBit(layout.allowedStylesMask, SCALAR_STYLE.LITERAL_BLOCK)) {
+		if (multiline) layout.style = SCALAR_STYLE.DOUBLE_QUOTED;
+		return;
+	}
+	const w = layout.presenterOptions.lineWidth;
+	if (w === -1) {
+		if (multiline) layout.style = SCALAR_STYLE.LITERAL_BLOCK;
+		return;
+	}
+	const availableWidth = Math.max(Math.min(w, 40), w - layout.shiftOfContent);
+	let position = 0;
+	let shouldFold = false;
+	while (position <= value.length) {
+		let lineEnd = value.length;
+		const nextLineBreak = value.indexOf("\n", position);
+		if (nextLineBreak !== -1) lineEnd = nextLineBreak;
+		const line = value.slice(position, lineEnd);
+		if (line.length > availableWidth && line[0] !== " " && / [^ \t]/.test(line)) shouldFold = true;
+		if (nextLineBreak === -1) break;
+		position = nextLineBreak + 1;
+	}
+	if (shouldFold) layout.style = SCALAR_STYLE.FOLDED_BLOCK;
+	else if (multiline) layout.style = SCALAR_STYLE.LITERAL_BLOCK;
+}
+function quoteInvalidPlain(layout) {
+	if (layout.style === SCALAR_STYLE.PLAIN && !hasBit(layout.allowedStylesMask, SCALAR_STYLE.PLAIN)) layout.style = _preferredQuotedStyle(layout);
+}
+function fallbackToDoubleQuoted(layout) {
+	if (!hasBit(layout.allowedStylesMask, layout.style)) layout.style = SCALAR_STYLE.DOUBLE_QUOTED;
+}
+//#endregion
+//#region src/ast/scalar_styler.ts
+function setBit(mask, bit) {
+	return mask | 1 << bit;
+}
+var SRC_C_PRINTABLE = "[\\x09\\x0A\\x0D\\x20-\\x7E\\x85\\xA0-\\uD7FF\\uE000-\\uFFFD\\u{10000}-\\u{10FFFF}]";
+var SRC_B_CHAR = "[\\n\\r]";
+var SRC_C_BYTE_ORDER_MARK = "\\uFEFF";
+var SRC_S_WHITE = "[ \\t]";
+var SRC_NB_CHAR = `(?:(?!(?:${SRC_B_CHAR}|${SRC_C_BYTE_ORDER_MARK}))${SRC_C_PRINTABLE})`;
+var SRC_NS_CHAR = `(?:(?!${SRC_S_WHITE})${SRC_NB_CHAR})`;
+var SRC_NB_JSON = "[\\x09\\x20-\\uD7FF\\uE000-\\uFFFF\\u{10000}-\\u{10FFFF}]";
+var SRC_C_INDICATOR = "[-?:,\\[\\]{}#&*!|>'\"%@`]";
+var SRC_C_FLOW_INDICATOR = "[,\\[\\]{}]";
+var SRC_NS_PLAIN_SAFE_FLOW_OUT = SRC_NS_CHAR;
+var SRC_NS_PLAIN_SAFE_FLOW_IN = `(?:(?!${SRC_C_FLOW_INDICATOR})${SRC_NS_CHAR})`;
+var SRC_NS_PLAIN_FIRST_FLOW_OUT = `(?:(?:(?!${SRC_C_INDICATOR})${SRC_NS_CHAR})|[?:-](?=${SRC_NS_PLAIN_SAFE_FLOW_OUT}))`;
+var SRC_NS_PLAIN_FIRST_FLOW_IN = `(?:(?:(?!${SRC_C_INDICATOR})${SRC_NS_CHAR})|[?:-](?=${SRC_NS_PLAIN_SAFE_FLOW_IN}))`;
+var SRC_NS_PLAIN_CHAR_FLOW_OUT = `(?:(?:(?![:#])${SRC_NS_PLAIN_SAFE_FLOW_OUT})|:(?=${SRC_NS_PLAIN_SAFE_FLOW_OUT}))#*`;
+var SRC_NS_PLAIN_CHAR_FLOW_IN = `(?:(?:(?![:#])${SRC_NS_PLAIN_SAFE_FLOW_IN})|:(?=${SRC_NS_PLAIN_SAFE_FLOW_IN}))#*`;
+var SRC_NB_NS_PLAIN_IN_LINE_FLOW_OUT = `(?:${SRC_S_WHITE}*${SRC_NS_PLAIN_CHAR_FLOW_OUT})*`;
+var SRC_NB_NS_PLAIN_IN_LINE_FLOW_IN = `(?:${SRC_S_WHITE}*${SRC_NS_PLAIN_CHAR_FLOW_IN})*`;
+var SRC_NS_PLAIN_ONE_LINE_FLOW_OUT = `${SRC_NS_PLAIN_FIRST_FLOW_OUT}#*${SRC_NB_NS_PLAIN_IN_LINE_FLOW_OUT}`;
+var SRC_NS_PLAIN_ONE_LINE_FLOW_IN = `${SRC_NS_PLAIN_FIRST_FLOW_IN}#*${SRC_NB_NS_PLAIN_IN_LINE_FLOW_IN}`;
+var SRC_NS_PLAIN_ONE_LINE_BLOCK_KEY = SRC_NS_PLAIN_ONE_LINE_FLOW_OUT;
+var SRC_NS_PLAIN_ONE_LINE_FLOW_KEY = SRC_NS_PLAIN_ONE_LINE_FLOW_IN;
+var SRC_S_NS_PLAIN_NEXT_LINE_FLOW_OUT = `\\n+${SRC_NS_PLAIN_CHAR_FLOW_OUT}${SRC_NB_NS_PLAIN_IN_LINE_FLOW_OUT}`;
+var SRC_S_NS_PLAIN_NEXT_LINE_FLOW_IN = `\\n+${SRC_NS_PLAIN_CHAR_FLOW_IN}${SRC_NB_NS_PLAIN_IN_LINE_FLOW_IN}`;
+var SRC_NS_PLAIN_MULTI_LINE_FLOW_OUT = `${SRC_NS_PLAIN_ONE_LINE_FLOW_OUT}(?:${SRC_S_NS_PLAIN_NEXT_LINE_FLOW_OUT})*`;
+var SRC_NS_PLAIN_MULTI_LINE_FLOW_IN = `${SRC_NS_PLAIN_ONE_LINE_FLOW_IN}(?:${SRC_S_NS_PLAIN_NEXT_LINE_FLOW_IN})*`;
+var NS_PLAIN_FLOW_OUT = new RegExp(`^(?:${SRC_NS_PLAIN_MULTI_LINE_FLOW_OUT})$`, "u");
+var NS_PLAIN_FLOW_IN = new RegExp(`^(?:${SRC_NS_PLAIN_MULTI_LINE_FLOW_IN})$`, "u");
+var NS_PLAIN_BLOCK_KEY = new RegExp(`^(?:${SRC_NS_PLAIN_ONE_LINE_BLOCK_KEY})$`, "u");
+var NS_PLAIN_FLOW_KEY = new RegExp(`^(?:${SRC_NS_PLAIN_ONE_LINE_FLOW_KEY})$`, "u");
+var NB_SINGLE_ONE_LINE = new RegExp(`^(?:${SRC_NB_JSON})*$`, "u");
+var NB_SINGLE_MULTI_LINE = new RegExp(`^(?:${SRC_NB_JSON}|\\n)*$`, "u");
+var BLOCK_SCALAR_CONTENT = new RegExp(`^(?:${SRC_NB_CHAR}|\\n)*$`, "u");
+var C_FORBIDDEN_FIRST_LINE = /^(?:---|\.\.\.)(?=$|[ \t\n\r])/;
+var C_FORBIDDEN_CONTENT = /^(?:---|\.\.\.)(?=$|[ \t\n\r])/m;
+function canUsePlain(layout) {
+	const str = layout.node.value;
+	if (str !== "") {
+		if (!(layout.isKey ? layout.flowOnly ? NS_PLAIN_FLOW_KEY : NS_PLAIN_BLOCK_KEY : layout.flowOnly ? NS_PLAIN_FLOW_IN : NS_PLAIN_FLOW_OUT).test(str)) return false;
+		if (layout.shiftOfFirstLine === 0 && C_FORBIDDEN_FIRST_LINE.test(str)) return false;
+		if (layout.shiftOfContent === 0) {
+			const firstLineBreak = str.indexOf("\n");
+			if (firstLineBreak !== -1) {
+				const content = str.slice(firstLineBreak + 1);
+				if (C_FORBIDDEN_CONTENT.test(content)) return false;
+			}
+		}
+	}
+	const resolvedTag = layout.presenterOptions.schema.resolveImplicitScalarTag(str).tag.tagName;
+	if (!layout.node.tagged && resolvedTag !== layout.node.tag) return false;
+	if (!layout.node.tagged && str === "=" && resolvedTag === layout.presenterOptions.schema.defaultScalarTag.tagName) return false;
+	return true;
+}
+function canUseSingleQuoted(layout) {
+	const str = layout.node.value;
+	if (!(layout.isKey ? NB_SINGLE_ONE_LINE : NB_SINGLE_MULTI_LINE).test(str)) return false;
+	if (/[ \t]\n|\n[ \t]/.test(str)) return false;
+	if (!layout.isKey && layout.shiftOfContent === 0) {
+		const firstLineBreak = str.indexOf("\n");
+		if (firstLineBreak !== -1 && C_FORBIDDEN_CONTENT.test(str.slice(firstLineBreak + 1))) return false;
+	}
+	return true;
+}
+function canUseBlock(layout) {
+	if (layout.flowOnly || !BLOCK_SCALAR_CONTENT.test(layout.node.value)) return false;
+	const contentIndent = layout.shiftOfContent - layout.shiftOfParent;
+	if (contentIndent < 1) return false;
+	if (contentIndent > 9 && /^\n* /.test(layout.node.value)) return false;
+	if (layout.shiftOfContent === 0 && C_FORBIDDEN_CONTENT.test(layout.node.value)) return false;
+	return true;
+}
+function detectAllowedStyles(layout) {
+	let mask = setBit(0, SCALAR_STYLE.DOUBLE_QUOTED);
+	if (canUsePlain(layout)) mask = setBit(mask, SCALAR_STYLE.PLAIN);
+	if (canUseSingleQuoted(layout)) mask = setBit(mask, SCALAR_STYLE.SINGLE_QUOTED);
+	if (canUseBlock(layout)) mask = setBit(setBit(mask, SCALAR_STYLE.LITERAL_BLOCK), SCALAR_STYLE.FOLDED_BLOCK);
+	layout.allowedStylesMask = mask;
+}
+function renderScalar(layout) {
+	switch (layout.style) {
+		case SCALAR_STYLE.PLAIN: return renderPlain(layout);
+		case SCALAR_STYLE.SINGLE_QUOTED: return renderSingleQuoted(layout);
+		case SCALAR_STYLE.LITERAL_BLOCK: return renderLiteralBlock(layout);
+		case SCALAR_STYLE.FOLDED_BLOCK: return renderFoldedBlock(layout);
+		case SCALAR_STYLE.DOUBLE_QUOTED: return renderDoubleQuoted(layout);
+	}
+}
+function renderPlain(layout) {
+	return encodeFlowBreaks(layout.node.value, layout.shiftOfContent);
+}
+function renderSingleQuoted(layout) {
+	return `'${encodeFlowBreaks(layout.node.value, layout.shiftOfContent).replace(/'/g, "''")}'`;
+}
+function renderLiteralBlock(layout) {
+	const value = layout.node.value;
+	return "|" + blockHeader(value, layout.shiftOfParent, layout.shiftOfContent) + dropEndingNewline(indentString(value, layout.shiftOfContent));
+}
+function renderFoldedBlock(layout) {
+	const value = layout.node.value;
+	const w = layout.presenterOptions.lineWidth;
+	let availableWidth = Infinity;
+	if (w !== -1) availableWidth = Math.max(Math.min(w, 40), w - layout.shiftOfContent);
+	return ">" + blockHeader(value, layout.shiftOfParent, layout.shiftOfContent) + dropEndingNewline(indentString(foldBlockScalar(value, availableWidth), layout.shiftOfContent));
+}
+function renderDoubleQuoted(layout) {
+	return `"${escapeString(layout.node.value)}"`;
+}
+function encodeFlowBreaks(string, shiftOfContent) {
+	let nextLF = string.indexOf("\n");
+	if (nextLF === -1) return string;
+	const pad = " ".repeat(shiftOfContent);
+	let result = string.slice(0, nextLF);
+	const lineRe = /(\n+)([^\n]*)/g;
+	lineRe.lastIndex = nextLF;
+	let match;
+	while (match = lineRe.exec(string)) {
+		const breaks = match[1].length;
+		const line = match[2];
+		result += "\n".repeat(breaks + 1) + pad + line;
+	}
+	return result;
+}
+function indentString(string, spaces) {
+	const indent = " ".repeat(spaces);
+	let position = 0;
+	let result = "";
+	const length = string.length;
+	while (position < length) {
+		let line;
+		const next = string.indexOf("\n", position);
+		if (next === -1) {
+			line = string.slice(position);
+			position = length;
+		} else {
+			line = string.slice(position, next + 1);
+			position = next + 1;
+		}
+		if (line.length && line !== "\n") result += indent;
+		result += line;
+	}
+	return result;
+}
+function needIndentIndicator(string) {
+	return /^\n* /.test(string);
+}
+function blockHeader(string, shiftOfParent, shiftOfContent) {
+	const indentIndicator = needIndentIndicator(string) ? String(shiftOfContent - shiftOfParent) : "";
+	const clip = string[string.length - 1] === "\n";
+	return `${indentIndicator}${clip && (string[string.length - 2] === "\n" || string === "\n") ? "+" : clip ? "" : "-"}\n`;
+}
+function dropEndingNewline(string) {
+	return string[string.length - 1] === "\n" ? string.slice(0, -1) : string;
+}
+function isMoreIndented(char) {
+	return char === " " || char === "	";
+}
+function foldLine(line, width) {
+	if (line === "" || isMoreIndented(line[0])) return line;
+	const breakRe = / [^ \t]/g;
+	let match;
+	let start = 0;
+	let end;
+	let curr = 0;
+	let next = 0;
+	let result = "";
+	while (match = breakRe.exec(line)) {
+		next = match.index;
+		if (next - start > width) {
+			end = curr > start ? curr : next;
+			result += `\n${line.slice(start, end)}`;
+			start = end + 1;
+		}
+		curr = next;
+	}
+	result += "\n";
+	if (line.length - start > width && curr > start) result += `${line.slice(start, curr)}\n${line.slice(curr + 1)}`;
+	else result += line.slice(start);
+	return result.slice(1);
+}
+function foldBlockScalar(string, width) {
+	const lineRe = /(\n+)([^\n]*)/g;
+	let nextLF = string.indexOf("\n");
+	if (nextLF === -1) nextLF = string.length;
+	lineRe.lastIndex = nextLF;
+	let result = foldLine(string.slice(0, nextLF), width);
+	let prevMoreIndented = string[0] === "\n" || isMoreIndented(string[0]);
+	let moreIndented;
+	let match;
+	while (match = lineRe.exec(string)) {
+		const prefix = match[1];
+		const line = match[2];
+		moreIndented = line !== "" && isMoreIndented(line[0]);
+		result += prefix + (!prevMoreIndented && !moreIndented && line !== "" ? "\n" : "") + foldLine(line, width);
+		prevMoreIndented = moreIndented;
+	}
+	return result;
+}
+var CHARACTERS_TO_ESCAPE = /["\\\x00-\x1F\x7F-\xA0\u2028\u2029\uD800-\uDFFF\uFEFF\uFFFE\uFFFF]/gu;
+function escapeCharacter(character) {
+	switch (character) {
+		case "\0": return "\\0";
+		case "\x07": return "\\a";
+		case "\b": return "\\b";
+		case "	": return "\\t";
+		case "\n": return "\\n";
+		case "\v": return "\\v";
+		case "\f": return "\\f";
+		case "\r": return "\\r";
+		case "\x1B": return "\\e";
+		case "\"": return "\\\"";
+		case "\\": return "\\\\";
+		case "": return "\\N";
+		case "\xA0": return "\\_";
+		case "\u2028": return "\\L";
+		case "\u2029": return "\\P";
+	}
+	const code = character.charCodeAt(0);
+	const hex = code.toString(16).toUpperCase();
+	if (code <= 255) return `\\x${"0".repeat(2 - hex.length)}${hex}`;
+	return `\\u${"0".repeat(4 - hex.length)}${hex}`;
+}
+function escapeString(string) {
+	return string.replace(CHARACTERS_TO_ESCAPE, escapeCharacter);
+}
+//#endregion
+//#region src/ast/presenter.ts
+var CHAR_LINE_FEED = 10;
+var DEFAULT_PRESENTER_OPTIONS = {
+	indent: 2,
+	seqNoIndent: false,
+	seqInlineFirst: true,
+	lineWidth: 80,
+	flowBracketPadding: false,
+	flowSkipCommaSpace: false,
+	flowSkipColonSpace: false,
+	quoteFlowKeys: false,
+	quoteStyle: "single",
+	forceQuotes: false,
+	scalarStyleRules: Object.keys(DEFAULT_SCALAR_STYLE_RULES).map((name) => Reflect.get(DEFAULT_SCALAR_STYLE_RULES, name)),
+	tagBeforeAnchor: false
+};
+function nodeTagShort(node) {
+	return node.tagged ? node.tag : tagNameShort(node.tag);
+}
+function createPresenterState(options) {
+	const opts = _objectSpread2(_objectSpread2({}, DEFAULT_PRESENTER_OPTIONS), options);
+	if (opts.flowSkipColonSpace) opts.quoteFlowKeys = true;
+	return _objectSpread2(_objectSpread2({}, opts), {}, {
+		defaultScalarTagName: opts.schema.defaultScalarTag.tagName,
+		openEnded: false
+	});
+}
+function generateNextLine(state, level) {
+	return `\n${" ".repeat(state.indent * level)}`;
+}
+function scalarLayout(state, node, parent, level, isKey, flowOnly) {
+	return {
+		node,
+		parent,
+		level,
+		isKey,
+		flowOnly,
+		shiftOfParent: level === 0 ? -1 : state.indent * (level - 1),
+		shiftOfContent: state.indent * Math.max(1, level),
+		shiftOfFirstLine: level === 0 ? 0 : state.indent * level,
+		presenterOptions: state,
+		allowedStylesMask: 0,
+		style: node.style
+	};
+}
+function writeFlowSequence(state, level, node) {
+	let result = "";
+	for (let index = 0, length = node.items.length; index < length; index += 1) {
+		const item = writeNode(state, level, node.items[index], node, {}).text;
+		if (index > 0) result += `,${!state.flowSkipCommaSpace ? " " : ""}`;
+		result += item;
+	}
+	const pad = state.flowBracketPadding && node.items.length > 0 ? " " : "";
+	return `[${pad}${result}${pad}]`;
+}
+function writeBlockSequence(state, level, node, compact) {
+	let result = "";
+	for (let index = 0, length = node.items.length; index < length; index += 1) {
+		const item = writeNode(state, level + 1, node.items[index], node, {
+			block: true,
+			compact: state.seqInlineFirst,
+			isblockseq: true
+		}).text;
+		if (!compact || result !== "") result += generateNextLine(state, level);
+		if (item === "" || CHAR_LINE_FEED === item.charCodeAt(0)) result += "-";
+		else result += "- ";
+		result += item;
+	}
+	return result;
+}
+function writeFlowMapping(state, level, node) {
+	let result = "";
+	for (const { key, value } of node.items) {
+		let pairBuffer = "";
+		if (result !== "") pairBuffer += `,${!state.flowSkipCommaSpace ? " " : ""}`;
+		const keyRender = writeNode(state, level, key, node, { iskey: true });
+		const keyText = keyRender.text;
+		const valueText = writeNode(state, level, value, node, {}).text;
+		const sep = state.flowSkipColonSpace || valueText === "" ? "" : " ";
+		const keyIsBareProps = key.kind === "scalar" && keyRender.noBody && (key.tagged || key.anchor !== void 0);
+		const keyColonSep = key.kind === "alias" || keyIsBareProps ? " " : "";
+		pairBuffer += `${keyText}${keyColonSep}:${sep}${valueText}`;
+		result += pairBuffer;
+	}
+	const pad = state.flowBracketPadding && result !== "" ? " " : "";
+	return `{${pad}${result}${pad}}`;
+}
+function writeBlockMapping(state, level, node, compact) {
+	let result = "";
+	for (let index = 0, length = node.items.length; index < length; index += 1) {
+		let pairBuffer = "";
+		if (!compact || result !== "") pairBuffer += generateNextLine(state, level);
+		const { key, value } = node.items[index];
+		const keyIsBlock = (key.kind === "mapping" || key.kind === "sequence") && key.style === COLLECTION_STYLE.BLOCK && key.items.length !== 0 || key.kind === "scalar" && (key.style === SCALAR_STYLE.LITERAL_BLOCK || key.style === SCALAR_STYLE.FOLDED_BLOCK);
+		const keyRender = keyIsBlock ? writeNode(state, level + 1, key, node, {
+			block: true,
+			compact: true,
+			isblockseq: !cannotBeCompact(state, key, level + 1)
+		}) : writeNode(state, level + 1, key, node, {
+			block: true,
+			compact: true,
+			iskey: true
+		});
+		const keyText = keyRender.text;
+		const keyHasLineBreak = key.kind === "scalar" && key.value.indexOf("\n") !== -1;
+		const keyIsTooLong = keyText.length > 1024 && /^[\s\S]{1025}/u.test(keyText);
+		const explicitPair = keyIsBlock || keyHasLineBreak || keyIsTooLong;
+		if (explicitPair) if (keyText && CHAR_LINE_FEED === keyText.charCodeAt(0)) pairBuffer += "?";
+		else pairBuffer += "? ";
+		pairBuffer += keyText;
+		if (explicitPair) pairBuffer += generateNextLine(state, level);
+		const valueText = writeNode(state, level + 1, value, node, {
+			block: true,
+			compact: explicitPair,
+			isblockseq: explicitPair && !cannotBeCompact(state, value, level + 1)
+		}).text;
+		const keyIsBareProps = key.kind === "scalar" && keyRender.noBody && (key.tagged || key.anchor !== void 0);
+		const keyColonSep = !explicitPair && (key.kind === "alias" || keyIsBareProps) ? " " : "";
+		if (valueText === "" || CHAR_LINE_FEED === valueText.charCodeAt(0)) pairBuffer += `${keyColonSep}:`;
+		else pairBuffer += `${keyColonSep}: `;
+		pairBuffer += valueText;
+		result += pairBuffer;
+	}
+	return result;
+}
+function cannotBeCompact(state, node, level) {
+	if (node.kind === "alias") return true;
+	return node.tagged || node.anchor !== void 0 || state.indent < 2 && level > 0;
+}
+function writeNode(state, level, node, parent, ctx) {
+	var _ctx$compact;
+	if (node.kind === "alias") {
+		state.openEnded = false;
+		return {
+			text: `*${node.anchor}`,
+			noBody: false
+		};
+	}
+	const { block = false, iskey = false, isblockseq = false } = ctx;
+	let compact = (_ctx$compact = ctx.compact) !== null && _ctx$compact !== void 0 ? _ctx$compact : false;
+	const hasAnchor = node.anchor !== void 0;
+	if (cannotBeCompact(state, node, level)) compact = false;
+	let body;
+	let shouldPrintTag = node.tagged;
+	const useBlockCollection = block && (node.kind === "mapping" || node.kind === "sequence") && node.style === COLLECTION_STYLE.BLOCK && node.items.length !== 0;
+	if (node.kind === "mapping") if (useBlockCollection) body = writeBlockMapping(state, level, node, compact);
+	else body = writeFlowMapping(state, level, node);
+	else if (node.kind === "sequence") if (useBlockCollection) if (state.seqNoIndent && !isblockseq && level > 0) body = writeBlockSequence(state, level - 1, node, compact);
+	else body = writeBlockSequence(state, level, node, compact);
+	else body = writeFlowSequence(state, level, node);
+	else {
+		const layout = scalarLayout(state, node, parent, level, iskey, !block);
+		detectAllowedStyles(layout);
+		for (const rule of state.scalarStyleRules) rule(layout);
+		body = renderScalar(layout);
+		state.openEnded = (layout.style === SCALAR_STYLE.LITERAL_BLOCK || layout.style === SCALAR_STYLE.FOLDED_BLOCK) && (node.value === "\n" || node.value.endsWith("\n\n"));
+		shouldPrintTag = node.tagged || body === "" && layout.flowOnly && (parent === null || parent === void 0 ? void 0 : parent.kind) === "sequence" && !hasAnchor || layout.style !== SCALAR_STYLE.PLAIN && node.tag !== state.defaultScalarTagName;
+	}
+	if ((node.kind === "mapping" || node.kind === "sequence") && !useBlockCollection) state.openEnded = false;
+	if (useBlockCollection && compact && level > 0 && state.indent > 2) body = `${" ".repeat(state.indent - 2)}${body}`;
+	const noBody = body === "";
+	let text = body;
+	if (shouldPrintTag || hasAnchor) {
+		const props = [];
+		const tag = shouldPrintTag ? nodeTagShort(node) : null;
+		const anchor = hasAnchor ? `&${node.anchor}` : null;
+		if (state.tagBeforeAnchor) {
+			if (tag !== null) props.push(tag);
+			if (anchor !== null) props.push(anchor);
+		} else {
+			if (anchor !== null) props.push(anchor);
+			if (tag !== null) props.push(tag);
+		}
+		const sep = body === "" || body.charCodeAt(0) === CHAR_LINE_FEED ? "" : " ";
+		text = `${props.join(" ")}${sep}${body}`;
+	}
+	return {
+		text,
+		noBody
+	};
+}
+function rootStartsOwnLine(node) {
+	return (node.kind === "sequence" || node.kind === "mapping") && node.style === COLLECTION_STYLE.BLOCK && node.items.length !== 0 && !node.tagged && node.anchor === void 0;
+}
+function writeDocumentDirectives(doc) {
+	let result = "";
+	for (const directive of doc.directives) {
+		if (directive.kind === "yaml") {
+			result += `%YAML ${directive.version}\n`;
+			continue;
+		}
+		const { handle, prefix } = directive;
+		result += `%TAG ${handle} ${prefix}\n`;
+	}
+	return result;
+}
+/**
+* Build YAML from AST.
+*
+* @category AST
+*/
+function present(documents, options) {
+	const state = createPresenterState(options);
+	let result = "";
+	let previousEnded = false;
+	for (let index = 0; index < documents.length; index += 1) {
+		const doc = documents[index];
+		state.openEnded = false;
+		const directives = writeDocumentDirectives(doc);
+		const hasDirectives = directives !== "";
+		const marker = doc.explicitStart || hasDirectives || index > 0 && !previousEnded;
+		result += directives;
+		if (doc.contents === null) {
+			if (marker) result += "---\n";
+		} else if (marker) {
+			const body = writeNode(state, 0, doc.contents, null, {
+				block: true,
+				compact: true
+			}).text;
+			const sep = body === "" ? "" : hasDirectives || rootStartsOwnLine(doc.contents) ? "\n" : " ";
+			result += `---${sep}${body}\n`;
+		} else result += writeNode(state, 0, doc.contents, null, {
+			block: true,
+			compact: true
+		}).text + "\n";
+		previousEnded = doc.explicitEnd || state.openEnded;
+		if (previousEnded) result += "...\n";
+	}
+	return result;
+}
+//#endregion
+//#region src/dump.ts
+var DEFAULT_DUMP_OPTIONS = _objectSpread2(_objectSpread2({}, DEFAULT_PRESENTER_OPTIONS), {}, {
+	schema: DUMP_SCHEMA,
+	skipInvalid: false,
+	noRefs: false,
+	flowLevel: -1,
+	sortKeys: false,
+	transform: () => {}
+});
+function defaultCompareFn(a, b) {
+	const x = String(a);
+	const y = String(b);
+	if (x < y) return -1;
+	if (x > y) return 1;
+	return 0;
+}
+/**
+* Serializes JS object as a YAML document. By default it can dump every
+* supported YAML type, so it throws an exception if you try to dump regexps or
+* functions. However, you can disable exceptions by setting the
+* {@link DumpOptions.skipInvalid} option to `true`.
+*
+* @category Main
+*/
+function dump(input, options = {}) {
+	const opts = _objectSpread2(_objectSpread2({}, DEFAULT_DUMP_OPTIONS), options);
+	const documents = jsToAst(input, opts.schema, {
+		noRefs: opts.noRefs,
+		skipInvalid: opts.skipInvalid
+	});
+	if (opts.flowLevel >= 0) visit(documents, (node, ctx) => {
+		if (ctx.depth < opts.flowLevel) return;
+		if (node.kind === "sequence" || node.kind === "mapping") node.style = COLLECTION_STYLE.FLOW;
+		return VISIT_SKIP;
+	});
+	if (opts.sortKeys) {
+		const compareFn = opts.sortKeys === true ? defaultCompareFn : opts.sortKeys;
+		visit(documents, (node) => {
+			if (node.kind !== "mapping") return;
+			node.items.sort((a, b) => compareFn(a.key.kind === "scalar" ? a.key.value : "", b.key.kind === "scalar" ? b.key.value : ""));
+		});
+	}
+	opts.transform(documents);
+	return present(documents, _objectSpread2(_objectSpread2({}, pick(opts, Object.keys(DEFAULT_PRESENTER_OPTIONS))), {}, { schema: opts.schema }));
+}
+//#endregion
+//#region src/ast/from_events.ts
+var NO_RANGE = -1;
+function eventPosition(event) {
+	if ("tagStart" in event && event.tagStart !== NO_RANGE) return event.tagStart;
+	if ("anchorStart" in event && event.anchorStart !== NO_RANGE) return event.anchorStart;
+	if ("valueStart" in event && event.valueStart !== NO_RANGE) return event.valueStart;
+	if ("start" in event) return event.start;
+	return 0;
+}
+function rawTag(state, event) {
+	return event.tagStart === NO_RANGE ? "" : state.source.slice(event.tagStart, event.tagEnd);
+}
+function anchorName(state, event) {
+	return event.anchorStart === NO_RANGE ? void 0 : state.source.slice(event.anchorStart, event.anchorEnd);
+}
+function buildScalar(state, event) {
+	const value = getScalarValue(state.source, event);
+	const raw = rawTag(state, event);
+	let tag;
+	let tagged = false;
+	if (raw !== "") {
+		tagged = true;
+		tag = raw;
+	} else if (event.style === SCALAR_STYLE.PLAIN) tag = state.schema.resolveImplicitScalarTag(value).tag.tagName;
+	else tag = state.schema.defaultScalarTag.tagName;
+	return {
+		kind: "scalar",
+		tag,
+		tagged,
+		style: event.style,
+		anchor: anchorName(state, event),
+		value
+	};
+}
+function buildCollection(state, event, defaultTagName) {
+	const raw = rawTag(state, event);
+	let tag;
+	let tagged = false;
+	if (raw === "") tag = defaultTagName;
+	else {
+		tag = raw;
+		tagged = true;
+	}
+	return {
+		tag,
+		tagged,
+		style: event.style,
+		anchor: anchorName(state, event)
+	};
+}
+function addNode(state, node) {
+	const frame = state.frames[state.frames.length - 1];
+	if (frame.kind === "document") frame.doc.contents = node;
+	else if (frame.kind === "sequence") frame.node.items.push(node);
+	else if (frame.key) {
+		frame.node.items.push({
+			key: frame.key,
+			value: node
+		});
+		frame.key = null;
+	} else frame.key = node;
+}
+/**
+* Builds an AST from parser events
+*
+* @category AST
+*/
+function eventsToAst(events, options) {
+	const state = {
+		source: options.source,
+		schema: options.schema,
+		eventIndex: 0,
+		position: 0,
+		frames: [],
+		documents: []
+	};
+	while (state.eventIndex < events.length) {
+		const event = events[state.eventIndex++];
+		state.position = eventPosition(event);
+		switch (event.type) {
+			case EVENT_ID.DOCUMENT: {
+				const doc = {
+					contents: null,
+					explicitStart: event.explicitStart,
+					explicitEnd: event.explicitEnd,
+					directives: event.directives
+				};
+				state.frames.push({
+					kind: "document",
+					doc
+				});
+				break;
+			}
+			case EVENT_ID.SCALAR:
+				addNode(state, buildScalar(state, event));
+				break;
+			case EVENT_ID.SEQUENCE: {
+				const { tag, tagged, style, anchor } = buildCollection(state, event, "tag:yaml.org,2002:seq");
+				const node = {
+					kind: "sequence",
+					tag,
+					tagged,
+					style,
+					anchor,
+					items: []
+				};
+				state.frames.push({
+					kind: "sequence",
+					node
+				});
+				break;
+			}
+			case EVENT_ID.MAPPING: {
+				const { tag, tagged, style, anchor } = buildCollection(state, event, "tag:yaml.org,2002:map");
+				const node = {
+					kind: "mapping",
+					tag,
+					tagged,
+					style,
+					anchor,
+					items: []
+				};
+				state.frames.push({
+					kind: "mapping",
+					node,
+					key: null
+				});
+				break;
+			}
+			case EVENT_ID.ALIAS:
+				addNode(state, {
+					kind: "alias",
+					anchor: state.source.slice(event.anchorStart, event.anchorEnd)
+				});
+				break;
+			case EVENT_ID.POP: {
+				const frame = state.frames.pop();
+				if (frame.kind === "mapping" && frame.key) throw new Error("incomplete mapping pair in event stream");
+				if (frame.kind === "document") state.documents.push(frame.doc);
+				else addNode(state, frame.node);
+				break;
+			}
+		}
+	}
+	return state.documents;
+}
+//#endregion
+//#region src/index.ts
+/** @deprecated Use `EVENT_ID.DOCUMENT` instead. @internal */
+var EVENT_DOCUMENT = EVENT_ID.DOCUMENT;
+/** @deprecated Use `EVENT_ID.SEQUENCE` instead. @internal */
+var EVENT_SEQUENCE = EVENT_ID.SEQUENCE;
+/** @deprecated Use `EVENT_ID.MAPPING` instead. @internal */
+var EVENT_MAPPING = EVENT_ID.MAPPING;
+/** @deprecated Use `EVENT_ID.SCALAR` instead. @internal */
+var EVENT_SCALAR = EVENT_ID.SCALAR;
+/** @deprecated Use `EVENT_ID.ALIAS` instead. @internal */
+var EVENT_ALIAS = EVENT_ID.ALIAS;
+/** @deprecated Use `EVENT_ID.POP` instead. @internal */
+var EVENT_POP = EVENT_ID.POP;
+/** @deprecated Use `SCALAR_STYLE.PLAIN` instead. @internal */
+var SCALAR_STYLE_PLAIN = SCALAR_STYLE.PLAIN;
+/** @deprecated Use `SCALAR_STYLE.SINGLE_QUOTED` instead. @internal */
+var SCALAR_STYLE_SINGLE_QUOTED = SCALAR_STYLE.SINGLE_QUOTED;
+/** @deprecated Use `SCALAR_STYLE.DOUBLE_QUOTED` instead. @internal */
+var SCALAR_STYLE_DOUBLE_QUOTED = SCALAR_STYLE.DOUBLE_QUOTED;
+/** @deprecated Use `SCALAR_STYLE.LITERAL_BLOCK` instead. @internal */
+var SCALAR_STYLE_LITERAL_BLOCK = SCALAR_STYLE.LITERAL_BLOCK;
+/** @deprecated Use `SCALAR_STYLE.FOLDED_BLOCK` instead. @internal */
+var SCALAR_STYLE_FOLDED_BLOCK = SCALAR_STYLE.FOLDED_BLOCK;
+/** @deprecated Use `COLLECTION_STYLE.BLOCK` instead. @internal */
+var COLLECTION_STYLE_BLOCK = COLLECTION_STYLE.BLOCK;
+/** @deprecated Use `COLLECTION_STYLE.FLOW` instead. @internal */
+var COLLECTION_STYLE_FLOW = COLLECTION_STYLE.FLOW;
+/** @deprecated Use `CHOMPING_MODE.CLIP` instead. @internal */
+var CHOMPING_CLIP = CHOMPING_MODE.CLIP;
+/** @deprecated Use `CHOMPING_MODE.STRIP` instead. @internal */
+var CHOMPING_STRIP = CHOMPING_MODE.STRIP;
+/** @deprecated Use `CHOMPING_MODE.KEEP` instead. @internal */
+var CHOMPING_KEEP = CHOMPING_MODE.KEEP;
+//#endregion
+exports.CHOMPING_CLIP = CHOMPING_CLIP;
+exports.CHOMPING_KEEP = CHOMPING_KEEP;
+exports.CHOMPING_MODE = CHOMPING_MODE;
+exports.CHOMPING_STRIP = CHOMPING_STRIP;
+exports.COLLECTION_STYLE = COLLECTION_STYLE;
+exports.COLLECTION_STYLE_BLOCK = COLLECTION_STYLE_BLOCK;
+exports.COLLECTION_STYLE_FLOW = COLLECTION_STYLE_FLOW;
+exports.CORE_SCHEMA = CORE_SCHEMA;
+exports.DEFAULT_SCALAR_STYLE_RULES = DEFAULT_SCALAR_STYLE_RULES;
+exports.DUMP_SCHEMA = DUMP_SCHEMA;
+exports.EVENT_ALIAS = EVENT_ALIAS;
+exports.EVENT_DOCUMENT = EVENT_DOCUMENT;
+exports.EVENT_ID = EVENT_ID;
+exports.EVENT_MAPPING = EVENT_MAPPING;
+exports.EVENT_POP = EVENT_POP;
+exports.EVENT_SCALAR = EVENT_SCALAR;
+exports.EVENT_SEQUENCE = EVENT_SEQUENCE;
+exports.FAILSAFE_SCHEMA = FAILSAFE_SCHEMA;
+exports.JSON_SCHEMA = JSON_SCHEMA;
+exports.NOT_RESOLVED = NOT_RESOLVED;
+exports.SCALAR_STYLE = SCALAR_STYLE;
+exports.SCALAR_STYLE_DOUBLE_QUOTED = SCALAR_STYLE_DOUBLE_QUOTED;
+exports.SCALAR_STYLE_FOLDED_BLOCK = SCALAR_STYLE_FOLDED_BLOCK;
+exports.SCALAR_STYLE_LITERAL_BLOCK = SCALAR_STYLE_LITERAL_BLOCK;
+exports.SCALAR_STYLE_PLAIN = SCALAR_STYLE_PLAIN;
+exports.SCALAR_STYLE_SINGLE_QUOTED = SCALAR_STYLE_SINGLE_QUOTED;
+exports.Schema = Schema;
+exports.VISIT_BREAK = VISIT_BREAK;
+exports.VISIT_SKIP = VISIT_SKIP;
+exports.YAML11_SCHEMA = YAML11_SCHEMA;
+exports.YAMLException = YAMLException;
+exports.binaryTag = binaryTag;
+exports.boolCoreTag = boolCoreTag;
+exports.boolJsonTag = boolJsonTag;
+exports.boolYaml11Tag = boolYaml11Tag;
+exports.constructFromEvents = constructFromEvents;
+exports.defineMappingTag = defineMappingTag;
+exports.defineScalarTag = defineScalarTag;
+exports.defineSequenceTag = defineSequenceTag;
+exports.dump = dump;
+exports.eventsToAst = eventsToAst;
+exports.floatCoreTag = floatCoreTag;
+exports.floatJsonTag = floatJsonTag;
+exports.floatYaml11Tag = floatYaml11Tag;
+exports.getScalarValue = getScalarValue;
+exports.intCoreTag = intCoreTag;
+exports.intJsonTag = intJsonTag;
+exports.intYaml11Tag = intYaml11Tag;
+exports.jsToAst = jsToAst;
+exports.legacyMapTag = legacyMapTag;
+exports.load = load;
+exports.loadAll = loadAll;
+exports.mapTag = mapTag;
+exports.mergeTag = mergeTag;
+exports.nullCoreTag = nullCoreTag;
+exports.nullJsonTag = nullJsonTag;
+exports.nullYaml11Tag = nullYaml11Tag;
+exports.omapTag = omapTag;
+exports.pairsTag = pairsTag;
+exports.parseEvents = parseEvents;
+exports.present = present;
+exports.realMapTag = realMapTag;
+exports.seqTag = seqTag;
+exports.setTag = setTag;
+exports.strTag = strTag;
+exports.timestampTag = timestampTag;
+exports.visit = visit;
+
+//# sourceMappingURL=js-yaml.cjs.js.map
 
 /***/ },
 
@@ -51485,6 +56581,7 @@ case 1:
           shexj._sourceMap = yy._sourceMap;
           shexj._locations = yy.locations;
           shexj._exprLocations = yy._exprLocations;
+          shexj._shapeExprLocations = yy._shapeExprLocations;
         }
         return shexj;
       
@@ -51593,7 +56690,7 @@ break;
 case 45:
 
         if ($$[$0-2])
-          $$[$0-1] = { type: "ShapeNot", "shapeExpr": nonest($$[$0-1]) };	// t: 1NOTNOTIRI
+          $$[$0-1] = yy.addShapeExprLocation({ type: "ShapeNot", "shapeExpr": nonest($$[$0-1]) }, _$[$0-2], _$[$0-1]);	// t: 1NOTNOTIRI
         if ($$[$0]) { // If there were disjuncts or conjuncts,
           //           shapeOr will have $$[$0].set needsAtom.
           //           Prepend $$[$0].needsAtom with $$[$0-1].
@@ -51608,7 +56705,7 @@ case 45:
             $$[$0].needsAtom.unshift(nonest($$[$0-1])); // t: focusbnode0ORfocusPattern0
           }
           delete $$[$0].needsAtom;
-          this.$ = $$[$0];	// t: 1NOT_literalANDvs_
+          this.$ = yy.addShapeExprLocation($$[$0], $$[$0-2] ? _$[$0-2] : _$[$0-1], this._$);	// t: 1NOT_literalANDvs_
         } else {
           this.$ = $$[$0-1];	// t: 0
         }
@@ -51616,14 +56713,14 @@ case 45:
 break;
 case 46:
 
-        $$[$0-1] = { type: "ShapeNot", "shapeExpr": nonest($$[$0-1]) }	// t: focusNOTRefOR1dot !!! opt
+        $$[$0-1] = yy.addShapeExprLocation({ type: "ShapeNot", "shapeExpr": nonest($$[$0-1]) }, _$[$0-2], _$[$0-1])	// t: focusNOTRefOR1dot !!! opt
         if ($$[$0]) { // If there were disjuncts,
           //           shapeOr will have $$[$0].set needsAtom.
           //           Prepend $$[$0].needsAtom with $$[$0-1].
           //           Note that $$[$0] may be a ShapeOr or a ShapeAnd.
           $$[$0].needsAtom.unshift(nonest($$[$0-1]));
           delete $$[$0].needsAtom;
-          this.$ = $$[$0];	// t: focusNOTRefOR1dot
+          this.$ = yy.addShapeExprLocation($$[$0], _$[$0-2], this._$);	// t: focusNOTRefOR1dot
         } else {
           this.$ = $$[$0-1];	// t: TwoNegation
         }
@@ -51633,7 +56730,7 @@ case 47:
 
         $$[$0].needsAtom.unshift(nonest($$[$0-1]));
         delete $$[$0].needsAtom;
-        this.$ = $$[$0]; // { type: "ShapeOr", "shapeExprs": [$$[$0-1]].concat($$[$0]) };
+        this.$ = yy.addShapeExprLocation($$[$0], _$[$0-1], this._$); // { type: "ShapeOr", "shapeExprs": [$$[$0-1]].concat($$[$0]) };
       
 break;
 case 48:
@@ -51685,7 +56782,7 @@ case 60: case 67:
 this.$ = $$[$0-1].concat($$[$0]) // t: focusbnode0ORfocusPattern0;
 break;
 case 61:
-this.$ = shapeJunction("ShapeOr", $$[$0-1], $$[$0]) // t: 1dot;
+this.$ = yy.addShapeExprLocation(shapeJunction("ShapeOr", $$[$0-1], $$[$0]), _$[$0-1], this._$) // t: 1dot;
 break;
 case 62:
 this.$ = $$[$0] // t: 1dotRefOR3;
@@ -51697,13 +56794,13 @@ case 64:
 this.$ = $$[$0-1].concat($$[$0]) // t: 1dotRefOR3;
 break;
 case 65:
-this.$ = shapeJunction("ShapeAnd", $$[$0-1], $$[$0])	// t: focusbnode0ORfocusPattern0;
+this.$ = yy.addShapeExprLocation(shapeJunction("ShapeAnd", $$[$0-1], $$[$0]), _$[$0-1], this._$)	// t: focusbnode0ORfocusPattern0;
 break;
 case 66:
 this.$ = [] // t: 1val1vExprRefOR3;
 break;
 case 68:
-this.$ = shapeJunction("ShapeAnd", $$[$0-1], $$[$0])	// t: 1iriRef1;
+this.$ = yy.addShapeExprLocation(shapeJunction("ShapeAnd", $$[$0-1], $$[$0]), _$[$0-1], this._$)	// t: 1iriRef1;
 break;
 case 69:
 this.$ = $$[$0] // t: 1iriRef1;
@@ -51712,7 +56809,7 @@ case 71:
 this.$ = $$[$0-1].concat($$[$0]) // t: 1iriRef1;
 break;
 case 72:
-this.$ = $$[$0-1] ? { type: "ShapeNot", "shapeExpr": nonest($$[$0]) } : $$[$0] // t: 1val1vExprRefAND3 : OneNegation;
+this.$ = $$[$0-1] ? yy.addShapeExprLocation({ type: "ShapeNot", "shapeExpr": nonest($$[$0]) }, _$[$0-1], this._$) : $$[$0] // t: 1val1vExprRefAND3 : OneNegation;
 break;
 case 73:
 this.$ = false // t: 0;
@@ -51721,13 +56818,13 @@ case 74:
 this.$ = true // t: 1NOTIRI;
 break;
 case 75:
-this.$ = $$[$0-1] ? { type: "ShapeNot", "shapeExpr": nonest($$[$0]) } /* t: 1NOTNOTdot, 1NOTNOTIRI, 1NOTNOTvs */ : $$[$0] // t: 1NOTIRI : 1dot;
+this.$ = $$[$0-1] ? yy.addShapeExprLocation({ type: "ShapeNot", "shapeExpr": nonest($$[$0]) }, _$[$0-1], this._$) /* t: 1NOTNOTdot, 1NOTNOTIRI, 1NOTNOTvs */ : $$[$0] // t: 1NOTIRI : 1dot;
 break;
 case 76:
-this.$ = $$[$0] ? { type: "ShapeAnd", shapeExprs: [ extend({ type: "NodeConstraint" }, $$[$0-1]), $$[$0] ] } : $$[$0-1] // t: focusbnode0ORfocusPattern0 : focusvsANDIRI;
+this.$ = $$[$0] ? yy.addShapeExprLocation({ type: "ShapeAnd", shapeExprs: [ yy.sameShapeExprLocation(extend({ type: "NodeConstraint" }, $$[$0-1]), $$[$0-1]), $$[$0] ] }, _$[$0-1], this._$) : $$[$0-1] // t: focusbnode0ORfocusPattern0 : focusvsANDIRI;
 break;
 case 78:
-this.$ = $$[$0] ? shapeJunction("ShapeAnd", $$[$0-1], [$$[$0]]) /* t: 1dotRef1 */ : $$[$0-1] // t: @@ : 1val1vExprRefAND3;
+this.$ = $$[$0] ? yy.addShapeExprLocation(shapeJunction("ShapeAnd", $$[$0-1], [$$[$0]]), _$[$0-1], this._$) /* t: 1dotRef1 */ : $$[$0-1] // t: @@ : 1val1vExprRefAND3;
 break;
 case 79: case 89:
 this.$ = Object.assign($$[$0-1], {nested: true}) // t: NOT1dotOR2dotX3;
@@ -51739,16 +56836,16 @@ case 81:
 this.$ = yy.EmptyShape // t: @@;
 break;
 case 86:
-this.$ = $$[$0] ? { type: "ShapeAnd", shapeExprs: [ extend({ type: "NodeConstraint" }, $$[$0-1]), $$[$0] ] } : $$[$0-1] // t: 0focusIRI : 1NOTNOTIRI;
+this.$ = $$[$0] ? yy.addShapeExprLocation({ type: "ShapeAnd", shapeExprs: [ yy.sameShapeExprLocation(extend({ type: "NodeConstraint" }, $$[$0-1]), $$[$0-1]), $$[$0] ] }, _$[$0-1], this._$) : $$[$0-1] // t: 0focusIRI : 1NOTNOTIRI;
 break;
 case 88:
-this.$ = $$[$0] ? shapeJunction("ShapeAnd", $$[$0-1], [$$[$0]]) : $$[$0-1]	 // t: @@ : 0 // 1dotRef1 -- use _QnonLitNodeConstraint_E_Opt like below?;
+this.$ = $$[$0] ? yy.addShapeExprLocation(shapeJunction("ShapeAnd", $$[$0-1], [$$[$0]]), _$[$0-1], this._$) : $$[$0-1]	 // t: @@ : 0 // 1dotRef1 -- use _QnonLitNodeConstraint_E_Opt like below?;
 break;
 case 91:
 this.$ = yy.EmptyShape // t: 1NOTNOTdot;
 break;
 case 92:
-this.$ = $$[$0] ? { type: "ShapeAnd", shapeExprs: [ extend({ type: "NodeConstraint" }, $$[$0-1]), $$[$0] ] } : $$[$0-1] // t: 1iriRef1 : 1iri;
+this.$ = $$[$0] ? yy.addShapeExprLocation({ type: "ShapeAnd", shapeExprs: [ yy.sameShapeExprLocation(extend({ type: "NodeConstraint" }, $$[$0-1]), $$[$0-1]), $$[$0] ] }, _$[$0-1], this._$) : $$[$0-1] // t: 1iriRef1 : 1iri;
 break;
 case 94:
 this.$ = $$[$0] ? { type: "ShapeAnd", shapeExprs: [ extend({ type: "NodeConstraint" }, $$[$0-1]), $$[$0] ] } : $$[$0-1] // t: @@ : 1dotRef1;
@@ -51798,7 +56895,7 @@ case 118:
       
 break;
 case 119:
-this.$ = extend({ type: "NodeConstraint", nodeKind: "literal" }, $$[$0]) // t: 1literal;
+this.$ = yy.addShapeExprLocation(extend({ type: "NodeConstraint", nodeKind: "literal" }, $$[$0]), _$[$0-1], this._$) // t: 1literal;
 break;
 case 120:
 
@@ -51807,14 +56904,14 @@ case 120:
             if (facet in $$[$0]) // 1unknowndatatypeMaxInclusive
               yy.error(new Error("Parse error: facet " + facet + " not allowed for unknown datatype " + $$[$0-1]));
           });
-        this.$ = extend({ type: "NodeConstraint", datatype: $$[$0-1] }, $$[$0]) // t: 1datatype
+        this.$ = yy.addShapeExprLocation(extend({ type: "NodeConstraint", datatype: $$[$0-1] }, $$[$0]), _$[$0-1], this._$) // t: 1datatype
       
 break;
 case 121:
-this.$ = { type: "NodeConstraint", values: $$[$0-1] } // t: 1val1IRIREF;
+this.$ = yy.addShapeExprLocation({ type: "NodeConstraint", values: $$[$0-1] }, _$[$0-1], this._$) // t: 1val1IRIREF;
 break;
 case 122:
-this.$ = extend({ type: "NodeConstraint"}, $$[$0]) // @@;
+this.$ = yy.addShapeExprLocation(extend({ type: "NodeConstraint"}, $$[$0]), _$[$0], this._$) // @@;
 break;
 case 123:
 this.$ = {} // t: 1literal;
@@ -51836,10 +56933,10 @@ case 126:
       
 break;
 case 127:
-this.$ = extend({ type: "NodeConstraint" }, $$[$0-1], $$[$0] ? $$[$0] : {}) // t: 1iriPattern;
+this.$ = yy.addShapeExprLocation(extend({ type: "NodeConstraint" }, $$[$0-1], $$[$0] ? $$[$0] : {}), _$[$0-1], this._$) // t: 1iriPattern;
 break;
 case 128:
-this.$ = extend({ type: "NodeConstraint" }, $$[$0]) // t: 1Length;
+this.$ = yy.addShapeExprLocation(extend({ type: "NodeConstraint" }, $$[$0]), _$[$0], this._$) // t: 1Length;
 break;
 case 129:
 this.$ = {} // 1iri;
@@ -51921,7 +57018,7 @@ this.$ = "fractiondigits" // t: 1literalFractiondigits;
 break;
 case 155:
  // t: 1dotExtend3
-        this.$ = $$[$0-2] === yy.EmptyShape ? { type: "Shape" } : $$[$0-2]; // t: @@ : 1dot
+        this.$ = $$[$0-2] === yy.EmptyShape ? yy.addShapeExprLocation({ type: "Shape" }, _$[$0-2], _$[$0-2]) : $$[$0-2]; // t: @@ : 1dot
         if ($$[$0-1].length) { this.$.annotations = $$[$0-1]; } // t: 1dotShapeAnnotIRIREF : 0
         if ($$[$0]) { this.$.semActs = $$[$0].semActs; } // t: 1dotShapeCode1 : 0
       
@@ -51931,7 +57028,7 @@ case 156:
         const exprObj = $$[$0-1] ? { expression: $$[$0-1] } : yy.EmptyObject; // t: 1dot : 1focusMissingRefdot
         this.$ = (exprObj === yy.EmptyObject && $$[$0-3] === yy.EmptyObject)
 	  ? yy.EmptyShape
-	  : extend({ type: "Shape" }, exprObj, $$[$0-3]); // t: @@ : 1dot
+	  : yy.addShapeExprLocation(extend({ type: "Shape" }, exprObj, $$[$0-3]), $$[$0-3] === yy.EmptyObject ? _$[$0-2] : _$[$0-3], _$[$0]); // t: @@ : 1dot
       
 break;
 case 157:
@@ -52560,6 +57657,7 @@ class ShExCParserState {
         this._imports = null;
         this._sourceMap = null;
         this._exprLocations = null;
+        this._shapeExprLocations = null;
         this.shapes = null;
         this.templates = null;
         this.productions = null;
@@ -52572,7 +57670,7 @@ class ShExCParserState {
         this.options = {};
     }
     reset() {
-        this._prefixes = this._imports = this._sourceMap = this._exprLocations = this.shapes = this.templates = this.productions = this.start = this.startActs = null; // Reset state.
+        this._prefixes = this._imports = this._sourceMap = this._exprLocations = this._shapeExprLocations = this.shapes = this.templates = this.productions = this.start = this.startActs = null; // Reset state.
         this._base = this._baseIRI = this._baseIRIPath = this._baseIRIRoot = null;
     }
     _setFileName(fn) { this._fileName = fn; }
@@ -52796,6 +57894,31 @@ class ShExCParserState {
         this._exprLocations.set(obj, location);
         return obj;
     }
+    // The same for shape expressions -- a Shape, a NodeConstraint, an AND, OR
+    // or NOT -- in a map of their own: what reads _exprLocations reads it as
+    // "the triple constraints, in order".  From where `from` starts to where
+    // `to` ends; the first extent recorded for an object is the one kept (a
+    // junction of one is its atom).  A reference is a string, and has no
+    // identity to key on: _sourceMap has those, by label.
+    addShapeExprLocation(obj, from, to = from) {
+        if (obj === null || typeof obj !== "object" || obj === this.EmptyShape)
+            return obj;
+        if (!this._shapeExprLocations)
+            this._shapeExprLocations = new Map();
+        if (!this._shapeExprLocations.has(obj))
+            this._shapeExprLocations.set(obj, {
+                first_line: from.first_line, first_column: from.first_column,
+                last_line: to.last_line, last_column: to.last_column,
+            });
+        return obj;
+    }
+    // `copy` stands where `original` was written
+    sameShapeExprLocation(copy, original) {
+        const location = this._shapeExprLocations && this._shapeExprLocations.get(original);
+        if (location)
+            this._shapeExprLocations.set(copy, location);
+        return copy;
+    }
 }
 exports.ShExCParserState = ShExCParserState;
 // Creates a ShEx parser with the given pre-defined prefixes
@@ -53004,7 +58127,7 @@ function ld2RdfJsTerm(ld) {
     switch (typeof ld) {
         case 'object':
             const copy = JSON.parse(JSON.stringify(ld));
-            if (!copy.value)
+            if (typeof copy.value !== "string") // ("" is a value: the empty string is a literal like any other)
                 throw Error(`JSON-LD-style object literal has no value: ${JSON.stringify(ld)}`);
             const value = copy.value;
             delete copy.value;
@@ -53222,6 +58345,11 @@ class Merger {
                 this.ret._base = this.right._base;
         this.mergeArray("_prefixes");
         this.mergeMap("_sourceMap", () => false);
+        // where each expression is written, by the object itself: the merged
+        // schema holds the same objects, so what is said of one can still be
+        // traced to its text (and _locations[label].filename says which text)
+        this.mergeMap("_exprLocations", () => false);
+        this.mergeMap("_shapeExprLocations", () => false);
         if ("_locations" in this.left || "_locations" in this.right)
             this.ret._locations = this.left._locations || {};
         if ("imports" in this.right)
@@ -53763,7 +58891,10 @@ class ShExHumanErrorWriter {
                 return ["Node " + (0, error_messages_1.dataTerm)(val.errors.node, said, "node")
                         + " expected to NOT pass " + (0, error_messages_1.schemaIri)(val.errors.shape, said, "shape")];
             case "SemActFailure":
-                return ["rejected by semantic action:"].concat(this.nest(val.errors, said));
+                // an action that explains itself (extension-path-assert) says what each
+                // part evaluated to, one line each, under its message
+                return ["rejected by semantic action:"].concat(this.nest(val.errors, said))
+                    .concat(Array.isArray(val.explanation) ? val.explanation.map((line) => "    " + line) : []);
             case "ResultReference":
                 return ["see " + val.ref];
             default:
@@ -54308,6 +59439,7 @@ const ShExUtil = {
         delete schema["_locations"];
         delete schema["_sourceMap"];
         delete schema["_exprLocations"];
+        delete schema["_shapeExprLocations"];
         return schema;
     },
     ShExRtoShExJ: function (schema) {
@@ -54408,6 +59540,7 @@ const ShExUtil = {
         delete ret._sourceMap;
         delete ret._locations;
         delete ret._exprLocations;
+        delete ret._shapeExprLocations;
         // Don't delete ret.productions as it's part of the AS.
         class MyVisitor extends visitor_1.ShExVisitor {
             constructor(index) {
@@ -55639,11 +60772,14 @@ const ShExUtil = {
                 return quoted + "^^" + new URL(rel, meta.base).href;
             return quoted;
         }
-        if (!meta)
-            return known(passedValue) ? passedValue : this.UnknownIRI;
+        // <…> says "an IRI, not a prefixed name": the delimiters come off whether
+        // or not there is a base to resolve against (a query-backed data source
+        // such as a SPARQL endpoint has none)
         const relIRI = passedValue[0] === "<" && passedValue[passedValue.length - 1] === ">";
         if (relIRI)
             passedValue = passedValue.substr(1, passedValue.length - 2);
+        if (!meta)
+            return known(passedValue) ? passedValue : this.UnknownIRI;
         const t = new URL(passedValue, (meta.base === "" || !meta.base ? undefined : meta.base)).href; // fall back to base-less mode
         if (known(t))
             return t;
@@ -55715,6 +60851,17 @@ const ShExUtil = {
         return e;
     },
     executeQueryPromise: function (query, endpoint, dataFactory) {
+        return this.fetchSparqlJson(query, endpoint).then((jsonObject) => this.parseSparqlJsonResults(jsonObject, dataFactory));
+    },
+    /** Any query, answered as its variables and rows or, for an ASK, its
+     * boolean -- where executeQueryPromise answers only a SELECT's rows. */
+    executeSparqlPromise: function (query, endpoint, dataFactory) {
+        return this.fetchSparqlJson(query, endpoint).then((jsonObject) => "boolean" in jsonObject
+            ? { boolean: jsonObject.boolean === true }
+            : { vars: jsonObject.head.vars, rows: this.parseSparqlJsonResults(jsonObject, dataFactory) });
+    },
+    /** a query's application/sparql-results+json, over fetch() */
+    fetchSparqlJson: function (query, endpoint) {
         if (!endpoint)
             throw Error(`Can't execute a SPARQL query with no endpoint`);
         const queryURL = endpoint + "?query=" + encodeURIComponent(query);
@@ -55736,9 +60883,7 @@ const ShExUtil = {
             if (!resp.ok)
                 throw this.sparqlHttpError(endpoint, resp.status, resp.statusText, yield resp.text().catch(() => ""), query, resp.headers && resp.headers.get("retry-after"));
             return resp.json();
-        })).then(jsonObject => {
-            return this.parseSparqlJsonResults(jsonObject, dataFactory);
-        }, (e) => {
+        })).then(undefined, (e) => {
             // a timeout arrives as an AbortError, which says nothing about what
             // was being waited on
             if (e && (e.name === "TimeoutError" || e.name === "AbortError"))
@@ -56798,6 +61943,7 @@ Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.ShExValidator = exports.ShapeExprValidationContext = exports.InterfaceOptions = void 0;
 exports.resultMapToShapeExprTest = resultMapToShapeExprTest;
 exports.isFork = isFork;
+exports.isSettle = isSettle;
 // interface constants
 const ShExTerm = __importStar(__webpack_require__(2130));
 const term_1 = __webpack_require__(2130);
@@ -56820,6 +61966,8 @@ class SemActDispatcherImpl {
     constructor(externalCode, indexed) {
         this.handlers = {};
         this.results = {};
+        /** what deferring handlers are waiting for; see takePending */
+        this.pending = [];
         this.externalCode = externalCode || {};
         this.indexed = indexed || new Map();
     }
@@ -56851,6 +61999,13 @@ class SemActDispatcherImpl {
     register(name, handler) {
         this.handlers[name] = handler;
     }
+    /** take what the handlers dispatched since the last take are waiting for */
+    takePending() {
+        // splice rather than reassign: the recording and replaying dispatchers
+        // are Object.create()s of this one, and assigning through one of them
+        // would hide this array behind a new one of its own
+        return this.pending.splice(0);
+    }
     /** Is there a handler for this action?  If not, dispatchAll skips it. */
     isRegistered(name) {
         return name in this.handlers;
@@ -56870,7 +62025,14 @@ class SemActDispatcherImpl {
                 const existing = "extensions" in resultsArtifact && semAct.name in resultsArtifact.extensions;
                 const extensionStorage = existing ? resultsArtifact.extensions[semAct.name] : {};
                 const response = this.handlers[semAct.name].dispatch(code, semActParm, extensionStorage, resultsArtifact);
-                if (typeof response === 'object' && Array.isArray(response)) {
+                if (isThenable(response)) {
+                    // Not answerable yet: fail provisionally, which also stops the
+                    // rest of the list, and leave the promise for our caller to wait
+                    // on before it asks again (see SemActHandler.dispatch).
+                    this.pending.push(response);
+                    ret.push({ type: "SemActFailure", errors: ["awaiting " + semAct.name] });
+                }
+                else if (typeof response === 'object' && Array.isArray(response)) {
                     if (response.length > 0)
                         ret.push({ type: "SemActFailure", errors: response });
                 }
@@ -56959,7 +62121,12 @@ class ShapeExprValidationContext {
         return new ShapeExprValidationContext(this, label, this.depth + 1, this.tracker, this.seen, this.matchTarget, this.subGraph, this.partitionClosed);
     }
     followTripleConstraint() {
-        return new ShapeExprValidationContext(this, this.label, this.depth + 1, this.tracker, this.seen, this.matchTarget, null, false);
+        // A triple constraint's value is a different focus node validated against
+        // its own shape: the matchTarget (which tracks whether the PARENT node was
+        // validated through the abstract ancestor it is standing in for) is not
+        // about this node, so it must not gate a value's ShapeOr (see the ShapeOr
+        // case in resumeShapeExpr).  Clear it, as subGraph is cleared.
+        return new ShapeExprValidationContext(this, this.label, this.depth + 1, this.tracker, this.seen, null, null, false);
     }
     /**
      * The same, for a branch that will run beside its siblings.
@@ -56972,7 +62139,9 @@ class ShapeExprValidationContext {
      * answer.  Siblings are different paths, so each takes its own copy.
      */
     forkTripleConstraint() {
-        return new ShapeExprValidationContext(this, this.label, this.depth + 1, this.tracker, Object.assign({}, this.seen), this.matchTarget, null, false);
+        // See followTripleConstraint: the matchTarget belongs to the parent node,
+        // not to this value, so it is cleared here too.
+        return new ShapeExprValidationContext(this, this.label, this.depth + 1, this.tracker, Object.assign({}, this.seen), null, null, false);
     }
     checkExtendsPartition(subGraph, partitionClosed) {
         return new ShapeExprValidationContext(this, this.label, this.depth + 1, this.tracker, this.seen, this.matchTarget, subGraph, partitionClosed);
@@ -57074,6 +62243,9 @@ class TrivialNeighborhood {
 function isFork(r) {
     return r.fork !== undefined;
 }
+function isSettle(r) {
+    return r.settle !== undefined;
+}
 /** every semantic action named anywhere in a schema */
 function collectSemActNames(v, into) {
     if (Array.isArray(v)) {
@@ -57110,6 +62282,28 @@ function semActCut(e) {
             : [String(said.message === undefined ? said : said.message)]
     };
 }
+/**
+ * Put `target` back the way `snapshot` says it was, keeping the objects.
+ *
+ * An extension may hold on to what it keeps in the shared results --
+ * extension-test's register() returns its array of prints -- so rolling
+ * back by replacing them would leave it holding one nobody writes to.
+ */
+function restoreInPlace(target, snapshot) {
+    for (const k of Object.keys(target))
+        if (!(k in snapshot))
+            delete target[k];
+    for (const k of Object.keys(snapshot))
+        if (Array.isArray(target[k]) && Array.isArray(snapshot[k]))
+            target[k].splice(0, target[k].length, ...snapshot[k]);
+        else
+            target[k] = snapshot[k];
+}
+/** a handler's "ask me again later" rather than its answer */
+function isThenable(x) {
+    return x !== null && typeof x === "object"
+        && typeof x.then === "function";
+}
 /** is this a validation that may stop, rather than a finished answer? */
 function isResumable(x) {
     return x !== null && typeof x === "object"
@@ -57122,6 +62316,9 @@ function driveSync(task, db) {
     while (!step.done) {
         const request = step.value;
         try {
+            if (isSettle(request))
+                throw Error("a semantic action handler answered with a promise;"
+                    + " validate with validateShapeMapAsync to wait for it");
             step = task.next(isFork(request)
                 // nothing to overlap when the data is already here: run them in order
                 ? request.fork.map(sub => driveSync(sub, db))
@@ -57139,6 +62336,10 @@ function driveSync(task, db) {
     return step.value;
 }
 class ShExValidator {
+    /** Where this validator gets its data.  Read-only: an extension that
+     * wants to ask the same data something else -- a SPARQL query, through
+     * the db's querySource() -- finds it here. */
+    get db() { return this._db; }
     /* ShExValidator - construct an object for validating a schema.
      *
      * schema: a structure produced by a ShEx parser or equivalent.
@@ -57166,7 +62367,7 @@ class ShExValidator {
         this.options = options;
         this.known = {};
         this.schema = schema;
-        this.db = db;
+        this._db = db;
         // const regexModule = this.options.regexModule || require("@shexjs/eval-simple-1err");
         this.regexModule = this.options.regexModule || EvalThreadedNErr;
         this.semActHandler = new SemActDispatcherImpl(options.semActs, options.semActIndex);
@@ -57271,6 +62472,10 @@ class ShExValidator {
                             // overlap and duplicates meet each other in `inFlight`
                             answer = yield Promise.all(request.fork.map(sub => run(sub)));
                         }
+                        else if (isSettle(request)) {
+                            yield Promise.all(request.settle);
+                            answer = undefined;
+                        }
                         else {
                             answer = yield demand(request);
                         }
@@ -57302,7 +62507,7 @@ class ShExValidator {
         const startActs = this.semActHandler.semActsFor(this.schema, this.schema.startActs);
         if (startActs !== undefined && startActs.length > 0) {
             const startActionStorage = {}; // !!! need test to see this write to results structure.
-            const semActErrors = this.semActHandler.dispatchAll(startActs, null, startActionStorage);
+            const semActErrors = yield* this.settleSemActs(startActs, null, startActionStorage);
             if (semActErrors.length)
                 return {
                     type: "Failure",
@@ -57570,7 +62775,7 @@ class ShExValidator {
         }
         switch (shapeExpr.type) {
             case "NodeConstraint":
-                return this.validateNodeConstraint(focus, shapeExpr, ctx);
+                return yield* this.resumeNodeConstraint(focus, shapeExpr, ctx);
             case "Shape":
                 return yield* this.validateShape(focus, shapeExpr, ctx);
             case "ShapeExternal":
@@ -57621,15 +62826,43 @@ class ShExValidator {
         }
     }
     // TODO: should this be called for and, or, not?
-    evaluateShapeExprSemActs(ret, shapeExpr, point, shapeLabel) {
+    *evaluateShapeExprSemActs(ret, shapeExpr, point, shapeLabel) {
         const semActs = this.semActHandler.semActsFor(shapeExpr);
         if (!("errors" in ret) && semActs !== undefined && semActs.length > 0) {
-            const semActErrors = this.semActHandler.dispatchAll(semActs, Object.assign({}, ret, { node: point }), ret);
+            const semActErrors = yield* this.settleSemActs(semActs, Object.assign({}, ret, { node: point }), ret);
             if (semActErrors.length)
                 // some semAct aborted
                 return { type: "Failure", node: (0, term_1.rdfJsTerm2Ld)(point), shape: shapeLabel, errors: semActErrors };
         }
         return ret;
+    }
+    /**
+     * Dispatch some actions, waiting for any that can't answer yet.
+     *
+     * A handler that has to wait returns a promise; the dispatcher answers
+     * for it with a provisional failure and keeps the promise.  Here we stop
+     * until those settle (see SettleRequest) and then dispatch the list
+     * again, having rolled back what the first try left in the shared
+     * results and in the artifact's extensions, since the actions before the
+     * one that waited will be dispatched a second time.  A handler that is
+     * ready the second time around -- the contract -- ends the loop.
+     */
+    *settleSemActs(semActs, ctx, resultsArtifact) {
+        const results = JSON.stringify(this.semActHandler.results);
+        const hadExtensions = resultsArtifact !== null && "extensions" in resultsArtifact;
+        const extensions = hadExtensions ? JSON.stringify(resultsArtifact.extensions) : undefined;
+        for (;;) {
+            const failures = this.semActHandler.dispatchAll(semActs, ctx, resultsArtifact);
+            const waiting = this.semActHandler.takePending();
+            if (waiting.length === 0)
+                return failures;
+            restoreInPlace(this.semActHandler.results, JSON.parse(results));
+            if (hadExtensions)
+                resultsArtifact.extensions = JSON.parse(extensions);
+            else
+                delete resultsArtifact.extensions;
+            yield { settle: waiting };
+        }
     }
     *validateShape(focus, shape, ctx) {
         let ret = null;
@@ -57712,7 +62945,7 @@ class ShExValidator {
             // that came to nothing.
             const shapeSemActs = errors.length === 0 ? this.semActHandler.semActsFor(shape) : undefined;
             if (shapeSemActs !== undefined && shapeSemActs.length > 0) {
-                const semActErrors = this.semActHandler.dispatchAll(shapeSemActs, Object.assign({ node: focus, triples }, results), possibleRet);
+                const semActErrors = yield* this.settleSemActs(shapeSemActs, Object.assign({ node: focus, triples }, results), possibleRet);
                 if (semActErrors.length)
                     // some semAct aborted
                     Array.prototype.push.apply(errors, semActErrors);
@@ -58091,7 +63324,19 @@ class ShExValidator {
         let results = yield* this.testExtends(shape, focus, extendsToTriples, ctx, extendsResultCache);
         if (results === null || !("errors" in results)) {
             if (regexEngine !== null /* i.e. shape.expression !== undefined */) {
-                const sub = regexEngine.match(focus, tc2ts, this.semActHandler, null);
+                // An action in the triple expression that can't answer yet fails
+                // provisionally and leaves a promise; wait for them all and match
+                // again, until a match finishes with every action answered.  Each
+                // round can only find actions the last one didn't reach, so it ends.
+                const mayDefer = !this.canFork() || this.semActHandler.hasIndexed();
+                const before = mayDefer ? JSON.stringify(this.semActHandler.results) : null;
+                let sub = regexEngine.match(focus, tc2ts, this.semActHandler, null);
+                for (let waiting = this.semActHandler.takePending(); waiting.length > 0; waiting = this.semActHandler.takePending()) {
+                    if (before !== null)
+                        restoreInPlace(this.semActHandler.results, JSON.parse(before));
+                    yield { settle: waiting };
+                    sub = regexEngine.match(focus, tc2ts, this.semActHandler, null);
+                }
                 if (!("errors" in sub) && results) {
                     results = { type: "ExtendedResults", extensions: results, local: sub };
                 }
@@ -58423,13 +63668,16 @@ class ShExValidator {
             else {
                 ctx = ctx.followTripleConstraint();
                 // A NodeConstraint is a leaf: it looks at the value and nothing else,
-                // so it can never reach a fetch and needs no generator.  This is the
+                // so it can never reach a fetch and needs no generator -- unless it
+                // carries a semantic action, which might have to be waited for.  This is the
                 // innermost, most frequent call in a validation -- once per triple per
                 // constraint -- and in FHIR most of them are exactly this, a datatype
                 // or a value set on fhir:v.
                 const sub = typeof constraint.valueExpr === "object"
                     && constraint.valueExpr.type === "NodeConstraint"
-                    ? _ShExValidator.validateNodeConstraint(value, constraint.valueExpr, ctx)
+                    ? (_ShExValidator.semActHandler.semActsFor(constraint.valueExpr) === undefined
+                        ? _ShExValidator.testNodeConstraint(value, constraint.valueExpr, ctx)
+                        : yield* _ShExValidator.resumeNodeConstraint(value, constraint.valueExpr, ctx))
                     : yield* _ShExValidator.resumeShapeExpr(value, constraint.valueExpr, ctx);
                 if (sub.errors === undefined) { // TODO: improve typing to cast isn't necessary
                     hits.push(new TriplesMatchingHit(triple, sub));
@@ -58446,6 +63694,16 @@ class ShExValidator {
      * expression without checking shape references.
      */
     validateNodeConstraint(focus, nc, ctx) {
+        return driveSync(this.resumeNodeConstraint(focus, nc, ctx), this.db);
+    }
+    /** validateNodeConstraint, able to wait for a semantic action that can't
+     * answer yet.  Only an action can make it wait: without one, the
+     * generator finishes on its first step. */
+    *resumeNodeConstraint(focus, nc, ctx) {
+        return yield* this.evaluateShapeExprSemActs(this.testNodeConstraint(focus, nc, ctx), nc, focus, ctx.label);
+    }
+    /** the node constraint alone, without its semantic actions */
+    testNodeConstraint(focus, nc, ctx) {
         const errors = [];
         /**
          * Why a node didn't satisfy this constraint: a leaf saying what failed,
@@ -58497,7 +63755,7 @@ class ShExValidator {
         Object.assign(ncRet, errors.length > 0
             ? { type: "NodeConstraintViolation", errors: errors }
             : { type: "NodeConstraintTest", });
-        return this.evaluateShapeExprSemActs(ncRet, nc, focus, ctx.label);
+        return ncRet;
     }
 }
 exports.ShExValidator = ShExValidator;
@@ -59120,7 +64378,7 @@ class ShExVisitor {
     visitSchema(schema, ...args) {
         const ret = { type: "Schema" };
         this._expect(schema, "type", "Schema");
-        this._maybeSet(schema, ret, "Schema", ["@context", "prefixes", "base", "imports", "startActs", "start", "templates", "shapes"], ["_base", "_prefixes", "_index", "_sourceMap", "_locations", "_exprLocations"], ...args);
+        this._maybeSet(schema, ret, "Schema", ["@context", "prefixes", "base", "imports", "startActs", "start", "templates", "shapes"], ["_base", "_prefixes", "_index", "_sourceMap", "_locations", "_exprLocations", "_shapeExprLocations"], ...args);
         return ret;
     }
     // ── templates (strawman: doc/templates.md) ──
@@ -63837,6 +69095,7 @@ ShExWebApp = (function () {
     "@shexjs/validator":           __webpack_require__(8006),
     "@shexjs/writer":              __webpack_require__(6526),
     "@shexjs/loader":              __webpack_require__(2482),
+    "@shexjs/manifest":            __webpack_require__(9418),
     "@shexjs/parser":              __webpack_require__(4822),
     "@shexjs/eval-simple-1err":    __webpack_require__(1636),
     "@shexjs/eval-threaded-nerr":  __webpack_require__(4516),
@@ -63887,6 +69146,7 @@ ShExWebApp = (function () {
     ShapeMap:             modules["shape-map"],
     ShapeMapParser:       modules["shape-map"].Parser,
     JsYaml:               modules["js-yaml"],
+    Manifest:             modules["@shexjs/manifest"],
     DcTap:                modules["dctap"].DcTap,
     EditorServices:       modules["@shexjs/editor-services"],
     EditorPanes:          modules["@shexjs/editor-services/lib/editor-panes"],
@@ -75732,7 +80992,7 @@ class EditorState {
         if (typeof text == "string")
             text = this.toText(text);
         return this.changeByRange(range => ({ changes: { from: range.from, to: range.to, insert: text },
-            range: EditorSelection.cursor(range.from + text.length) }));
+            range: EditorSelection.cursor(range.from + text.length, -1) }));
     }
     /**
     Create a set of changes and a new selection by running the given
@@ -78348,10 +83608,12 @@ let movedOver = "";
 // This implementation moves strictly visually, without concern for a
 // traversal visiting every logical position in the string. It will
 // still do so for simple input, but situations like multiple isolates
-// with the same level next to each other, or text going against the
-// main dir at the end of the line, will make some positions
+// with the same level next to each other will make some positions
 // unreachable with this motion. Each visible cursor position will
-// correspond to the lower-level bidi span that touches it.
+// correspond to the lower-level bidi span that touches it, except
+// positions at start/end of line, when the text there isn't in the
+// dominant direction, which will use a cursor at the start/end with
+// an an assoc pointing out of the line instead.
 //
 // The alternative would be to solve an order globally for a given
 // line, making sure that it includes every position, but that would
@@ -78360,8 +83622,22 @@ let movedOver = "";
 // people. (And would generally be a lot more complicated.)
 function moveVisually(line, order, dir, start, forward) {
     var _a;
-    let startIndex = start.head - line.from;
-    let spanI = BidiSpan.find(order, startIndex, (_a = start.bidiLevel) !== null && _a !== void 0 ? _a : -1, start.assoc);
+    if (!line.length)
+        return null;
+    let startIndex = start.head - line.from, spanI;
+    if (start.head == line.from && start.assoc < 0) { // Start of line.
+        if (!forward)
+            return null;
+        startIndex = order[spanI = 0].side(false, dir);
+    }
+    else if (start.head == line.to && start.assoc > 0) { // End of line
+        if (forward)
+            return null;
+        startIndex = order[spanI = order.length - 1].side(true, dir);
+    }
+    else {
+        spanI = BidiSpan.find(order, startIndex, (_a = start.bidiLevel) !== null && _a !== void 0 ? _a : -1, start.assoc);
+    }
     let span = order[spanI], spanEnd = span.side(forward, dir);
     // End of span
     if (startIndex == spanEnd) {
@@ -78377,8 +83653,13 @@ function moveVisually(line, order, dir, start, forward) {
         nextIndex = spanEnd;
     movedOver = line.text.slice(Math.min(startIndex, nextIndex), Math.max(startIndex, nextIndex));
     let nextSpan = spanI == (forward ? order.length - 1 : 0) ? null : order[spanI + (forward ? 1 : -1)];
-    if (nextSpan && nextIndex == spanEnd && nextSpan.level + (forward ? 0 : 1) < span.level)
-        return state.EditorSelection.cursor(nextSpan.side(!forward, dir) + line.from, nextSpan.forward(forward, dir) ? 1 : -1, nextSpan.level);
+    if (nextIndex == spanEnd) {
+        // End of line
+        if (!nextSpan)
+            return forward ? state.EditorSelection.cursor(line.to, 1) : state.EditorSelection.cursor(line.from, -1);
+        if (nextSpan.level + (forward ? 0 : 1) < span.level)
+            return state.EditorSelection.cursor(nextSpan.side(!forward, dir) + line.from, nextSpan.forward(forward, dir) ? 1 : -1, nextSpan.level);
+    }
     return state.EditorSelection.cursor(nextIndex + line.from, span.forward(forward, dir) ? -1 : 1, span.level);
 }
 function autoDirection(text, from, to) {
@@ -80753,9 +86034,6 @@ function moveToLineBoundary(view, start, forward, includeWrap) {
         if (pos != null)
             return state.EditorSelection.cursor(pos, forward ? -1 : 1);
     }
-    let line = view.state.doc.lineAt(start.head);
-    if (forward ? line.to == block.to : line.from == block.from)
-        return view.visualLineSide(line, forward);
     return state.EditorSelection.cursor(forward ? block.to : block.from, forward ? -1 : 1);
 }
 function moveByChar(view, start, forward, by) {
@@ -80769,7 +86047,7 @@ function moveByChar(view, start, forward, by) {
             char = "\n";
             line = view.state.doc.line(line.number + (forward ? 1 : -1));
             spans = view.bidiSpans(line);
-            next = view.visualLineSide(line, !forward);
+            next = forward ? state.EditorSelection.cursor(line.from, -1) : state.EditorSelection.cursor(line.to, 1);
         }
         if (!check) {
             if (!by)
@@ -81557,7 +86835,9 @@ function selectionFromPoints(points, base) {
     if (points.length == 0)
         return null;
     let anchor = points[0].pos, head = points.length == 2 ? points[1].pos : anchor;
-    return anchor > -1 && head > -1 ? state.EditorSelection.single(anchor + base, head + base) : null;
+    return anchor < 0 || head < 0 ? null
+        : anchor == head ? state.EditorSelection.create([state.EditorSelection.cursor(head + base, -1)])
+            : state.EditorSelection.single(anchor + base, head + base);
 }
 function sameSelPos(selection, range) {
     return range.head == selection.main.head && range.anchor == selection.main.anchor;
@@ -81709,8 +86989,9 @@ class InputState {
             if (mods.shiftKey && browser.ios && !/^(off|none)$/.test(this.view.contentDOM.autocapitalize) &&
                 iosVirtualKeyboardOpen(this.view.win))
                 mods.shiftKey = false;
-            this.pendingIOSKey = { key: event.key, keyCode: event.keyCode, mods };
-            setTimeout(() => this.flushIOSKey(), 50);
+            let pending = this.pendingIOSKey = { key: event.key, keyCode: event.keyCode, mods };
+            setTimeout(() => { if (this.pendingIOSKey == pending)
+                this.flushIOSKey(); }, 50);
             return true;
         }
         if (event.keyCode != 229)
@@ -81999,14 +87280,14 @@ function doPaste(view, input) {
             lastLine = line.from;
             let insert = state$1.toText((byLine ? text.line(i++).text : input) + state$1.lineBreak);
             return { changes: { from: line.from, insert },
-                range: state.EditorSelection.cursor(range.from + insert.length) };
+                range: state.EditorSelection.cursor(range.from + insert.length, -1) };
         });
     }
     else if (byLine) {
         changes = state$1.changeByRange(range => {
             let line = text.line(i++);
             return { changes: { from: range.from, to: range.to, insert: line.text },
-                range: state.EditorSelection.cursor(range.from + line.length) };
+                range: state.EditorSelection.cursor(range.from + line.length, -1) };
         });
     }
     else {
@@ -82703,13 +87984,13 @@ class HeightMap {
                     after += next.size;
             }
         }
-        let brk = 0;
+        let brk = false;
         if (nodes[i - 1] == null) {
-            brk = 1;
+            brk = true;
             i--;
         }
         else if (nodes[i] == null) {
-            brk = 1;
+            brk = true;
             j++;
         }
         return new HeightMapBranch(HeightMap.of(nodes.slice(0, i)), brk, HeightMap.of(nodes.slice(j)));
@@ -82938,12 +88219,14 @@ class HeightMapGap extends HeightMap {
 }
 class HeightMapBranch extends HeightMap {
     constructor(left, brk, right) {
-        super(left.length + brk + right.length, left.height + right.height, brk | (left.outdated || right.outdated ? 2 /* Flag.Outdated */ : 0));
+        super(left.length + (brk ? 1 : 0) + right.length, left.height + right.height, (brk ? 1 /* Flag.Break */ : 0) | (left.outdated || right.outdated ? 2 /* Flag.Outdated */ : 0));
         this.left = left;
         this.right = right;
         this.size = left.size + right.size;
     }
-    get break() { return this.flags & 1 /* Flag.Break */; }
+    // Returns 1 if there is a line break between this.left and
+    // this.right, 0 otherwise.
+    get break() { return (this.flags & 1 /* Flag.Break */); }
     blockAt(height, oracle, top, offset) {
         let mid = top + this.left.height;
         return height < mid ? this.left.blockAt(height, oracle, top, offset)
@@ -82973,11 +88256,11 @@ class HeightMapBranch extends HeightMap {
         else {
             let mid = this.lineAt(rightOffset, QueryType.ByPos, oracle, top, offset);
             if (from < mid.from)
-                this.left.forEachLine(from, mid.from - 1, oracle, top, offset, f);
+                this.left.forEachLine(from, Math.min(to, mid.from - 1), oracle, top, offset, f);
             if (mid.to >= from && mid.from <= to)
                 f(mid);
             if (to > mid.to)
-                this.right.forEachLine(mid.to + 1, to, oracle, rightTop, rightOffset, f);
+                this.right.forEachLine(Math.max(from, mid.to + 1), to, oracle, rightTop, rightOffset, f);
         }
     }
     replace(from, to, nodes) {
@@ -85546,15 +90829,11 @@ class EditorView {
         return skipAtoms(this, start, moveByChar(this, start, forward, initial => byGroup(this, start.head, initial)));
     }
     /**
-    Get the cursor position visually at the start or end of a line.
-    Note that this may differ from the _logical_ position at its
-    start or end (which is simply at `line.from`/`line.to`) if text
-    at the start or end goes against the line's base text direction.
+    **\[DEPRECATED]** Get the cursor position visually at the start
+    or end of a line.
     */
     visualLineSide(line, end) {
-        let order = this.bidiSpans(line), dir = this.textDirectionAt(line.from);
-        let span = order[end ? order.length - 1 : 0];
-        return state.EditorSelection.cursor(span.side(end, dir) + line.from, span.forward(!end, dir) ? 1 : -1);
+        return end ? state.EditorSelection.cursor(line.to, 1) : state.EditorSelection.cursor(line.from, -1);
     }
     /**
     Move to the next line boundary in the given direction. If
@@ -85623,6 +90902,20 @@ class EditorView {
         this.readMeasured();
         let line = this.state.doc.lineAt(pos), order = this.bidiSpans(line);
         let span = order[BidiSpan.find(order, pos - line.from, -1, side)];
+        // For positions at start/end of line, if the side points out of
+        // the line and the text there isn't in the dominant dir, return
+        // the position of the outermost character on the line.
+        if (line.length && (pos == line.from && side < 0 || pos == line.to && side > 0) &&
+            span.dir != this.textDirectionAt(line.from)) {
+            if (pos == line.to) {
+                pos = line.from + span.from;
+                side = 1;
+            }
+            else {
+                pos = line.from + span.to;
+                side = -1;
+            }
+        }
         return this.docView.coordsAt(pos, side, span.dir == exports.Direction.RTL);
     }
     /**
@@ -96901,7 +102194,7 @@ function enterFragments(mounts, ranges) {
     return result;
 }
 
-
+;
 
 
 /***/ },
@@ -96911,6 +102204,7 @@ function enterFragments(mounts, ranges) {
 
 "use strict";
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   _A: () => (/* binding */ tags),
 /* harmony export */   pn: () => (/* binding */ styleTags)
 /* harmony export */ });
 /* unused harmony exports Tag, classHighlighter, getStyleTags, highlightCode, highlightTree, tagHighlighter */
@@ -97843,10 +103137,6 @@ const classHighlighter = tagHighlighter([
 ]);
 
 
-
-/* harmony export */ __webpack_require__.d(__webpack_exports__, [
-/* harmony export */   "_A", 0, /* binding */ tags
-/* harmony export */ ]);
 
 
 /***/ },
@@ -99748,7 +105038,7 @@ function getSpecializer(spec) {
     return spec.get;
 }
 
-
+;
 
 
 /***/ },
@@ -100419,6 +105709,14 @@ const parser = _lezer_lr__WEBPACK_IMPORTED_MODULE_0__/* .LRParser */ .U1.deseria
 /* harmony export */ ]);
 
 
+/***/ },
+
+/***/ 1121
+(module) {
+
+"use strict";
+module.exports = /*#__PURE__*/JSON.parse('{"core":["https://www.w3.org/ns/shex-manifest.jsonld","https://shex.js.org/doc/manifest-context.jsonld"],"tops":["https://www.w3.org/ns/shex-manifest.jsonld","https://shex.js.org/doc/manifest-context.jsonld","https://www.w3.org/ns/shex-test.jsonld"],"contexts":{"https://www.w3.org/ns/shex-manifest.jsonld":{"@context":{"rdf":"http://www.w3.org/1999/02/22-rdf-syntax-ns#","rdfs":"http://www.w3.org/2000/01/rdf-schema#","shex":"http://www.w3.org/ns/shex#","shexMan":"http://www.w3.org/ns/shex-manifest#","xsd":"http://www.w3.org/2001/XMLSchema#","comment":"rdfs:comment","dataURL":{"@id":"shexMan:data","@container":"@set","@type":"@id"},"node":{"@id":"shex:node","@type":"@id"},"queryMapURL":{"@id":"shexMan:queryMap","@type":"@id"},"schemaURL":{"@id":"shexMan:schema","@type":"@id"},"shape":{"@id":"shex:shape","@type":"@id"},"status":"shex:status","Entry":"shexMan:Entry","Manifest":"shexMan:Manifest","data":{"@id":"shexMan:data"},"dataLabel":{"@id":"shexMan:dataLabel","@language":null},"entries":{"@id":"shexMan:entries","@type":"@id","@container":"@list"},"name":{"@id":"shexMan:name","@language":null},"queryMap":{"@id":"shexMan:queryMap"},"queryMapLabel":{"@id":"shexMan:queryMapLabel","@language":null},"schema":{"@id":"shexMan:schema"},"schemaLabel":{"@id":"shexMan:schemaLabel","@language":null}}},"https://shex.js.org/doc/manifest-context.jsonld":{"@context":{"shexjs":"https://shex.js.org/doc/manifest-context.jsonld#","neighborhood":"shexjs:neighborhood","pluginURL":{"@id":"shexjs:plugin","@type":"@id"},"manifestContext":{"@id":"shexjs:manifestContext","@type":"@id"},"dataBase":{"@id":"shexjs:dataBase","@type":"@id"},"slurp":"shexjs:slurp","explain":"shexjs:explain","regexpEngine":"shexjs:regexpEngine","meta":"shexjs:meta","metaURL":{"@id":"shexjs:meta","@type":"@id"}}},"https://www.w3.org/ns/shex-test.jsonld":{"@context":{"prov":"http://www.w3.org/ns/prov#","rdf":"http://www.w3.org/1999/02/22-rdf-syntax-ns#","rdfs":"http://www.w3.org/2000/01/rdf-schema#","shexMan":"http://www.w3.org/ns/shex-manifest#","shexTest":"http://www.w3.org/ns/shex-test#","xsd":"http://www.w3.org/2001/XMLSchema#","resultURL":{"@id":"shexTest:result","@type":"@id"},"seeAlso":{"@id":"rdfs:seeAlso","@type":"@id"},"semActsURL":{"@id":"shexTest:semActs","@type":"@id"},"shapeExternsURL":{"@id":"shexTest:shapeExterns","@type":"@id"},"shexcURL":{"@id":"shexTest:shexc","@type":"@id"},"shexjURL":{"@id":"shexTest:shexj","@type":"@id"},"shexrURL":{"@id":"shexTest:shexr","@type":"@id"},"wasDerivedFrom":{"@id":"prov:wasDerivedFrom","@type":"@id"},"approval":{"@id":"shexTest:approval","@language":null},"endColumn":{"@id":"shexTest:endColumn","@type":"xsd:integer"},"endRow":{"@id":"shexTest:endRow","@type":"xsd:integer"},"result":{"@id":"shexTest:result"},"sameSemanticsAs":{"@id":"shexTest:sameSemanticsAs","@type":"@id"},"schemaError":{"@id":"shexTest:schemaError","@language":null},"semActs":{"@id":"shexTest:semActs"},"shapeExterns":{"@id":"shexTest:shapeExterns"},"shexc":{"@id":"shexTest:shexc"},"shexj":{"@id":"shexTest:shexj"},"shexr":{"@id":"shexTest:shexr"},"startColumn":{"@id":"shexTest:startColumn","@type":"xsd:integer"},"startRow":{"@id":"shexTest:startRow","@type":"xsd:integer"},"trait":{"@id":"shexTest:trait","@language":null}}},"https://shex.js.org/packages/neighborhood-sparql/manifest-context.jsonld":{"@context":{"endpoint":{"@id":"http://shex.js.org/neighborhoods/Sparql/#endpoint","@type":"@id"},"allOutgoing":"http://shex.js.org/neighborhoods/Sparql/#allOutgoing"}},"https://shex.js.org/packages/neighborhood-wikibase/manifest-context.jsonld":{"@context":{"base":{"@id":"http://shex.js.org/neighborhoods/Wikibase/#base","@type":"@id"},"sitematrix":{"@id":"http://shex.js.org/neighborhoods/Wikibase/#sitematrix","@type":"@id"},"pages":{"@id":"http://shex.js.org/neighborhoods/Wikibase/#pages","@type":"@id","@container":"@set"},"cacheDir":"http://shex.js.org/neighborhoods/Wikibase/#cacheDir"}},"https://shexspec.github.io/extensions/Map/manifest-context.jsonld":{"@context":{"outputSchema":"http://shex.io/extensions/Map/#outputSchema","outputSchemaURL":{"@id":"http://shex.io/extensions/Map/#outputSchema","@type":"@id"},"outputShapeMap":"http://shex.io/extensions/Map/#outputShapeMap","outputShapeMapURL":{"@id":"http://shex.io/extensions/Map/#outputShapeMap","@type":"@id"},"staticVars":"http://shex.io/extensions/Map/#staticVars","staticVarsURL":{"@id":"http://shex.io/extensions/Map/#staticVars","@type":"@id"},"expectedBindings":"http://shex.io/extensions/Map/#expectedBindings","expectedBindingsURL":{"@id":"http://shex.io/extensions/Map/#expectedBindings","@type":"@id"},"expectedOutputData":"http://shex.io/extensions/Map/#expectedOutputData","expectedOutputDataURL":{"@id":"http://shex.io/extensions/Map/#expectedOutputData","@type":"@id"},"threadedOnly":"http://shex.io/extensions/Map/#threadedOnly"}},"https://shexspec.github.io/extensions/Reduce/manifest-context.jsonld":{"@context":{"overlay":"http://shex.io/extensions/Reduce/#overlay","overlayURL":{"@id":"http://shex.io/extensions/Reduce/#overlay","@type":"@id"}}},"https://shexspec.github.io/extensions/SHACL-SPARQL/manifest-context.jsonld":{"@context":{}},"https://shexspec.github.io/extensions/Test/manifest-context.jsonld":{"@context":{"prints":{"@id":"http://shex.io/extensions/Test/#prints","@container":"@list"},"extension":{"@id":"http://shex.io/extensions/Test/#extension","@type":"@id"},"line":"http://shex.io/extensions/Test/#line"}}},"paths":{"doc/manifest-context.jsonld":"https://shex.js.org/doc/manifest-context.jsonld","packages/neighborhood-sparql/manifest-context.jsonld":"https://shex.js.org/packages/neighborhood-sparql/manifest-context.jsonld","packages/neighborhood-wikibase/manifest-context.jsonld":"https://shex.js.org/packages/neighborhood-wikibase/manifest-context.jsonld"},"vocabularies":[{"prefix":"nsp","namespace":"http://shex.js.org/neighborhoods/Sparql/#","context":"https://shex.js.org/packages/neighborhood-sparql/manifest-context.jsonld"},{"prefix":"nwb","namespace":"http://shex.js.org/neighborhoods/Wikibase/#","context":"https://shex.js.org/packages/neighborhood-wikibase/manifest-context.jsonld"},{"prefix":"map","namespace":"http://shex.io/extensions/Map/#","context":"https://shexspec.github.io/extensions/Map/manifest-context.jsonld","plugin":"ShExMapPlugin.js"},{"prefix":"rdc","namespace":"http://shex.io/extensions/Reduce/#","context":"https://shexspec.github.io/extensions/Reduce/manifest-context.jsonld","plugin":"ShExReducePlugin.js"},{"prefix":"ssp","namespace":"http://shex.io/extensions/SHACL-SPARQL/","context":"https://shexspec.github.io/extensions/SHACL-SPARQL/manifest-context.jsonld","plugin":"ShExShaclSparqlPlugin.js"},{"prefix":"tst","namespace":"http://shex.io/extensions/Test/#","context":"https://shexspec.github.io/extensions/Test/manifest-context.jsonld","plugin":"ShExTestPlugin.js"}]}');
+
 /***/ }
 
 /******/ 	});
@@ -100473,7 +105771,7 @@ const parser = _lezer_lr__WEBPACK_IMPORTED_MODULE_0__/* .LRParser */ .U1.deseria
 /******/ 			while(i < definition.length) {
 /******/ 				var key = definition[i++];
 /******/ 				var binding = definition[i++];
-/******/ 				var descriptor = binding === 0 ? { enumerable: true, value: definition[i++] } : { enumerable: true, get: binding };
+/******/ 				var descriptor = binding ? { enumerable: true, get: binding } : { enumerable: true, value: definition[i++] };
 /******/ 				if(!__webpack_require__.o(exports, key)) Object.defineProperty(exports, key, descriptor);
 /******/ 			}
 /******/ 		} else {
@@ -100491,8 +105789,7 @@ const parser = _lezer_lr__WEBPACK_IMPORTED_MODULE_0__/* .LRParser */ .U1.deseria
 /******/ 	/* webpack/runtime/make namespace object */
 /******/ 	// define __esModule on exports
 /******/ 	__webpack_require__.r = (exports) => {
-/******/ 		Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
-/******/ 		Object.defineProperty(exports, '__esModule', { value: true });
+/******/ 		Object.defineProperties(exports, { [Symbol.toStringTag]: { value: 'Module' }, __esModule: { value: true } });
 /******/ 	};
 /******/ 	
 /************************************************************************/

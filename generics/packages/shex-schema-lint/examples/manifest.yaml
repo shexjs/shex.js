@@ -1,0 +1,35 @@
+# A schema to ask the Lint plugin about (packages/shex-schema-lint): one
+# that parses and validates, and says things its author did not mean.
+# "lint" lists them, "fix" applies the fixes that change no data's
+# conformance, and "fix all" those that do as well -- which is why the
+# second entry fails as the schema is written and conforms once it is
+# fixed.  Each entry names the plugin.
+
+- schemaLabel: a schema with things to fix
+  schemaURL: contacts.shex
+  dataLabel: a phone number alone
+  data: |
+    PREFIX : <http://a.example/>
+
+    :c1 :phone <tel:+1-555-0100> .
+  queryMap: |
+    <http://a.example/c1>@<http://a.example/Contact>
+  status: conformant
+  comment: 'A contact with no name conforms: the `|` in :Contact divides the whole shape, so a phone number alone is one of its two alternatives.  "lint" on the Lint screen says so.'
+  plugins:
+  - ../doc/ShExLintPlugin.js
+- schemaLabel: a schema with things to fix
+  schemaURL: contacts.shex
+  dataLabel: a contact with an address
+  data: |
+    PREFIX : <http://a.example/>
+
+    :c2 :name "Bob" ;
+      :email <mailto:bob@a.example> ;
+      :address [ :street "1 Main St" ; :city "Springfield" ] .
+  queryMap: |
+    <http://a.example/c2>@<http://a.example/Contact>
+  status: nonconformant
+  comment: 'Fails as written: `:address :Address` asks for a literal of datatype :Address.  "fix all" on the Lint screen writes `@:Address`, and then it conforms.'
+  plugins:
+  - ../doc/ShExLintPlugin.js

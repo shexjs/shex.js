@@ -5,7 +5,7 @@ name: webapps-site
 # branch: the full main tree (so every URL GitHub Pages served from main keeps
 # working, CNAME included) plus
 #
-#   packages/{shex-webapp,extension-map,extension-reduce,extension-wasi}/doc/webpacks/
+#   packages/{shex-webapp,extension-map,extension-reduce,extension-wasi,extension-shacl-sparql,extension-path-assert,shex-schema-analysis,shex-schema-lint,shex-schema-repair,shex-schema-wikibase}/doc/webpacks/
 #                 (the built bundles)
 #   <branch>/     experiment sites published by webapps-site-branch.yml,
 #                 carried over from the previous gh-pages commit (EXPERIMENTS)
@@ -15,8 +15,8 @@ name: webapps-site
 # block (clone-local instructions) removed from /index.html.
 #
 # The repo-relative layout is preserved because everything here points at
-# everything else relatively: shex-simple.html loads webpacks/shex-webapp.js,
-# shexmap-simple.html redirects to ../../shex-webapp/doc/shex-simple.html with
+# everything else relatively: shex.html loads webpacks/shex-webapp.js,
+# shexmap-simple.html redirects to ../../shex-webapp/doc/shex.html with
 # ?plugin=<absolutized URL of ShExMapPlugin.js>, and a plugin's `scripts`
 # are resolved against the plugin rather than the page -- so a plugin's
 # bundle has to be published beside it.
@@ -85,7 +85,10 @@ jobs:
           git add -A .
           git add -f .nojekyll \
             packages/shex-webapp/doc/webpacks packages/extension-map/doc/webpacks \
-            packages/extension-reduce/doc/webpacks packages/extension-wasi/doc/webpacks
+            packages/extension-reduce/doc/webpacks packages/extension-wasi/doc/webpacks \
+            packages/extension-shacl-sparql/doc/webpacks packages/extension-path-assert/doc/webpacks \
+            packages/shex-schema-analysis/doc/webpacks packages/shex-schema-lint/doc/webpacks \
+            packages/shex-schema-repair/doc/webpacks packages/shex-schema-wikibase/doc/webpacks
           OURS=$(git write-tree)
           # the experiment-branch sites to carry across this root rebuild:
           # index.html's experiment-sites data block, the same source that

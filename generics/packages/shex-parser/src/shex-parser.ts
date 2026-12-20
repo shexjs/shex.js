@@ -48,6 +48,7 @@ export class ShExCParserState {
   _imports: string[] | null = null;
   _sourceMap: Map<object, Location[]> | null = null;
   _exprLocations: Map<object, Location> | null = null;
+  _shapeExprLocations: Map<object, Location> | null = null;
   shapes: { [label: string]: any } | null = null;
   templates: { [label: string]: any } | null = null;
   productions: { [label: string]: any } | null = null;
@@ -65,7 +66,7 @@ export class ShExCParserState {
   recoverable: ((e: Error) => void) | undefined;
 
   reset () {
-    this._prefixes = this._imports = this._sourceMap = this._exprLocations = this.shapes = this.templates = this.productions = this.start = this.startActs = null; // Reset state.
+    this._prefixes = this._imports = this._sourceMap = this._exprLocations = this._shapeExprLocations = this.shapes = this.templates = this.productions = this.start = this.startActs = null; // Reset state.
     this._base = this._baseIRI = this._baseIRIPath = this._baseIRIRoot = null;
   }
 
@@ -303,6 +304,33 @@ export class ShExCParserState {
       this._exprLocations = new Map();
     this._exprLocations.set(obj, location);
     return obj;
+  }
+
+  // The same for shape expressions -- a Shape, a NodeConstraint, an AND, OR
+  // or NOT -- in a map of their own: what reads _exprLocations reads it as
+  // "the triple constraints, in order".  From where `from` starts to where
+  // `to` ends; the first extent recorded for an object is the one kept (a
+  // junction of one is its atom).  A reference is a string, and has no
+  // identity to key on: _sourceMap has those, by label.
+  addShapeExprLocation (obj: any, from: Location, to: Location = from) {
+    if (obj === null || typeof obj !== "object" || obj === this.EmptyShape)
+      return obj;
+    if (!this._shapeExprLocations)
+      this._shapeExprLocations = new Map();
+    if (!this._shapeExprLocations.has(obj))
+      this._shapeExprLocations.set(obj, {
+        first_line: from.first_line, first_column: from.first_column,
+        last_line: to.last_line, last_column: to.last_column,
+      });
+    return obj;
+  }
+
+  // `copy` stands where `original` was written
+  sameShapeExprLocation (copy: any, original: any) {
+    const location = this._shapeExprLocations && this._shapeExprLocations.get(original);
+    if (location)
+      this._shapeExprLocations!.set(copy, location);
+    return copy;
   }
 
 }

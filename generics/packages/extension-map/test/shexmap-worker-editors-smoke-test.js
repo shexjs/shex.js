@@ -15,9 +15,10 @@ const expect = require("chai").expect;
 // TEST_browser (c.f. browser-test.js)
 let Harness;
 
+const {testPort} = require("../../../tools/testPorts");
 const [[GitRootServer]] = require("../../../tools/testServer")
       .startServer(
-        [ { url: "http://localhost:9999/shex.js/",
+        [ { url: `http://localhost:${testPort(9999)}/shex.js/`,
             fromDir: Path.join(__dirname, "../../..") }
         ]
       );
@@ -30,13 +31,13 @@ if (!TEST_browser) {
     this.timeout(20000);
     // ShExMap is a plugin of this page now; shexmap-worker.html is a
     // redirect that opens it with exactly these parameters (§5 phase 2)
-    const page = "packages/shex-webapp/doc/shex-simple.html";
+    const page = "packages/shex-webapp/doc/shex.html";
     const asShExMap = "&plugin=" + encodeURIComponent("../../extension-map/doc/ShExMapPlugin.js")
           + "&manifestURL=" + encodeURIComponent("../../extension-map/examples/manifest.json");
 
     let dom, $, shared;
     before(async function () {
-      ({dom, $, shared} = await Harness.boot(page, "?editors=1&worker=1" + asShExMap, {worker: true}));
+      ({dom, $, shared} = await Harness.boot(page, "?editors=1&executor=worker" + asShExMap, {worker: true}));
     });
 
     after(function () {
