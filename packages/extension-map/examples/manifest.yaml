@@ -27,6 +27,65 @@
   status: conformant
   expectedBindingsURL: BP-simple-bindings.json
   expectedOutputDataURL: BP-back-simple-out.ttl
+- schemaLabel: BP conjunct
+  plugins:
+  - ../doc/ShExMapPlugin.js
+  schemaURL: BPfhir-conjunct-schema.shex
+  dataLabel: simple
+  dataURL: BPfhir-instance.ttl
+  queryMap: "<tag:BPfhir123>@START"
+  outputSchemaURL: BPdam-schema.shex
+  outputShapeMap: "<tag:b0>@<BPunitsDAM>"
+  staticVars:
+    http://abc.example/someConstant: '"123-456"'
+  status: conformant
+  expectedBindingsURL: BP-simple-bindings.json
+  expectedOutputDataURL: BP-simple-out.ttl
+- schemaLabel: BP conjunct back
+  plugins:
+  - ../doc/ShExMapPlugin.js
+  threadedOnly: true # the output schema's conjunction folds (doc/iteration-scopes.md §2.2); the legacy materializer has no fold
+  schemaURL: BPdam-schema.shex
+  dataLabel: simple
+  dataURL: BPdam-instance.ttl
+  queryMap: "<tag:b0>@START"
+  outputSchemaURL: BPfhir-conjunct-schema.shex
+  outputShapeMap: "<tag:BPfhir123>@<BPfhir>"
+  staticVars:
+    http://abc.example/anotherConstant: abc-def
+  status: conformant
+  expectedBindingsURL: BP-simple-bindings.json
+  expectedOutputDataURL: BP-back-simple-out.ttl
+- schemaLabel: BP params
+  plugins:
+  - ../doc/ShExMapPlugin.js
+  threadedOnly: true # the call-site parameters and templated names of doc/iteration-scopes.md §2.9; the legacy materializer's bindings do not resolve them
+  schemaURL: BPfhir-params-schema.shex
+  dataLabel: simple
+  dataURL: BPfhir-instance.ttl
+  queryMap: "<tag:BPfhir123>@START"
+  outputSchemaURL: BPdam-schema.shex
+  outputShapeMap: "<tag:b0>@<BPunitsDAM>"
+  staticVars:
+    http://abc.example/someConstant: '"123-456"'
+  status: conformant
+  expectedBindingsURL: BP-simple-bindings.json
+  expectedOutputDataURL: BP-simple-out.ttl
+- schemaLabel: BP params back
+  plugins:
+  - ../doc/ShExMapPlugin.js
+  threadedOnly: true # as above, and the output schema's conjunctions fold (§2.2)
+  schemaURL: BPdam-schema.shex
+  dataLabel: simple
+  dataURL: BPdam-instance.ttl
+  queryMap: "<tag:b0>@START"
+  outputSchemaURL: BPfhir-params-schema.shex
+  outputShapeMap: "<tag:BPfhir123>@<BPfhir>"
+  staticVars:
+    http://abc.example/anotherConstant: abc-def
+  status: conformant
+  expectedBindingsURL: BP-simple-bindings.json
+  expectedOutputDataURL: BP-back-simple-out.ttl
 - schemaLabel: BPPatient multi-bindings
   plugins:
   - ../doc/ShExMapPlugin.js

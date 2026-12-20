@@ -17,6 +17,7 @@ const N3Util = require("n3/lib/N3Util");
 const N3DataFactory = require("n3/lib/N3DataFactory").default;
 const materializer = require("./ShExMaterializer")(config);
 const StringToRdfJs = require("./stringToRdfJs");
+const {classify, PARAMS_KEY} = require("./params");
 
 const MapExt = "http://shex.io/extensions/Map/#";
 const pattern = /^ *(?:<([^>]*)>|([^:]*):([^ ]*)) *$/;
@@ -99,20 +100,36 @@ function register (validator: any, api: any) {
             extensionStorage[prefixedName] = quotedValue;
         };
 
-        // Do we have a map extension function?
-        const funcArg = code.match(/^\s*[a-zA-Z0-9]+\((.*)\)\s*$/)
-        if (funcArg) {
+        // What kind of code is it?  (./params.ts: an assignment, a variable, a
+        // templated variable name, id(), or a function such as regex())
+        const parsed = classify(code, prefixes);
+        switch (parsed.kind) {
+        case "key":
+        case "function": {
           const results = extensions.lift(code, ctx.triples[0].object.value, prefixes);
           for (const key in results)
             update(key, N3DataFactory.literal(results[key]));
-        } else {
-          const bindingName = code.match(pattern);
+          break;
+        }
+        case "assign": {
+          // call-site parameters for the value expression's codes: stored under a
+          // reserved key for bindingTree, which resolves the templated names below
+          if (ctx.node || !ctx.tripleExpr || ctx.tripleExpr.type !== "TripleConstraint")
+            fail("parameters are assigned on a triple constraint, not on a shape or group: " + code.trim());
+          extensionStorage[PARAMS_KEY] = Object.assign(extensionStorage[PARAMS_KEY] || {}, parsed.params);
+          break;
+        }
+        default: {
+          // a variable, or a template (stored canonical: bindingTree expands it against
+          // the parameters assigned on the path to this constraint)
+          const bindingName = parsed.kind === "template" ? parsed.template.canonical : parsed.name;
           if (ctx.node) {
             update(bindingName, ctx.node);
           } else {
             const inverse = ctx.tripleExpr.type === 'TripleConstraint' && ctx.tripleExpr.inverse;
             update(bindingName, inverse ? ctx.triples[0].subject : ctx.triples[0].object);
           }
+        }
         }
 
         return []; // There are no evaluation failures. Any parsing problem throws.
@@ -426,6 +443,8 @@ return {
     regex: require("./regex_extension")
   },
   extensions: require("./extensions"),
+  // call-site parameters and templated variable names (doc/iteration-scopes.md §2.9)
+  params: require("./params"),
   utils: require("./extension-utils"),
 };
 

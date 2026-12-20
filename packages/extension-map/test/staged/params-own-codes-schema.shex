@@ -1,0 +1,9 @@
+PREFIX : <http://a.example/>
+PREFIX v: <http://v.example/>
+PREFIX Map: <http://shex.io/extensions/Map/#>
+
+start = @<O>
+
+# a parameter is in scope for the assigning constraint's own codes: v:aNode names the node
+<O> { :p @<S> %Map:{ v:r = "a" %} %Map:{ v:{v:r}Node %} }
+<S> { :q . %Map:{ v:{v:r}Leaf %} }

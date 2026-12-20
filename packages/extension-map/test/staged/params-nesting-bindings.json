@@ -1,0 +1,5 @@
+{
+  "http://v.example/inner-keep": {
+    "value": "x"
+  }
+}

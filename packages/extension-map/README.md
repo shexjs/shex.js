@@ -5,8 +5,12 @@
 
 ShExMap: a semantic-action extension that binds values as a node validates
 (`%Map:{ :name %}` on a triple constraint captures what the triple's object
-was) and materializes a graph of another schema from those bindings.  The
-extension registers as `http://shex.io/extensions/Map/#`.
+was) and materializes a graph of another schema from those bindings.  A
+constraint may pass parameters to the shape it references
+(`%Map:{ :role = "sys" %}`), which the shape's variable names take up
+(`%Map:{ :{:role}Val %}`), so one shape binds differently at each call site
+(`doc/iteration-scopes.md` §2.9).  The extension registers as
+`http://shex.io/extensions/Map/#`.
 
 ```sh
 npm install @shexjs/extension-map

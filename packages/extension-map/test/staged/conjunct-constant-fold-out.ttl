@@ -1,0 +1,8 @@
+PREFIX fhir: <http://hl7.org/fhir-rdf/>
+PREFIX sct: <http://snomed.info/sct/>
+
+<tag:o> fhir:component [
+    fhir:coding [
+      fhir:code sct:Systolic_Blood_Pressure
+    ]
+  ].

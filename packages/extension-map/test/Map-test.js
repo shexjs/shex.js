@@ -9,6 +9,7 @@ const { ctor: RdfJsDb } = require('@shexjs/neighborhood-rdfjs');
 const ShExTerm = require("@shexjs/term");
 const RdfJs = require("n3");
 const {graphEquals, graphToString} = require("./graphEquals.js");
+const {withoutBnodeLabels} = require("./manifestHelpers.js");
 const {DataFactory} = RdfJs;
 const ShExNode = require("@shexjs/node")({
   rdfjs: RdfJs,
@@ -80,17 +81,6 @@ async function run (srcSchema, targetSchema, inputDataP, smapP, createRoot, expe
   testGraph(materialize(registered, targetSchema, legacyBindings, createRoot), expectedRdf.graph, mapstr)
 }
 
-function withoutBnodeLabels (tree) {
-  if (Array.isArray(tree))
-    return tree.map(withoutBnodeLabels);
-  if (tree && typeof tree === "object" && !("value" in tree)) {
-    const out = {};
-    for (const k of Object.keys(tree))
-      out[k] = typeof tree[k] === "string" && tree[k].startsWith("_:") ? "_:" : tree[k];
-    return out;
-  }
-  return tree;
-}
 
 function testGraph (got, expected, mapstr) {
   const passed = graphEquals(got, expected);
