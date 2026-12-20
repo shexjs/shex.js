@@ -143,6 +143,57 @@ body {
 #schemaDocument > .shexjs-editor-pane, #dataDocument > .shexjs-editor-pane,
 .screen .panel > div[id] > .shexjs-editor-pane { flex: 1 1 auto; min-height: 0; }
 .shexjs-editor-pane > .cm-editor { height: 100%; }
+/* A schema that IMPORTs has a tab per document (ShExSchemaImports): the
+   strip takes its own height, and whichever document is up takes the rest.
+   The schema's own editor is put away while an import is up -- !important,
+   because an editor pane sets its own display. */
+#schemaTabs { flex: 0 0 auto; display: flex; flex-wrap: wrap; gap: 2px; padding: 2px 0; }
+#schemaTabs button {
+    border: 1px solid #bbb; border-bottom: none; border-radius: 4px 4px 0 0;
+    background: #eee; padding: 1px 8px; cursor: pointer; font-size: 85%;
+}
+#schemaTabs button[aria-selected="true"] { background: #fff; font-weight: bold; }
+#schemaTabs button.failed { color: #a00; }
+#schemaDocument.showingImport > textarea,
+#schemaDocument.showingImport > .shexjs-editor-pane { display: none !important; }
+#schemaDocument > .importedSchema { display: none; flex: 1 1 auto; min-height: 0; flex-direction: column; }
+#schemaDocument > .importedSchema.showing { display: flex; }
+.importedSchema > textarea { flex: 1 1 auto; box-sizing: border-box; width: 100%; background-color: #f4f4f4; }
+.importedSchema > .shexjs-editor-pane { flex: 1 1 auto; min-height: 0; }
+/* ...and so has a document that is beside the schema without being imported
+   by it: the linted and the repaired schema (ShExSchemaRevision) */
+#schemaDocument > .schemaTabDocument { display: none; flex: 1 1 auto; min-height: 0; flex-direction: column; }
+#schemaDocument > .schemaTabDocument.showing { display: flex; }
+.schemaTabDocument > textarea { flex: 1 1 auto; box-sizing: border-box; width: 100%; }
+.schemaTabDocument > .shexjs-editor-pane { flex: 1 1 auto; min-height: 0; }
+#schemaTabs .closeTab { align-self: center; margin: 0 6px 0 -1px; padding: 0 3px; cursor: pointer; color: #777; font-size: 85%; }
+#schemaTabs .closeTab:hover { color: #a00; }
+.revisedSchema, .revisedSchema > textarea { background-color: #f4fff4; }
+/* a change the mouse is on, in such a schema: lit, and the rest dimmed */
+.revisedSchema .repair-dimmed { opacity: .55; }
+.revisedSchema .repair-changed { border-bottom: 1px dotted #2a2; }
+.revisedSchema .repair-lit { background-color: #c8f0c8; border-radius: 2px; }
+.revisedSchema .repair-going { background-color: #ffcdcd; text-decoration: line-through; border-radius: 2px; }
+/* ...and its line in a report, with the button that takes it back */
+.schemaChange { position: relative; }
+.schemaChange.focused { background: #f3faf3; }
+.schemaChange.reverted { border-color: #bbb !important; color: #999; }
+.schemaChange.reverted .title { text-decoration: line-through; }
+.schemaChange > .revert {
+    float: right; margin: 0 0 0 .5em; padding: 0 .35em; font-size: 110%; line-height: 1.2; cursor: pointer;
+    border: 1px solid #bbb; border-radius: .3em; background: #fff;
+}
+.schemaChange > .revert:disabled { cursor: default; color: #bbb; border-color: #ddd; }
+.schemaChange.reverted > .revert { visibility: hidden; }
+/* what taking a change back would put back: shown while the mouse is on the button */
+.schemaChange > .was {
+    display: none; position: absolute; right: 0; top: 100%; z-index: 5; max-width: 95%; box-sizing: border-box;
+    background: #fffbe8; border: 1px solid #c9b458; border-radius: .3em; padding: .25em .5em;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, .2); font-size: 85%; color: #333;
+}
+.schemaChange.showWas > .was { display: block; }
+.schemaChange > .was pre { margin: .15em 0; max-height: 12em; overflow: hidden; white-space: pre-wrap; background: #fff; padding: 0 .25em; }
+.schemaChange > .was .nothing { font-style: italic; color: #777; }
 /* ...and inside the results, the tab strip is fixed and the panel takes the
    rest, so what is in it scrolls rather than the page growing.
 
@@ -391,6 +442,15 @@ h2.status { margin: 0; }
     border: thin solid buttontext;
     /* box-shadow: -.3ex .3ex grey; */
 }
+/* A dialog goes over the open menu.  jQuery UI stacks what it calls
+   .ui-front at 100 and a dialog one above that, under the menu's 127 (set in
+   the page), and two dialogs open while the menu is up: the load form, from
+   its own items, and the question a plugin from another site raises.  The
+   overlay of a modal one goes over the menu too, which a modal dialog means. */
+.ui-widget-overlay.ui-front { z-index: 128; }
+.ui-dialog.ui-front { z-index: 129; }
+/* what the load form says of a failed load: a URL, then lines of why */
+.validateTips { white-space: pre-line; overflow-wrap: anywhere; }
 #controls div {
     border: 10px solid buttonface;
 }
@@ -402,6 +462,23 @@ h2.status { margin: 0; }
 #about {
   margin: 3em;
 }
+/* Create/Update Gist while no token is selected: greyed out, and a click
+   opens the token manager instead */
+#gistActions.needsToken, #gistActions.needsToken a { color: GrayText; }
+/* the token manager (#gistHelp) */
+#gistHelp h2 { font-size: 1.1em; margin: .8em 0 .2em; }
+#gistHelp p { margin: .4em 0; }
+#gistTokenList { border-collapse: collapse; margin: .4em 0; }
+#gistTokenList th, #gistTokenList td { padding: .1em .7em .1em 0; text-align: left; white-space: nowrap; }
+#gistTokenList th { font-weight: normal; font-size: smaller; border-bottom: 1px solid buttonface; }
+#gistTokenList tr.selected td { font-weight: bold; }
+#gistTokenList tr.flash td { animation: gistTokenFlash 3s ease-out; }
+@keyframes gistTokenFlash { from { background-color: #ffe066; } to { background-color: transparent; } }
+/* what just happened to a token: said where it can't be missed */
+#gistTokenStatus.ok, #gistTokenStatus.error, #gistTokenStatus.busy { padding: .3em .6em; border-left: .3em solid; }
+#gistTokenStatus.ok { background-color: #e6f6e6; border-color: #2a8a2a; }
+#gistTokenStatus.error { background-color: #fdecea; border-color: #c0392b; }
+#gistTokenStatus.busy { background-color: #f2f2f2; border-color: #999; }
 #controls ul { padding-left: 0; margin-left: 0; list-style-type: none; }
 #controls li { padding: 0 1em; }
 #controls li.menuitem:hover { background-color: buttonface; }

@@ -48,6 +48,8 @@ class ShExBaseApp {
   queryTrackerController: {queryTracker: any};   // the tracker a slurp writes through, when one is on
   Caches: AppCaches;
   neighborhoods: NeighborhoodConfig;
+  schemaImports: SchemaImports;      // the documents the schema IMPORTs, each in a tab beside it
+  schemaRevisions: SchemaRevisions;  // the linted and the repaired schema, in tabs beside it: what plugins made of the schema
   Getables: AppInput[];              // the inputs a URL can fill
   QueryParams: AppInput[];           // ...and every query parameter, those first
   keyDownHandlers: KeyDownHandler[];
@@ -104,6 +106,8 @@ constructor (base: string) {
           pane.requestMeasure();
       });
     inputData.neighborhoods = this.neighborhoods;
+    this.schemaImports = new SchemaImports(this);
+    this.schemaRevisions = new SchemaRevisions(this);
     // normalize: bring a query parameter's value into the range its control
     // accepts, so a permalink can say what a reader would write.
     // manifest: how this input corresponds to a manifest entry: key (the
@@ -248,6 +252,7 @@ async start (): Promise<void> {
     const loads = this.loadSearchParameters();
     const ready = Promise.all([ dndPromise, loads ]).then(resolved => {
       this.setEditors(); // after ?editors=... has reached the menu select
+      this.schemaImports.schedule(); // ...and what the schema that arrived imports
       // ...and after the editors exist, so the screen's panes can measure
       this.showScreen(this.currentScreen());
       return resolved;
@@ -364,10 +369,11 @@ onDataLoad (): void {
           }
           tips.removeClass("ui-state-highlight").text();
           this.track(target!.cache!.asyncGet(url)
-            // .then(ret => {
-            //   this.toggleControls();
-            //   return ret;
-            // })
+            .then((ret: any) => {
+              if (target!.queryStringParm === "manifest")
+                this.noteManifestUrl(new URL(url, location.href).href);
+              return ret;
+            })
             .catch((e) => {
               updateTips(e.message);
             }));
@@ -411,20 +417,7 @@ onDataLoad (): void {
       $("#about").dialog("open");
     });
 
-    $("#gistHelp").dialog({
-      autoOpen: false,
-      modal: true,
-      width: "50%",
-      buttons: {
-        "Dismiss": function (this: any) { $(this).dialog("close"); }
-      },
-    });
-
-    $("#gistInstructions").on("click", (evt: any) => {
-      evt.preventDefault();
-      this.toggleControls(); // close the menu; the dialog replaces it
-      $("#gistHelp").dialog("open");
-    });
+    this.wireGistTokens();
 
     $("#shapeMap-tabs").tabs({
       activate: async (event: any, ui: any) => {

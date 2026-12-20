@@ -107,8 +107,8 @@ async function boot (page, search = "", options = {}) {
   const shared = await new Promise((resolve, reject) => {
     dom.window._testCallback = parm => parm instanceof Error ? reject(parm) : resolve(parm);
   });
-  await shared.promise;               // drag-and-drop init + search-parameter loads
-  return {dom, window: dom.window, $: dom.window.$, shared, app: shared.app, errors};
+  const {loads} = await shared.promise; // drag-and-drop init + search-parameter loads
+  return {dom, window: dom.window, $: dom.window.$, shared, app: shared.app, errors, loads};
 }
 
 /** pick a schema entry and a data entry by their labels in the manifest lists */

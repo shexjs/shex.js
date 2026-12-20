@@ -123,7 +123,7 @@ function loadShExR (text: string): any {
   return ShExUtil.ShExJtoAS(ShExUtil.ShExRtoShExJ(ShExUtil.valuesToSchema(ShExUtil.valToValues(val))));
 }
 
-function parseFixedShapeMap (text: string | undefined, base: string, shapeBase: string = base): { node: string; shape: unknown }[] {
+export function parseFixedShapeMap (text: string | undefined, base: string, shapeBase: string = base): { node: string; shape: unknown }[] {
   const pairs: { node: string; shape: unknown }[] = [];
   for (const line of (text || "").split(/\n+/)) {
     const t = line.trim().replace(/,$/, "");

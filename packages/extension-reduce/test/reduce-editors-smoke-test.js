@@ -17,6 +17,7 @@ const expect = require("chai").expect;
 let Harness;
 
 const {testPort} = require("../../../tools/testPorts");
+const {removeScopes} = require("../../../tools/testServer");
 const [[GitRootServer]] = require("../../../tools/testServer")
       .startServer(
         [ { url: `http://localhost:${testPort(9999)}/shex.js/`,
@@ -570,7 +571,7 @@ if (!TEST_browser) {
       dom.window.localStorage.setItem("githubGistToken", "test-token");
       dom.window.prompt = () => "calc";
       let posted;
-      nock("https://api.github.com")
+      const github = nock("https://api.github.com")
         .post("/gists", body => { posted = body; return true; })
         .reply(201, {id: "abc123", url: "https://api.github.com/gists/abc123",
                      html_url: "https://gist.github.com/tester/abc123", owner: {login: "tester"}})
@@ -580,7 +581,7 @@ if (!TEST_browser) {
         $("#createGist").trigger("click");
         await shared.promise;
       } finally {
-        nock.cleanAll();
+        removeScopes(github); // not nock.cleanAll(): other suites' stand-ins for remote hosts are nock scopes too
       }
       const manifest = posted.files[".manifest.yaml"].content;
       expect(manifest).to.include("  - rdc: http://shex.io/extensions/Reduce/#\n"

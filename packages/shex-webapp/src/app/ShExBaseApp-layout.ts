@@ -116,6 +116,11 @@ mixin(ShExBaseApp, {
       delete this.Caches.editorSupport;
       this.editorSupport = null;
     }
+    // an imported schema's tab holds an editor or a textarea, as the rest do
+    if (this.schemaRevisions)
+      this.schemaRevisions.editorsChanged();
+    if (this.schemaImports)
+      this.schemaImports.editorsChanged();
   },
 
   /** which caches get panes; subclasses add theirs.

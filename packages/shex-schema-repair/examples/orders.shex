@@ -1,0 +1,18 @@
+PREFIX : <http://a.example/>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+
+# A schema written from one order, before the others were looked at.
+# Press "repair" on the Repair screen: the orders in the shape map are the
+# reference nodes, and the schema is changed until they conform.
+
+:Order {
+  :number xsd:integer ;
+  :placed xsd:date ;
+  :status [ :open :shipped ] ;
+  :line @:Line
+}
+
+:Line {
+  :item IRI ;
+  :quantity xsd:integer
+}

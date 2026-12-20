@@ -43,12 +43,19 @@ class InterfaceCache {
   selection: any;                    // jQuery: the textarea (or drop target) this pane is
   onLoad: (() => void) | null;
   parsed: any;                       // what parse answered: a schema, a db, a store...
+  afterSet: (() => void) | null;     // told when set() has put another document here: an editor says so itself, a textarea doesn't
   url: string | undefined;           // where the document was GOT from, while it is unedited
   meta: CacheMeta;
   // TODO(B1): read by set() and tryN3() but never assigned (the @@crappyHack1
   // comparisons read undefined)
   base?: string;
   baseOverride?: string;             // a base this pane was given (?data-base=), outlasting its documents
+  /** What the document's relative IRIs resolve against before it says BASE:
+   * where it came from.  Not `meta.base`, which a parse overwrites with the
+   * base in force at the *end* of the document -- parsing with that the next
+   * time round resolved an `IMPORT <other.shex>` written above a `BASE`
+   * against the BASE below it, as soon as the pane had been edited once. */
+  docBase?: string;
   // TODO(B1): read by asyncGet's error message but never assigned on a cache
   queryStringParm?: string;
   // caches for textarea parsers
@@ -57,6 +64,7 @@ class InterfaceCache {
     this.selection = selection;
     this.onLoad = onLoad;
     this.parsed = null; // a Promise
+    this.afterSet = null;
     this.url = undefined; // only set if inputarea caches some web resource.
     this.meta = { prefixes: {}, base: DefaultBase } as CacheMeta;
   }
@@ -77,19 +85,21 @@ class InterfaceCache {
     this.selection.val(text);
     // a base this pane was given (?data-base=) outlasts the documents that
     // come and go in it; a document's own URL is the base otherwise
-    this.meta.base = this.baseOverride || base;
+    this.docBase = this.meta.base = this.baseOverride || base;
     if (base !== this.base) {
       this.url = base; // @@crappyHack1 -- parms should differntiate:
       // working base: base for URL resolution.
       // loaded base: place where you can GET current doc.
       // Note that this.Caches.manifest.set takes a 3rd parm.
     }
+    if (this.afterSet)
+      this.afterSet();
   }
 
   async refresh (): Promise<any> {
     if (!this._dirty)
       return this.parsed;
-    this.parsed = await this.parse(this.selection.val(), this.meta.base);
+    this.parsed = await this.parse(this.selection.val(), this.docBase !== undefined ? this.docBase : this.meta.base);
     await this.parsed;
     this._dirty = false;
     return this.parsed;
@@ -105,7 +115,14 @@ class InterfaceCache {
         // cache: 'no-cache' -- breaks CORS, so user has to open in new page and force reload there
       }})
     } catch (e: any) {
-      throw Error("unable to fetch <" + url + ">: " + '\n' + e.message);
+      // A fetch that fails doesn't say why (the browser tells the console,
+      // not the page).  From another origin the usual reason is that its
+      // server didn't permit this page (doc/plugins.md, From another origin).
+      const origin = new URL(url).origin;
+      const hint = origin === window.location.origin ? ""
+            : "\n" + origin + " may not allow requests from this page: it has to answer with"
+            + "\nAccess-Control-Allow-Origin: " + window.location.origin + " (or *)";
+      throw Error("unable to fetch <" + url + ">: " + '\n' + e.message + hint);
     }
     if (!resp.ok)
       throw Error("fetch <" + url + "> got error response " + resp.status + ": " + resp.statusText);
@@ -144,6 +161,36 @@ class SchemaCache extends InterfaceCache {
     this.meta.lexToTerm = (lex: string) => lex === START_SHAPE_LABEL
       ? ShExWebApp.Validator.Start
       : turtleParser.termToLd(lex, new IRIResolver(this.meta));
+  }
+
+  /**
+   * The prefixes and base the schema's text declares, read without parsing
+   * it: what a shape map needs of a schema (the names in it, not its
+   * shapes), for a schema that doesn't parse.  Directives are taken a line
+   * at a time, the way they are all but always written; one that isn't is
+   * missed, and its names then don't resolve.  A text with none (ShExJ, a
+   * table) leaves the meta as it was.
+   */
+  readDirectives (): void {
+    const text: string = this.selection.val() || "";
+    let base: string = this.docBase !== undefined ? this.docBase : this.meta.base;
+    const resolve = (iri: string): string => {
+      try { return new URL(iri, base).href; } catch (e) { return iri; }
+    };
+    const prefixes: {[prefix: string]: string} = {};
+    const directive = /^[ \t]*(?:(BASE)|PREFIX[ \t]+([^\s:<]*):)[ \t]*<([^<>\s]*)>/gim;
+    let found = false;
+    for (let m = directive.exec(text); m !== null; m = directive.exec(text)) {
+      found = true;
+      if (m[1])
+        base = resolve(m[3]);
+      else
+        prefixes[m[2]] = resolve(m[3]);
+    }
+    if (!found)
+      return;
+    this.meta.base = base;
+    this.meta.prefixes = prefixes;
   }
 
   async parse (text: string, base: string): Promise<any> {

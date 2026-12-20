@@ -14,6 +14,7 @@ const expect = require("chai").expect;
 let Harness, nock;
 
 const {testPort} = require("../../../tools/testPorts");
+const {removeScopes} = require("../../../tools/testServer");
 const [[GitRootServer]] = require("../../../tools/testServer")
       .startServer(
         [ { url: `http://localhost:${testPort(9999)}/shex.js/`,
@@ -552,7 +553,7 @@ if (!TEST_browser) {
       dom.window.localStorage.setItem("githubGistToken", "test-token");
       dom.window.prompt = () => "shexmap gist";
       let postedBody;
-      nock("https://api.github.com")
+      const github = nock("https://api.github.com")
         .post("/gists", body => { postedBody = body; return true })
         .reply(201, {id: "abc123", url: "https://api.github.com/gists/abc123",
                      html_url: "https://gist.github.com/tester/abc123", owner: {login: "tester"}})
@@ -563,7 +564,7 @@ if (!TEST_browser) {
         const search = await shared.promise;
         expect(search, "createGist's post-create reload target").to.include("manifestURL=");
       } finally {
-        nock.cleanAll();
+        removeScopes(github); // not nock.cleanAll(): other suites' stand-ins for remote hosts are nock scopes too
       }
       const manifest = postedBody.files[".manifest.yaml"].content;
       // the canonical form: the @context binds ShExMap's scope beside the core

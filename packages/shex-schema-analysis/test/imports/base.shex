@@ -1,0 +1,6 @@
+PREFIX : <http://a.example/>
+BASE <http://a.example/>
+
+# what the importing schema contradicts
+<A> { :q . ? ;
+      :p [1] }

@@ -90,7 +90,9 @@ YAML and JSON go through `readJson`:
    each `schema`/`data`/`queryMap` — and each document pair a scope's context
    defines, inside that scope — whose value resolves to a resource is renamed
    `...URL`; without a probe, the whitespace-or-bracket heuristic for schema
-   and data only.
+   and data only. A `queryMap` that is plainly a shape map (`_:b0@START`,
+   `:x@:S`; `looksLikeShapeMap`) is text and is never asked about, so a
+   manifest's inline maps don't each cost a 404.
 2. **`frameCheck`** says whether the plain reading is guaranteed to be the
    JSON-LD reading: only known top-level contexts and known scope bindings in
    `@context`, no keyword in an entry but a string `@id`, no IRI-shaped key
