@@ -10,14 +10,15 @@ editor the *semantic* half of ShEx tooling — the part a syntax grammar
 
 | Document | Provides |
 | --- | --- |
-| **ShExC** schema (`.shex`, `.shexc`) | diagnostics, hover, go-to-definition & find-references over shape labels, document outline, completion of shape labels and prefixes, semantic tokens (a shape's declaration vs. references to it) |
+| **ShExC** schema (`.shex`, `.shexc`) | diagnostics, [lint findings with quick fixes](#lint-quick-fixes-and-formatting), document formatting, hover, go-to-definition & find-references over shape labels, document outline, completion of shape labels and prefixes, semantic tokens (a shape's declaration vs. references to it) |
 | **ShExJ / ShExR / DCTAP** schema | diagnostics (the schema language is auto-detected) |
 | **Turtle / TriG** data (`.ttl`, `.trig`) | diagnostics, hover that expands a prefixed name to its IRI |
 | **ShapeMap** (`.smap`, `.shapemap`) | diagnostics |
 
 It also answers a `shex.validate` [workspace command](#validate-command) that
 tests nodes for conformance against a schema (ShExC, ShExJ, or ShExR) and data
-(Turtle or TriG).
+(Turtle or TriG), and a `shex.repair` [command](#repair-command) that loosens
+a schema until they conform.
 
 ## Run it
 
@@ -57,6 +58,66 @@ The reply is `{ "results": [ … ] }` — each result `"conformant"` or
 `"nonconformant"` (proof/errors under `"appinfo"`) — or `{ "errors": [ … ] }`.
 
 Framing this by hand means counting `Content-Length` bytes, so use the REPL.
+
+## Lint, quick fixes and formatting
+
+A ShExC schema is linted by [`@shexjs/schema-lint`](../shex-schema-lint#readme)
+as you type. Its findings arrive as diagnostics with `source: "shex-lint"` and
+the rule's id as `code` — `unsatisfiable`, `datatype-in-value-set`,
+`undefined-reference`, … — beside the parser's own. A syntax error is
+reported once, by the linter, because it comes with the fix.
+
+- **Quick fixes** (`textDocument/codeAction`, kind `quickfix`): each
+  finding's fixes, where the finding is. A fix that changes which data
+  conforms says so in its title — `write xsd:string (changes what conforms)`
+  — and is never `isPreferred`; one that doesn't (the missing `;`, an unused
+  `PREFIX`) is.
+- **Fix all** (kind `source.fixAll.shex`, only when asked for by kind, as
+  editors do on save): the fixes that change no data's conformance, and no
+  others.
+- **Formatting** (`textDocument/formatting`): the linter's formatter;
+  `tabSize` is the indent.
+- **Imports**: a schema's `IMPORT`s that are files or open documents are
+  read, and the diagnostics sent again with the rules that need every
+  declaration (`undefined-reference`) switched on.
+
+Settings come as `initializationOptions.lint`, and as the `shex.lint`
+section of `workspace/didChangeConfiguration`:
+
+| setting | default | |
+| --- | --- | --- |
+| `enable` | `true` | `false`: syntax errors only |
+| `rules` | `{}` | `{"unused-prefix": "off", "format": "warning"}`: a rule off, or at another severity |
+| `plugins` | `[]` | modules exporting `lintRules`, resolved from the workspace folders and then the server: `["@shexjs/schema-wikibase"]` |
+| `fetchImports` | `false` | also fetch `http(s)` imports |
+| `printWidth` | `80` | the formatter's line width |
+
+## Repair command
+
+Loosen a schema until nodes conform, by
+[`@shexjs/schema-repair`](../shex-schema-repair#readme):
+
+```
+command:   "shex.repair"
+arguments: [ schemaText, dataText, shapeMapText, base?, options? ]
+```
+
+The first four are `shex.validate`'s (the schema must be ShExC); `options`
+may give `tolerance`, `grow`, `tighten` and `tightenMin`. The reply is
+
+```
+{ "text": "…the schema, repaired…", "changed": true,
+  "applied": [ { "title": "make :age optional", "message": "1 of 2 nodes has no :age",
+                 "rule": "repair/cardinality", "round": 1, "line": 5,
+                 "evidence": { "failing": 1, "of": 2, "examples": [ … ] } } ],
+  "held": [ … ], "rejected": [ { "title": …, "reason": … } ], "unexplained": [ "…" ],
+  "before": [ { "node": …, "conformant": false } ], "after": [ … ] }
+```
+
+or `{ "errors": [ … ] }`. The lint plug-ins serve here too: their rules vet
+each round and their `repairIdioms` say what values have in common. Like the
+manifest commands it is not advertised in `executeCommandProvider`; a client
+sends it directly.
 
 ## Manifest commands
 

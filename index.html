@@ -303,6 +303,45 @@
         </div>
       </div>
 
+      <div class="card shex">
+        <h2>Schema analysis</h2>
+        <p>A plugin that asks about the schema rather than about data: which
+          shape expressions nothing can satisfy, which shapes one node can
+          satisfy together, data synthesized to conform to the shapes you
+          pick, the schema leaned down to them, and the property paths that
+          connect them. Pick shapes in its list, or with a dot in the
+          schema's gutter. What can't be satisfied is shown where it is
+          written, however it was written, down to one dead alternative of
+          an OR.</p>
+        <ul>
+          <li><span class="tag try">try</span><a href="packages/shex-webapp/doc/shex.html?plugin=..%2F..%2Fshex-schema-analysis%2Fdoc%2FShExAnalysisPlugin.js&amp;manifestURL=..%2F..%2Fshex-schema-analysis%2Fexamples%2Fmanifest.yaml&amp;screen=http%3A%2F%2Fshex.io%2Fextensions%2FSchemaAnalysis%2F">shapes to ask about, and an order that IMPORTs its parties</a></li>
+          <li><span class="tag doc">doc</span><a href="packages/shex-schema-analysis/README.md">@shexjs/schema-analysis</a> <span class="variant">— what each question answers, and how far to trust the answer</span></li>
+          <li><span class="tag spec">spec</span><a href="http://shex.io/extensions/SchemaAnalysis/">SchemaAnalysis</a> <span class="pending">(unpublished)</span> <span class="variant">— the questions and the terms of the answers, for other implementations to answer the same way</span></li>
+          <li><span class="tag size">size</span>40 KB</li>
+        </ul>
+      </div>
+
+      <div class="card shex">
+        <h2>Schema lint and repair</h2>
+        <p>Two plugins that work on the schema itself. <b>Lint</b> says what
+          in it is wrong or probably not meant &mdash; a datatype in a value
+          set, a shape named where a datatype goes, a <code>|</code> that
+          divides more than it looks to &mdash; and offers the edit that
+          fixes it, saying which fixes change what conforms. <b>Repair</b>
+          takes the data's side: the nodes in the shape map are reference
+          nodes, and the schema is changed until they conform, each change
+          listed with the nodes that called for it. A third, with no screen
+          of its own, gives both the rules and idioms of a Wikibase, for
+          entity schemas.</p>
+        <ul>
+          <li><span class="tag try">try</span><a href="packages/shex-webapp/doc/shex.html?plugin=..%2F..%2Fshex-schema-lint%2Fdoc%2FShExLintPlugin.js&amp;manifestURL=..%2F..%2Fshex-schema-lint%2Fexamples%2Fmanifest.yaml&amp;screen=http%3A%2F%2Fshex.io%2Fextensions%2FSchemaLint%2F">lint: a schema with things to fix</a></li>
+          <li><span class="tag try">try</span><a href="packages/shex-webapp/doc/shex.html?plugin=..%2F..%2Fshex-schema-repair%2Fdoc%2FShExRepairPlugin.js&amp;manifestURL=..%2F..%2Fshex-schema-repair%2Fexamples%2Fmanifest.yaml&amp;screen=http%3A%2F%2Fshex.io%2Fextensions%2FSchemaRepair%2F">repair: a schema written from one order, and four orders</a></li>
+          <li><span class="tag try">try</span><a href="packages/shex-webapp/doc/shex.html?plugin=..%2F..%2Fshex-schema-lint%2Fdoc%2FShExLintPlugin.js&amp;plugin=..%2F..%2Fshex-schema-repair%2Fdoc%2FShExRepairPlugin.js&amp;plugin=..%2F..%2Fshex-schema-wikibase%2Fdoc%2FShExWikibasePlugin.js&amp;manifestURL=..%2F..%2Fshex-schema-wikibase%2Fexamples%2Fmanifest.yaml&amp;screen=http%3A%2F%2Fshex.io%2Fextensions%2FSchemaLint%2F">both, with the Wikibase rules: a coin, as entity schemas are written</a></li>
+          <li><span class="tag doc">doc</span><a href="packages/shex-schema-lint/README.md">@shexjs/schema-lint</a>, <a href="packages/shex-schema-repair/README.md">@shexjs/schema-repair</a>, <a href="packages/shex-schema-wikibase/README.md">@shexjs/schema-wikibase</a> <span class="variant">— the rules, what a repair will and won't change, and the command lines</span></li>
+          <li><span class="tag size">size</span>79 KB, 28 KB, 15 KB</li>
+        </ul>
+      </div>
+
       <div class="card yours">
         <h2>Write your own</h2>
         <p>A plugin is one URL: a module that registers what it adds.

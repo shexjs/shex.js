@@ -337,8 +337,9 @@ exports.JisonLexer = JisonLexer;
 (__unused_webpack_module, exports) {
 
 "use strict";
+var __webpack_unused_export__;
 
-Object.defineProperty(exports, "__esModule", ({ value: true }));
+__webpack_unused_export__ = ({ value: true });
 exports.JisonParser = void 0;
 var JisonParser = /** @class */ (function () {
     function JisonParser(yy, lexer) {
@@ -7852,7 +7853,7 @@ __webpack_require__.d(__webpack_exports__, {
   StreamWriter: () => (/* reexport */ N3StreamWriter),
   Term: () => (/* reexport */ Term),
   Triple: () => (/* reexport */ Quad),
-  Util: () => (/* reexport */ src_N3Util_namespaceObject),
+  Util: () => (/* reexport */ N3Util_namespaceObject),
   Variable: () => (/* reexport */ Variable),
   Writer: () => (/* reexport */ N3Writer),
   "default": () => (/* binding */ src),
@@ -8165,7 +8166,7 @@ function map(fn, options) {
   validateInteger(highWaterMark, 'options.highWaterMark', 0)
   highWaterMark += concurrency
   return async function* map() {
-    const signal = (util_namespaceFn().AbortSignalAny)(
+    const signal = (util_namespaceFn()/* AbortSignalAny */.x4)(
       [options === null || options === undefined ? undefined : options.signal].filter(Boolean)
     )
     const stream = this
@@ -8849,21 +8850,6 @@ module.exports = {
 });
 
 // NAMESPACE OBJECT: ../neighborhood-sparql/node_modules/n3/src/N3Util.js
-var src_N3Util_namespaceObject = {};
-__webpack_require__.r(src_N3Util_namespaceObject);
-__webpack_require__.d(src_N3Util_namespaceObject, {
-  inDefaultGraph: () => (inDefaultGraph),
-  isBlankNode: () => (isBlankNode),
-  isDefaultGraph: () => (isDefaultGraph),
-  isLiteral: () => (isLiteral),
-  isNamedNode: () => (isNamedNode),
-  isQuad: () => (isQuad),
-  isVariable: () => (isVariable),
-  prefix: () => (prefix),
-  prefixes: () => (prefixes)
-});
-
-// NAMESPACE OBJECT (decoupled): ../neighborhood-sparql/node_modules/n3/src/N3Util.js
 var N3Util_namespaceObject = {};
 __webpack_require__.r(N3Util_namespaceObject);
 __webpack_require__.d(N3Util_namespaceObject, {
@@ -10048,7 +10034,7 @@ class Quad extends Term {
                       this._graph.equals(other.graph);
   }
 }
-
+;
 
 // ### Escapes the quotes within the given literal
 function escapeQuotes(id) {
@@ -14303,7 +14289,7 @@ module.exports.addAbortSignalNoValidate = function (signal, stream) {
   if (signal.aborted) {
     onAbort()
   } else {
-    addAbortListener = addAbortListener || (__webpack_require__(3503).addAbortListener)
+    addAbortListener = addAbortListener || (__webpack_require__(3503)/* .addAbortListener */ .gq)
     const disposable = addAbortListener(signal, onAbort)
     eos(stream, disposable[SymbolDispose])
   }
@@ -15533,7 +15519,7 @@ function eos(stream, options, callback) {
     if (options.signal.aborted) {
       process.nextTick(abort)
     } else {
-      addAbortListener = addAbortListener || (__webpack_require__(3503).addAbortListener)
+      addAbortListener = addAbortListener || (__webpack_require__(3503)/* .addAbortListener */ .gq)
       const disposable = addAbortListener(options.signal, abort)
       const originalCallback = callback
       callback = once((...args) => {
@@ -15560,7 +15546,7 @@ function eosWeb(stream, options, callback) {
     if (options.signal.aborted) {
       process.nextTick(abort)
     } else {
-      addAbortListener = addAbortListener || (__webpack_require__(3503).addAbortListener)
+      addAbortListener = addAbortListener || (__webpack_require__(3503)/* .addAbortListener */ .gq)
       const disposable = addAbortListener(options.signal, abort)
       const originalCallback = callback
       callback = once((...args) => {
@@ -16047,7 +16033,7 @@ function pipelineImpl(streams, callback, opts) {
   function abort() {
     finishImpl(new AbortError())
   }
-  addAbortListener = addAbortListener || (__webpack_require__(3503).addAbortListener)
+  addAbortListener = addAbortListener || (__webpack_require__(3503)/* .addAbortListener */ .gq)
   let disposable
   if (outerSignal) {
     disposable = addAbortListener(outerSignal, abort)
@@ -16388,7 +16374,7 @@ const { Stream, prependListener } = __webpack_require__(6788)
 const { Buffer } = __webpack_require__(1048)
 const { addAbortSignal } = __webpack_require__(8352)
 const eos = __webpack_require__(9907)
-let debug = (__webpack_require__(3503).debuglog)('stream', (fn) => {
+let debug = (__webpack_require__(3503)/* .debuglog */ .k2)('stream', (fn) => {
   debug = fn
 })
 const BufferList = __webpack_require__(3908)
@@ -19058,7 +19044,7 @@ const {
   codes: { ERR_SOCKET_BAD_PORT, ERR_INVALID_ARG_TYPE, ERR_INVALID_ARG_VALUE, ERR_OUT_OF_RANGE, ERR_UNKNOWN_SIGNAL }
 } = __webpack_require__(6760)
 const { normalizeEncoding } = __webpack_require__(3503)
-const { isAsyncFunction, isArrayBufferView } = (__webpack_require__(3503).types)
+const { isAsyncFunction, isArrayBufferView } = (__webpack_require__(3503)/* .types */ .gK)
 const signals = {}
 
 /**
@@ -20003,9 +19989,9 @@ module.exports = {
     return Object.setPrototypeOf(target, proto)
   },
   Promise,
-  PromisePrototypeCatch(self, fn) {
+  ...void (function (self, fn) {
     return self.catch(fn)
-  },
+  }),
   PromisePrototypeThen(self, thenFn, catchFn) {
     return self.then(thenFn, catchFn)
   },
@@ -20016,9 +20002,9 @@ module.exports = {
     return Promise.resolve(val)
   },
   ReflectApply: Reflect.apply,
-  RegExpPrototypeTest(self, value) {
+  ...void (function (self, value) {
     return self.test(value)
-  },
+  }),
   SafeSet: Set,
   String,
   StringPrototypeSlice(self, start, end) {
@@ -20089,7 +20075,7 @@ const validateFunction = (value, name) => {
   }
 }
 module.exports = {
-  AggregateError,
+  ...void (AggregateError),
   kEmptyObject: Object.freeze({}),
   once(callback) {
     let called = false
@@ -20126,12 +20112,12 @@ module.exports = {
       })
     })
   },
-  debuglog() {
+  k2() {
     return function () {}
   },
-  format,
+  ...void (format),
   inspect,
-  types: {
+  gK: {
     isAsyncFunction(fn) {
       return fn instanceof AsyncFunction
     },
@@ -20139,11 +20125,11 @@ module.exports = {
       return ArrayBuffer.isView(arr)
     }
   },
-  isBlob,
+  ...void (isBlob),
   deprecate(fn, message) {
     return fn
   },
-  addAbortListener:
+  gq:
     (__webpack_require__(46).addAbortListener) ||
     function addAbortListener(signal, listener) {
       if (signal === undefined) {
@@ -20174,7 +20160,7 @@ module.exports = {
         }
       }
     },
-  AbortSignalAny:
+  x4:
     AbortSignal.any ||
     function AbortSignalAny(signals) {
       // Fast path if there is only one signal.
@@ -22292,7 +22278,7 @@ __webpack_require__.d(__webpack_exports__, {
   StreamWriter: () => (/* reexport */ N3StreamWriter),
   Term: () => (/* reexport */ Term),
   Triple: () => (/* reexport */ Quad),
-  Util: () => (/* reexport */ src_N3Util_namespaceObject),
+  Util: () => (/* reexport */ N3Util_namespaceObject),
   Variable: () => (/* reexport */ Variable),
   Writer: () => (/* reexport */ N3Writer),
   "default": () => (/* binding */ src),
@@ -22605,7 +22591,7 @@ function map(fn, options) {
   validateInteger(highWaterMark, 'options.highWaterMark', 0)
   highWaterMark += concurrency
   return async function* map() {
-    const signal = (util_namespaceFn().AbortSignalAny)(
+    const signal = (util_namespaceFn()/* AbortSignalAny */.x4)(
       [options === null || options === undefined ? undefined : options.signal].filter(Boolean)
     )
     const stream = this
@@ -23289,21 +23275,6 @@ module.exports = {
 });
 
 // NAMESPACE OBJECT: ../neighborhood-wikibase/node_modules/n3/src/N3Util.js
-var src_N3Util_namespaceObject = {};
-__webpack_require__.r(src_N3Util_namespaceObject);
-__webpack_require__.d(src_N3Util_namespaceObject, {
-  inDefaultGraph: () => (inDefaultGraph),
-  isBlankNode: () => (isBlankNode),
-  isDefaultGraph: () => (isDefaultGraph),
-  isLiteral: () => (isLiteral),
-  isNamedNode: () => (isNamedNode),
-  isQuad: () => (isQuad),
-  isVariable: () => (isVariable),
-  prefix: () => (prefix),
-  prefixes: () => (prefixes)
-});
-
-// NAMESPACE OBJECT (decoupled): ../neighborhood-wikibase/node_modules/n3/src/N3Util.js
 var N3Util_namespaceObject = {};
 __webpack_require__.r(N3Util_namespaceObject);
 __webpack_require__.d(N3Util_namespaceObject, {
@@ -24488,7 +24459,7 @@ class Quad extends Term {
                       this._graph.equals(other.graph);
   }
 }
-
+;
 
 // ### Escapes the quotes within the given literal
 function escapeQuotes(id) {
@@ -28743,7 +28714,7 @@ module.exports.addAbortSignalNoValidate = function (signal, stream) {
   if (signal.aborted) {
     onAbort()
   } else {
-    addAbortListener = addAbortListener || (__webpack_require__(4155).addAbortListener)
+    addAbortListener = addAbortListener || (__webpack_require__(4155)/* .addAbortListener */ .gq)
     const disposable = addAbortListener(signal, onAbort)
     eos(stream, disposable[SymbolDispose])
   }
@@ -29973,7 +29944,7 @@ function eos(stream, options, callback) {
     if (options.signal.aborted) {
       process.nextTick(abort)
     } else {
-      addAbortListener = addAbortListener || (__webpack_require__(4155).addAbortListener)
+      addAbortListener = addAbortListener || (__webpack_require__(4155)/* .addAbortListener */ .gq)
       const disposable = addAbortListener(options.signal, abort)
       const originalCallback = callback
       callback = once((...args) => {
@@ -30000,7 +29971,7 @@ function eosWeb(stream, options, callback) {
     if (options.signal.aborted) {
       process.nextTick(abort)
     } else {
-      addAbortListener = addAbortListener || (__webpack_require__(4155).addAbortListener)
+      addAbortListener = addAbortListener || (__webpack_require__(4155)/* .addAbortListener */ .gq)
       const disposable = addAbortListener(options.signal, abort)
       const originalCallback = callback
       callback = once((...args) => {
@@ -30487,7 +30458,7 @@ function pipelineImpl(streams, callback, opts) {
   function abort() {
     finishImpl(new AbortError())
   }
-  addAbortListener = addAbortListener || (__webpack_require__(4155).addAbortListener)
+  addAbortListener = addAbortListener || (__webpack_require__(4155)/* .addAbortListener */ .gq)
   let disposable
   if (outerSignal) {
     disposable = addAbortListener(outerSignal, abort)
@@ -30828,7 +30799,7 @@ const { Stream, prependListener } = __webpack_require__(6408)
 const { Buffer } = __webpack_require__(1048)
 const { addAbortSignal } = __webpack_require__(8068)
 const eos = __webpack_require__(3575)
-let debug = (__webpack_require__(4155).debuglog)('stream', (fn) => {
+let debug = (__webpack_require__(4155)/* .debuglog */ .k2)('stream', (fn) => {
   debug = fn
 })
 const BufferList = __webpack_require__(4224)
@@ -33498,7 +33469,7 @@ const {
   codes: { ERR_SOCKET_BAD_PORT, ERR_INVALID_ARG_TYPE, ERR_INVALID_ARG_VALUE, ERR_OUT_OF_RANGE, ERR_UNKNOWN_SIGNAL }
 } = __webpack_require__(9228)
 const { normalizeEncoding } = __webpack_require__(4155)
-const { isAsyncFunction, isArrayBufferView } = (__webpack_require__(4155).types)
+const { isAsyncFunction, isArrayBufferView } = (__webpack_require__(4155)/* .types */ .gK)
 const signals = {}
 
 /**
@@ -34443,9 +34414,9 @@ module.exports = {
     return Object.setPrototypeOf(target, proto)
   },
   Promise,
-  PromisePrototypeCatch(self, fn) {
+  ...void (function (self, fn) {
     return self.catch(fn)
-  },
+  }),
   PromisePrototypeThen(self, thenFn, catchFn) {
     return self.then(thenFn, catchFn)
   },
@@ -34456,9 +34427,9 @@ module.exports = {
     return Promise.resolve(val)
   },
   ReflectApply: Reflect.apply,
-  RegExpPrototypeTest(self, value) {
+  ...void (function (self, value) {
     return self.test(value)
-  },
+  }),
   SafeSet: Set,
   String,
   StringPrototypeSlice(self, start, end) {
@@ -34529,7 +34500,7 @@ const validateFunction = (value, name) => {
   }
 }
 module.exports = {
-  AggregateError,
+  ...void (AggregateError),
   kEmptyObject: Object.freeze({}),
   once(callback) {
     let called = false
@@ -34566,12 +34537,12 @@ module.exports = {
       })
     })
   },
-  debuglog() {
+  k2() {
     return function () {}
   },
-  format,
+  ...void (format),
   inspect,
-  types: {
+  gK: {
     isAsyncFunction(fn) {
       return fn instanceof AsyncFunction
     },
@@ -34579,11 +34550,11 @@ module.exports = {
       return ArrayBuffer.isView(arr)
     }
   },
-  isBlob,
+  ...void (isBlob),
   deprecate(fn, message) {
     return fn
   },
-  addAbortListener:
+  gq:
     (__webpack_require__(46).addAbortListener) ||
     function addAbortListener(signal, listener) {
       if (signal === undefined) {
@@ -34614,7 +34585,7 @@ module.exports = {
         }
       }
     },
-  AbortSignalAny:
+  x4:
     AbortSignal.any ||
     function AbortSignalAny(signals) {
       // Fast path if there is only one signal.
@@ -36097,6 +36068,19 @@ function makeResultPane(text, language = "json", opts = {}) {
     const clampRange = (r) => !!r && r.from >= 0 && r.to <= view.state.doc.length && r.to > r.from;
     return {
         dom: view.dom,
+        setText(text) {
+            const was = view.state.doc.toString();
+            if (was === text)
+                return;
+            let from = 0;
+            const most = Math.min(was.length, text.length);
+            while (from < most && was.charCodeAt(from) === text.charCodeAt(from))
+                ++from;
+            let tail = 0;
+            while (tail < most - from && was.charCodeAt(was.length - 1 - tail) === text.charCodeAt(text.length - 1 - tail))
+                ++tail;
+            view.dispatch({ changes: { from, to: was.length - tail, insert: text.slice(from, text.length - tail) } });
+        },
         requestMeasure() { view.requestMeasure(); },
         scrollTo(pos) {
             const at = Math.max(0, Math.min(pos, view.state.doc.length));
@@ -36109,8 +36093,10 @@ function makeResultPane(text, language = "json", opts = {}) {
             const decos = [].concat(...inRange.map(r => textRanges(view, r)))
                 .map((r) => view_1.Decoration.mark({ class: cls }).range(r.from, r.to));
             view.dispatch({ effects: setHighlightsEffect.of(view_1.Decoration.set(decos, true)) });
+            // the first range, and across as well as down: as much of it as the
+            // pane is wide enough for, from where it starts
             if (inRange.length && opts.scroll !== false)
-                view.dispatch({ effects: view_1.EditorView.scrollIntoView(inRange[0].from, { y: "center" }) });
+                view.dispatch({ effects: view_1.EditorView.scrollIntoView(state_1.EditorSelection.range(inRange[0].to, inRange[0].from), { y: "center", x: "nearest", xMargin: 24 }) });
         },
         clearHighlights() {
             view.dispatch({ effects: setHighlightsEffect.of(view_1.Decoration.none) });
@@ -38311,7 +38297,7 @@ __webpack_require__.d(__webpack_exports__, {
   StreamWriter: () => (/* reexport */ N3StreamWriter),
   Term: () => (/* reexport */ Term),
   Triple: () => (/* reexport */ Quad),
-  Util: () => (/* reexport */ src_N3Util_namespaceObject),
+  Util: () => (/* reexport */ N3Util_namespaceObject),
   Variable: () => (/* reexport */ Variable),
   Writer: () => (/* reexport */ N3Writer),
   "default": () => (/* binding */ src),
@@ -38624,7 +38610,7 @@ function map(fn, options) {
   validateInteger(highWaterMark, 'options.highWaterMark', 0)
   highWaterMark += concurrency
   return async function* map() {
-    const signal = (util_namespaceFn().AbortSignalAny)(
+    const signal = (util_namespaceFn()/* AbortSignalAny */.x4)(
       [options === null || options === undefined ? undefined : options.signal].filter(Boolean)
     )
     const stream = this
@@ -39308,21 +39294,6 @@ module.exports = {
 });
 
 // NAMESPACE OBJECT: ../shex-editor-services/node_modules/n3/src/N3Util.js
-var src_N3Util_namespaceObject = {};
-__webpack_require__.r(src_N3Util_namespaceObject);
-__webpack_require__.d(src_N3Util_namespaceObject, {
-  inDefaultGraph: () => (inDefaultGraph),
-  isBlankNode: () => (isBlankNode),
-  isDefaultGraph: () => (isDefaultGraph),
-  isLiteral: () => (isLiteral),
-  isNamedNode: () => (isNamedNode),
-  isQuad: () => (isQuad),
-  isVariable: () => (isVariable),
-  prefix: () => (prefix),
-  prefixes: () => (prefixes)
-});
-
-// NAMESPACE OBJECT (decoupled): ../shex-editor-services/node_modules/n3/src/N3Util.js
 var N3Util_namespaceObject = {};
 __webpack_require__.r(N3Util_namespaceObject);
 __webpack_require__.d(N3Util_namespaceObject, {
@@ -40507,7 +40478,7 @@ class Quad extends Term {
                       this._graph.equals(other.graph);
   }
 }
-
+;
 
 // ### Escapes the quotes within the given literal
 function escapeQuotes(id) {
@@ -44762,7 +44733,7 @@ module.exports.addAbortSignalNoValidate = function (signal, stream) {
   if (signal.aborted) {
     onAbort()
   } else {
-    addAbortListener = addAbortListener || (__webpack_require__(5356).addAbortListener)
+    addAbortListener = addAbortListener || (__webpack_require__(5356)/* .addAbortListener */ .gq)
     const disposable = addAbortListener(signal, onAbort)
     eos(stream, disposable[SymbolDispose])
   }
@@ -45992,7 +45963,7 @@ function eos(stream, options, callback) {
     if (options.signal.aborted) {
       process.nextTick(abort)
     } else {
-      addAbortListener = addAbortListener || (__webpack_require__(5356).addAbortListener)
+      addAbortListener = addAbortListener || (__webpack_require__(5356)/* .addAbortListener */ .gq)
       const disposable = addAbortListener(options.signal, abort)
       const originalCallback = callback
       callback = once((...args) => {
@@ -46019,7 +45990,7 @@ function eosWeb(stream, options, callback) {
     if (options.signal.aborted) {
       process.nextTick(abort)
     } else {
-      addAbortListener = addAbortListener || (__webpack_require__(5356).addAbortListener)
+      addAbortListener = addAbortListener || (__webpack_require__(5356)/* .addAbortListener */ .gq)
       const disposable = addAbortListener(options.signal, abort)
       const originalCallback = callback
       callback = once((...args) => {
@@ -46506,7 +46477,7 @@ function pipelineImpl(streams, callback, opts) {
   function abort() {
     finishImpl(new AbortError())
   }
-  addAbortListener = addAbortListener || (__webpack_require__(5356).addAbortListener)
+  addAbortListener = addAbortListener || (__webpack_require__(5356)/* .addAbortListener */ .gq)
   let disposable
   if (outerSignal) {
     disposable = addAbortListener(outerSignal, abort)
@@ -46847,7 +46818,7 @@ const { Stream, prependListener } = __webpack_require__(151)
 const { Buffer } = __webpack_require__(1048)
 const { addAbortSignal } = __webpack_require__(8855)
 const eos = __webpack_require__(4322)
-let debug = (__webpack_require__(5356).debuglog)('stream', (fn) => {
+let debug = (__webpack_require__(5356)/* .debuglog */ .k2)('stream', (fn) => {
   debug = fn
 })
 const BufferList = __webpack_require__(149)
@@ -49517,7 +49488,7 @@ const {
   codes: { ERR_SOCKET_BAD_PORT, ERR_INVALID_ARG_TYPE, ERR_INVALID_ARG_VALUE, ERR_OUT_OF_RANGE, ERR_UNKNOWN_SIGNAL }
 } = __webpack_require__(3895)
 const { normalizeEncoding } = __webpack_require__(5356)
-const { isAsyncFunction, isArrayBufferView } = (__webpack_require__(5356).types)
+const { isAsyncFunction, isArrayBufferView } = (__webpack_require__(5356)/* .types */ .gK)
 const signals = {}
 
 /**
@@ -50462,9 +50433,9 @@ module.exports = {
     return Object.setPrototypeOf(target, proto)
   },
   Promise,
-  PromisePrototypeCatch(self, fn) {
+  ...void (function (self, fn) {
     return self.catch(fn)
-  },
+  }),
   PromisePrototypeThen(self, thenFn, catchFn) {
     return self.then(thenFn, catchFn)
   },
@@ -50475,9 +50446,9 @@ module.exports = {
     return Promise.resolve(val)
   },
   ReflectApply: Reflect.apply,
-  RegExpPrototypeTest(self, value) {
+  ...void (function (self, value) {
     return self.test(value)
-  },
+  }),
   SafeSet: Set,
   String,
   StringPrototypeSlice(self, start, end) {
@@ -50548,7 +50519,7 @@ const validateFunction = (value, name) => {
   }
 }
 module.exports = {
-  AggregateError,
+  ...void (AggregateError),
   kEmptyObject: Object.freeze({}),
   once(callback) {
     let called = false
@@ -50585,12 +50556,12 @@ module.exports = {
       })
     })
   },
-  debuglog() {
+  k2() {
     return function () {}
   },
-  format,
+  ...void (format),
   inspect,
-  types: {
+  gK: {
     isAsyncFunction(fn) {
       return fn instanceof AsyncFunction
     },
@@ -50598,11 +50569,11 @@ module.exports = {
       return ArrayBuffer.isView(arr)
     }
   },
-  isBlob,
+  ...void (isBlob),
   deprecate(fn, message) {
     return fn
   },
-  addAbortListener:
+  gq:
     (__webpack_require__(46).addAbortListener) ||
     function addAbortListener(signal, listener) {
       if (signal === undefined) {
@@ -50633,7 +50604,7 @@ module.exports = {
         }
       }
     },
-  AbortSignalAny:
+  x4:
     AbortSignal.any ||
     function AbortSignalAny(signals) {
       // Fast path if there is only one signal.
@@ -51561,7 +51532,10 @@ module.exports = ShExLoaderCjsModule;
  * (`representations`: as written, then .shex, .json, .ttl).  That goes for an
  * entry's schema, data and queryMap, and for each pair a known scope's
  * context defines (ShExReduce's overlay, ShExMap's outputSchema) inside
- * that scope.  Without a probe, a schema or data value with whitespace or
+ * that scope.  A queryMap that is plainly a shape map (`_:b0@START`,
+ * `:x@:S`: `looksLikeShapeMap`) is text without asking, so that reading a
+ * manifest doesn't cost a 404 for each.
+ * Without a probe, a schema or data value with whitespace or
  * an angle bracket is text and anything else a reference -- the heuristic
  * validate used -- and the rest are left alone, since `:x@:S` has neither.
  */
@@ -51583,6 +51557,7 @@ exports.parmsNamespace = parmsNamespace;
 exports.canonicalize = canonicalize;
 exports.upgrade = upgrade;
 exports.documentPairs = documentPairs;
+exports.looksLikeShapeMap = looksLikeShapeMap;
 exports.frameCheck = frameCheck;
 exports.entriesFromJson = entriesFromJson;
 exports.vocabularyOf = vocabularyOf;
@@ -51986,6 +51961,20 @@ function scopeDocuments(context, base) {
     }
     return out;
 }
+/** Is this, written without whitespace or angle brackets, a shape map and
+ * not the name of a file of one?  Each association is a node -- a blank
+ * node, a prefixed name or a literal -- then `@`, then START, a blank node
+ * or a prefixed name.  A prefixed name has no unescaped `/`, which is what
+ * keeps a reference with an `@` in it (`https://cdn.example/pkg@1.2/q.smap`,
+ * `../node_modules/@shexjs/x/q.json`) a reference. */
+const SM_PNAME = "(?:[A-Za-z][\\w.-]*)?:[^\\s/@,<>\"]*";
+const SM_BNODE = "_:[^\\s/@,<>\"]+";
+const SM_LITERAL = `"[^"]*"(?:\\^\\^${SM_PNAME}|@[A-Za-z]+(?:-[A-Za-z0-9]+)*)?|[+-]?[0-9][0-9.eE+-]*|true|false`;
+const SM_ASSOCIATION = `(?:${SM_BNODE}|${SM_PNAME}|${SM_LITERAL})@(?:START|${SM_BNODE}|${SM_PNAME})`;
+const SHAPE_MAP = new RegExp(`^${SM_ASSOCIATION}(?:,${SM_ASSOCIATION})*$`);
+function looksLikeShapeMap(text) {
+    return SHAPE_MAP.test(text);
+}
 /** x -> xURL (see the file comment) for the `candidates` of one mapping,
  * an entry or a scope: with a probe each value that could be a reference
  * is asked; without one, the heuristic */
@@ -51996,6 +51985,8 @@ async function settleReferences(entry, candidates, options) {
         const values = asArray(entry[x]);
         if (!values.every(v => typeof v === "string" && v.length > 0 && !/[\s<>]/.test(v)))
             continue;
+        if (x === "queryMap" && values.every(looksLikeShapeMap))
+            continue; // a shape map, which nobody need be asked about
         let isReference = true;
         if (options.probe) {
             // a schema without an extension is asked for in each of its representations
@@ -56587,6 +56578,7 @@ case 1:
           shexj._sourceMap = yy._sourceMap;
           shexj._locations = yy.locations;
           shexj._exprLocations = yy._exprLocations;
+          shexj._shapeExprLocations = yy._shapeExprLocations;
         }
         return shexj;
       
@@ -56663,7 +56655,7 @@ break;
 case 35:
 
         if ($$[$0-2])
-          $$[$0-1] = { type: "ShapeNot", "shapeExpr": nonest($$[$0-1]) };	// t: 1NOTNOTIRI
+          $$[$0-1] = yy.addShapeExprLocation({ type: "ShapeNot", "shapeExpr": nonest($$[$0-1]) }, _$[$0-2], _$[$0-1]);	// t: 1NOTNOTIRI
         if ($$[$0]) { // If there were disjuncts or conjuncts,
           //           shapeOr will have $$[$0].set needsAtom.
           //           Prepend $$[$0].needsAtom with $$[$0-1].
@@ -56678,7 +56670,7 @@ case 35:
             $$[$0].needsAtom.unshift(nonest($$[$0-1])); // t: focusbnode0ORfocusPattern0
           }
           delete $$[$0].needsAtom;
-          this.$ = $$[$0];	// t: 1NOT_literalANDvs_
+          this.$ = yy.addShapeExprLocation($$[$0], $$[$0-2] ? _$[$0-2] : _$[$0-1], this._$);	// t: 1NOT_literalANDvs_
         } else {
           this.$ = $$[$0-1];	// t: 0
         }
@@ -56686,14 +56678,14 @@ case 35:
 break;
 case 36:
 
-        $$[$0-1] = { type: "ShapeNot", "shapeExpr": nonest($$[$0-1]) }	// t: focusNOTRefOR1dot !!! opt
+        $$[$0-1] = yy.addShapeExprLocation({ type: "ShapeNot", "shapeExpr": nonest($$[$0-1]) }, _$[$0-2], _$[$0-1])	// t: focusNOTRefOR1dot !!! opt
         if ($$[$0]) { // If there were disjuncts,
           //           shapeOr will have $$[$0].set needsAtom.
           //           Prepend $$[$0].needsAtom with $$[$0-1].
           //           Note that $$[$0] may be a ShapeOr or a ShapeAnd.
           $$[$0].needsAtom.unshift(nonest($$[$0-1]));
           delete $$[$0].needsAtom;
-          this.$ = $$[$0];	// t: focusNOTRefOR1dot
+          this.$ = yy.addShapeExprLocation($$[$0], _$[$0-2], this._$);	// t: focusNOTRefOR1dot
         } else {
           this.$ = $$[$0-1];	// t: TwoNegation
         }
@@ -56703,7 +56695,7 @@ case 37:
 
         $$[$0].needsAtom.unshift(nonest($$[$0-1]));
         delete $$[$0].needsAtom;
-        this.$ = $$[$0]; // { type: "ShapeOr", "shapeExprs": [$$[$0-1]].concat($$[$0]) };
+        this.$ = yy.addShapeExprLocation($$[$0], _$[$0-1], this._$); // { type: "ShapeOr", "shapeExprs": [$$[$0-1]].concat($$[$0]) };
       
 break;
 case 38:
@@ -56755,7 +56747,7 @@ case 50: case 57:
 this.$ = $$[$0-1].concat($$[$0]) // t: focusbnode0ORfocusPattern0;
 break;
 case 51:
-this.$ = shapeJunction("ShapeOr", $$[$0-1], $$[$0]) // t: 1dot;
+this.$ = yy.addShapeExprLocation(shapeJunction("ShapeOr", $$[$0-1], $$[$0]), _$[$0-1], this._$) // t: 1dot;
 break;
 case 52:
 this.$ = $$[$0] // t: 1dotRefOR3;
@@ -56767,13 +56759,13 @@ case 54:
 this.$ = $$[$0-1].concat($$[$0]) // t: 1dotRefOR3;
 break;
 case 55:
-this.$ = shapeJunction("ShapeAnd", $$[$0-1], $$[$0])	// t: focusbnode0ORfocusPattern0;
+this.$ = yy.addShapeExprLocation(shapeJunction("ShapeAnd", $$[$0-1], $$[$0]), _$[$0-1], this._$)	// t: focusbnode0ORfocusPattern0;
 break;
 case 56:
 this.$ = [] // t: 1val1vExprRefOR3;
 break;
 case 58:
-this.$ = shapeJunction("ShapeAnd", $$[$0-1], $$[$0])	// t: 1iriRef1;
+this.$ = yy.addShapeExprLocation(shapeJunction("ShapeAnd", $$[$0-1], $$[$0]), _$[$0-1], this._$)	// t: 1iriRef1;
 break;
 case 59:
 this.$ = $$[$0] // t: 1iriRef1;
@@ -56782,7 +56774,7 @@ case 61:
 this.$ = $$[$0-1].concat($$[$0]) // t: 1iriRef1;
 break;
 case 62:
-this.$ = $$[$0-1] ? { type: "ShapeNot", "shapeExpr": nonest($$[$0]) } : $$[$0] // t: 1val1vExprRefAND3 : OneNegation;
+this.$ = $$[$0-1] ? yy.addShapeExprLocation({ type: "ShapeNot", "shapeExpr": nonest($$[$0]) }, _$[$0-1], this._$) : $$[$0] // t: 1val1vExprRefAND3 : OneNegation;
 break;
 case 63:
 this.$ = false // t: 0;
@@ -56791,13 +56783,13 @@ case 64:
 this.$ = true // t: 1NOTIRI;
 break;
 case 65:
-this.$ = $$[$0-1] ? { type: "ShapeNot", "shapeExpr": nonest($$[$0]) } /* t: 1NOTNOTdot, 1NOTNOTIRI, 1NOTNOTvs */ : $$[$0] // t: 1NOTIRI : 1dot;
+this.$ = $$[$0-1] ? yy.addShapeExprLocation({ type: "ShapeNot", "shapeExpr": nonest($$[$0]) }, _$[$0-1], this._$) /* t: 1NOTNOTdot, 1NOTNOTIRI, 1NOTNOTvs */ : $$[$0] // t: 1NOTIRI : 1dot;
 break;
 case 66:
-this.$ = $$[$0] ? { type: "ShapeAnd", shapeExprs: [ extend({ type: "NodeConstraint" }, $$[$0-1]), $$[$0] ] } : $$[$0-1] // t: focusbnode0ORfocusPattern0 : focusvsANDIRI;
+this.$ = $$[$0] ? yy.addShapeExprLocation({ type: "ShapeAnd", shapeExprs: [ yy.sameShapeExprLocation(extend({ type: "NodeConstraint" }, $$[$0-1]), $$[$0-1]), $$[$0] ] }, _$[$0-1], this._$) : $$[$0-1] // t: focusbnode0ORfocusPattern0 : focusvsANDIRI;
 break;
 case 68:
-this.$ = $$[$0] ? shapeJunction("ShapeAnd", $$[$0-1], [$$[$0]]) /* t: 1dotRef1 */ : $$[$0-1] // t: @@ : 1val1vExprRefAND3;
+this.$ = $$[$0] ? yy.addShapeExprLocation(shapeJunction("ShapeAnd", $$[$0-1], [$$[$0]]), _$[$0-1], this._$) /* t: 1dotRef1 */ : $$[$0-1] // t: @@ : 1val1vExprRefAND3;
 break;
 case 69: case 78:
 this.$ = Object.assign($$[$0-1], {nested: true}) // t: NOT1dotOR2dotX3;
@@ -56806,16 +56798,16 @@ case 70:
 this.$ = yy.EmptyShape // t: @@;
 break;
 case 75:
-this.$ = $$[$0] ? { type: "ShapeAnd", shapeExprs: [ extend({ type: "NodeConstraint" }, $$[$0-1]), $$[$0] ] } : $$[$0-1] // t: 0focusIRI : 1NOTNOTIRI;
+this.$ = $$[$0] ? yy.addShapeExprLocation({ type: "ShapeAnd", shapeExprs: [ yy.sameShapeExprLocation(extend({ type: "NodeConstraint" }, $$[$0-1]), $$[$0-1]), $$[$0] ] }, _$[$0-1], this._$) : $$[$0-1] // t: 0focusIRI : 1NOTNOTIRI;
 break;
 case 77:
-this.$ = $$[$0] ? shapeJunction("ShapeAnd", $$[$0-1], [$$[$0]]) : $$[$0-1]	 // t: @@ : 0 // 1dotRef1 -- use _QnonLitNodeConstraint_E_Opt like below?;
+this.$ = $$[$0] ? yy.addShapeExprLocation(shapeJunction("ShapeAnd", $$[$0-1], [$$[$0]]), _$[$0-1], this._$) : $$[$0-1]	 // t: @@ : 0 // 1dotRef1 -- use _QnonLitNodeConstraint_E_Opt like below?;
 break;
 case 79:
 this.$ = yy.EmptyShape // t: 1NOTNOTdot;
 break;
 case 80:
-this.$ = $$[$0] ? { type: "ShapeAnd", shapeExprs: [ extend({ type: "NodeConstraint" }, $$[$0-1]), $$[$0] ] } : $$[$0-1] // t: 1iriRef1 : 1iri;
+this.$ = $$[$0] ? yy.addShapeExprLocation({ type: "ShapeAnd", shapeExprs: [ yy.sameShapeExprLocation(extend({ type: "NodeConstraint" }, $$[$0-1]), $$[$0-1]), $$[$0] ] }, _$[$0-1], this._$) : $$[$0-1] // t: 1iriRef1 : 1iri;
 break;
 case 82:
 this.$ = $$[$0] ? { type: "ShapeAnd", shapeExprs: [ extend({ type: "NodeConstraint" }, $$[$0-1]), $$[$0] ] } : $$[$0-1] // t: @@ : 1dotRef1;
@@ -56863,7 +56855,7 @@ case 99:
       
 break;
 case 100:
-this.$ = extend({ type: "NodeConstraint", nodeKind: "literal" }, $$[$0]) // t: 1literal;
+this.$ = yy.addShapeExprLocation(extend({ type: "NodeConstraint", nodeKind: "literal" }, $$[$0]), _$[$0-1], this._$) // t: 1literal;
 break;
 case 101:
 
@@ -56872,14 +56864,14 @@ case 101:
             if (facet in $$[$0]) // 1unknowndatatypeMaxInclusive
               yy.error(new Error("Parse error: facet " + facet + " not allowed for unknown datatype " + $$[$0-1]));
           });
-        this.$ = extend({ type: "NodeConstraint", datatype: $$[$0-1] }, $$[$0]) // t: 1datatype
+        this.$ = yy.addShapeExprLocation(extend({ type: "NodeConstraint", datatype: $$[$0-1] }, $$[$0]), _$[$0-1], this._$) // t: 1datatype
       
 break;
 case 102:
-this.$ = { type: "NodeConstraint", values: $$[$0-1] } // t: 1val1IRIREF;
+this.$ = yy.addShapeExprLocation({ type: "NodeConstraint", values: $$[$0-1] }, _$[$0-1], this._$) // t: 1val1IRIREF;
 break;
 case 103:
-this.$ = extend({ type: "NodeConstraint"}, $$[$0]) // @@;
+this.$ = yy.addShapeExprLocation(extend({ type: "NodeConstraint"}, $$[$0]), _$[$0], this._$) // @@;
 break;
 case 104:
 this.$ = {} // t: 1literal;
@@ -56901,10 +56893,10 @@ case 107:
       
 break;
 case 108:
-this.$ = extend({ type: "NodeConstraint" }, $$[$0-1], $$[$0] ? $$[$0] : {}) // t: 1iriPattern;
+this.$ = yy.addShapeExprLocation(extend({ type: "NodeConstraint" }, $$[$0-1], $$[$0] ? $$[$0] : {}), _$[$0-1], this._$) // t: 1iriPattern;
 break;
 case 109:
-this.$ = extend({ type: "NodeConstraint" }, $$[$0]) // t: 1Length;
+this.$ = yy.addShapeExprLocation(extend({ type: "NodeConstraint" }, $$[$0]), _$[$0], this._$) // t: 1Length;
 break;
 case 110:
 this.$ = {} // 1iri;
@@ -56986,7 +56978,7 @@ this.$ = "fractiondigits" // t: 1literalFractiondigits;
 break;
 case 136:
  // t: 1dotExtend3
-        this.$ = $$[$0-2] === yy.EmptyShape ? { type: "Shape" } : $$[$0-2]; // t: @@ : 1dot
+        this.$ = $$[$0-2] === yy.EmptyShape ? yy.addShapeExprLocation({ type: "Shape" }, _$[$0-2], _$[$0-2]) : $$[$0-2]; // t: @@ : 1dot
         if ($$[$0-1].length) { this.$.annotations = $$[$0-1]; } // t: 1dotShapeAnnotIRIREF : 0
         if ($$[$0]) { this.$.semActs = $$[$0].semActs; } // t: 1dotShapeCode1 : 0
       
@@ -56996,7 +56988,7 @@ case 137:
         const exprObj = $$[$0-1] ? { expression: $$[$0-1] } : yy.EmptyObject; // t: 1dot : 1focusMissingRefdot
         this.$ = (exprObj === yy.EmptyObject && $$[$0-3] === yy.EmptyObject)
 	  ? yy.EmptyShape
-	  : extend({ type: "Shape" }, exprObj, $$[$0-3]); // t: @@ : 1dot
+	  : yy.addShapeExprLocation(extend({ type: "Shape" }, exprObj, $$[$0-3]), $$[$0-3] === yy.EmptyObject ? _$[$0-2] : _$[$0-3], _$[$0]); // t: @@ : 1dot
       
 break;
 case 138:
@@ -57622,6 +57614,7 @@ class ShExCParserState {
         this._imports = null;
         this._sourceMap = null;
         this._exprLocations = null;
+        this._shapeExprLocations = null;
         this.shapes = null;
         this.productions = null;
         this.start = null;
@@ -57633,7 +57626,7 @@ class ShExCParserState {
         this.options = {};
     }
     reset() {
-        this._prefixes = this._imports = this._sourceMap = this._exprLocations = this.shapes = this.productions = this.start = this.startActs = null; // Reset state.
+        this._prefixes = this._imports = this._sourceMap = this._exprLocations = this._shapeExprLocations = this.shapes = this.productions = this.start = this.startActs = null; // Reset state.
         this._base = this._baseIRI = this._baseIRIPath = this._baseIRIRoot = null;
     }
     _setFileName(fn) { this._fileName = fn; }
@@ -57835,6 +57828,31 @@ class ShExCParserState {
             this._exprLocations = new Map();
         this._exprLocations.set(obj, location);
         return obj;
+    }
+    // The same for shape expressions -- a Shape, a NodeConstraint, an AND, OR
+    // or NOT -- in a map of their own: what reads _exprLocations reads it as
+    // "the triple constraints, in order".  From where `from` starts to where
+    // `to` ends; the first extent recorded for an object is the one kept (a
+    // junction of one is its atom).  A reference is a string, and has no
+    // identity to key on: _sourceMap has those, by label.
+    addShapeExprLocation(obj, from, to = from) {
+        if (obj === null || typeof obj !== "object" || obj === this.EmptyShape)
+            return obj;
+        if (!this._shapeExprLocations)
+            this._shapeExprLocations = new Map();
+        if (!this._shapeExprLocations.has(obj))
+            this._shapeExprLocations.set(obj, {
+                first_line: from.first_line, first_column: from.first_column,
+                last_line: to.last_line, last_column: to.last_column,
+            });
+        return obj;
+    }
+    // `copy` stands where `original` was written
+    sameShapeExprLocation(copy, original) {
+        const location = this._shapeExprLocations && this._shapeExprLocations.get(original);
+        if (location)
+            this._shapeExprLocations.set(copy, location);
+        return copy;
     }
 }
 exports.ShExCParserState = ShExCParserState;
@@ -58044,7 +58062,7 @@ function ld2RdfJsTerm(ld) {
     switch (typeof ld) {
         case 'object':
             const copy = JSON.parse(JSON.stringify(ld));
-            if (!copy.value)
+            if (typeof copy.value !== "string") // ("" is a value: the empty string is a literal like any other)
                 throw Error(`JSON-LD-style object literal has no value: ${JSON.stringify(ld)}`);
             const value = copy.value;
             delete copy.value;
@@ -58262,6 +58280,11 @@ class Merger {
                 this.ret._base = this.right._base;
         this.mergeArray("_prefixes");
         this.mergeMap("_sourceMap", () => false);
+        // where each expression is written, by the object itself: the merged
+        // schema holds the same objects, so what is said of one can still be
+        // traced to its text (and _locations[label].filename says which text)
+        this.mergeMap("_exprLocations", () => false);
+        this.mergeMap("_shapeExprLocations", () => false);
         if ("_locations" in this.left || "_locations" in this.right)
             this.ret._locations = this.left._locations || {};
         if ("imports" in this.right)
@@ -59325,6 +59348,7 @@ const ShExUtil = {
         delete schema["_locations"];
         delete schema["_sourceMap"];
         delete schema["_exprLocations"];
+        delete schema["_shapeExprLocations"];
         return schema;
     },
     ShExRtoShExJ: function (schema) {
@@ -59425,6 +59449,7 @@ const ShExUtil = {
         delete ret._sourceMap;
         delete ret._locations;
         delete ret._exprLocations;
+        delete ret._shapeExprLocations;
         // Don't delete ret.productions as it's part of the AS.
         class MyVisitor extends visitor_1.ShExVisitor {
             constructor(index) {
@@ -63990,7 +64015,7 @@ class ShExVisitor {
     visitSchema(schema, ...args) {
         const ret = { type: "Schema" };
         this._expect(schema, "type", "Schema");
-        this._maybeSet(schema, ret, "Schema", ["@context", "prefixes", "base", "imports", "startActs", "start", "shapes"], ["_base", "_prefixes", "_index", "_sourceMap", "_locations", "_exprLocations"], ...args);
+        this._maybeSet(schema, ret, "Schema", ["@context", "prefixes", "base", "imports", "startActs", "start", "shapes"], ["_base", "_prefixes", "_index", "_sourceMap", "_locations", "_exprLocations", "_shapeExprLocations"], ...args);
         return ret;
     }
     visitPrefixes(prefixes, ..._args) {
@@ -101780,7 +101805,7 @@ function enterFragments(mounts, ranges) {
     return result;
 }
 
-
+;
 
 
 /***/ },
@@ -101790,6 +101815,7 @@ function enterFragments(mounts, ranges) {
 
 "use strict";
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   _A: () => (/* binding */ tags),
 /* harmony export */   pn: () => (/* binding */ styleTags)
 /* harmony export */ });
 /* unused harmony exports Tag, classHighlighter, getStyleTags, highlightCode, highlightTree, tagHighlighter */
@@ -102722,10 +102748,6 @@ const classHighlighter = tagHighlighter([
 ]);
 
 
-
-/* harmony export */ __webpack_require__.d(__webpack_exports__, [
-/* harmony export */   "_A", 0, /* binding */ tags
-/* harmony export */ ]);
 
 
 /***/ },
@@ -104627,7 +104649,7 @@ function getSpecializer(spec) {
     return spec.get;
 }
 
-
+;
 
 
 /***/ },
@@ -105356,7 +105378,7 @@ module.exports = /*#__PURE__*/JSON.parse('{"core":["https://www.w3.org/ns/shex-m
 /******/ 			while(i < definition.length) {
 /******/ 				var key = definition[i++];
 /******/ 				var binding = definition[i++];
-/******/ 				var descriptor = binding === 0 ? { enumerable: true, value: definition[i++] } : { enumerable: true, get: binding };
+/******/ 				var descriptor = binding ? { enumerable: true, get: binding } : { enumerable: true, value: definition[i++] };
 /******/ 				if(!__webpack_require__.o(exports, key)) Object.defineProperty(exports, key, descriptor);
 /******/ 			}
 /******/ 		} else {
@@ -105374,8 +105396,7 @@ module.exports = /*#__PURE__*/JSON.parse('{"core":["https://www.w3.org/ns/shex-m
 /******/ 	/* webpack/runtime/make namespace object */
 /******/ 	// define __esModule on exports
 /******/ 	__webpack_require__.r = (exports) => {
-/******/ 		Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
-/******/ 		Object.defineProperty(exports, '__esModule', { value: true });
+/******/ 		Object.defineProperties(exports, { [Symbol.toStringTag]: { value: 'Module' }, __esModule: { value: true } });
 /******/ 	};
 /******/ 	
 /************************************************************************/

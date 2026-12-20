@@ -27,6 +27,9 @@
  *
  * A file under a path scope is looked up as written, then with `.shex` and
  * `.ttl` appended, so a manifest may name `schemas/1dot` and mean the file.
+ *
+ * A test that sets up nock scopes of its own takes them down with
+ * `removeScopes(scope, ...)`, never `nock.cleanAll()` (see removeScopes).
  */
 const Fs = require('fs')
 const Path = require('path')
@@ -167,4 +170,21 @@ function getRelPath (url, webroot) {
   return url.substr(webroot.length).replace(/\?.*$/, '')
 }
 
-module.exports = {startServer}
+/**
+ * Take down the nock scopes a test put up, and only those:
+ *
+ *   const github = nock("https://api.github.com").post("/gists").reply(201, {...});
+ *   try { ... } finally { removeScopes(github); }
+ *
+ * Not `nock.cleanAll()`.  That removes every interceptor in the process,
+ * the remote hosts `startServer` stands in for among them, and mocha runs
+ * every suite in one process: a suite that runs later then fetches from
+ * the real site, and passes or fails by whether the network is up.
+ */
+function removeScopes (...scopes) {
+  for (const scope of scopes)
+    for (const interceptor of scope.interceptors.slice())
+      Nock.removeInterceptor(interceptor);
+}
+
+module.exports = {startServer, removeScopes}

@@ -43,7 +43,7 @@ interface ShExBaseApp {
   bindPluginKeys (ext: any): any;
   paneCache (kind: string, selection: any): InterfaceCache;
   buildPluginPanes (ext: any): any;
-  loadPlugins (urls: string[]): Promise<void>;
+  loadPlugins (urls: string[]): Promise<any[]>;
   extendSchema (schema: any): any;
   makeRenderer (): ShExResultsRenderer;
 }
@@ -905,15 +905,18 @@ buildPluginControl (control: any, into: any) {
    */
   /** the plugin modules named by URL, loaded in the order they were named */
   async loadPlugins (urls: any) {
+    const loads: any[] = [];
     for (const url of urls) {
       if (url.length === 0)
         continue;
       try {
-        await this.Caches.plugin.asyncGet(new URL(url, DefaultBase).href);
+        loads.push({fromUrl: await this.Caches.plugin.asyncGet(new URL(url, DefaultBase).href)});
       } catch (e: any) {
         this.resultsWidget.append($("<pre/>").text(e).addClass("error"));
+        loads.push({loadFailure: e instanceof Error ? e : Error(e)});
       }
     }
+    return loads;
   },
 
   /**

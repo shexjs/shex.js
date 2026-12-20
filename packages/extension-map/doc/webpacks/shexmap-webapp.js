@@ -5584,20 +5584,21 @@ function fromQuad(inQuad) {
 (__unused_webpack_module, exports, __webpack_require__) {
 
 "use strict";
+var __webpack_unused_export__;
 
 
-Object.defineProperty(exports, "__esModule", ({
+__webpack_unused_export__ = ({
   value: true
-}));
-exports.inDefaultGraph = inDefaultGraph;
-exports.isBlankNode = isBlankNode;
+});
+__webpack_unused_export__ = inDefaultGraph;
+__webpack_unused_export__ = isBlankNode;
 exports.isDefaultGraph = isDefaultGraph;
-exports.isLiteral = isLiteral;
-exports.isNamedNode = isNamedNode;
-exports.isQuad = isQuad;
-exports.isVariable = isVariable;
-exports.prefix = prefix;
-exports.prefixes = prefixes;
+__webpack_unused_export__ = isLiteral;
+__webpack_unused_export__ = isNamedNode;
+__webpack_unused_export__ = isQuad;
+__webpack_unused_export__ = isVariable;
+__webpack_unused_export__ = prefix;
+__webpack_unused_export__ = prefixes;
 var _N3DataFactory = _interopRequireDefault(__webpack_require__(601));
 function _interopRequireDefault(e) { return e && e.__esModule ? e : { default: e }; }
 // **N3Util** provides N3 utility functions.

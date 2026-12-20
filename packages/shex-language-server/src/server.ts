@@ -10,7 +10,9 @@
  *     find-references over shape labels, a document outline, and completion of
  *     shape labels and prefixes.  `lintSchema` auto-detects ShExC / ShExJ /
  *     ShExR / DCTAP, so a schema in any of those four surface languages gets
- *     diagnostics here.
+ *     diagnostics here.  A ShExC schema also gets @shexjs/schema-lint's
+ *     findings (see lint.ts) as diagnostics, their fixes as quick fixes, and
+ *     its formatter as document formatting.
  *   - turtle / trig (RDF data): diagnostics, and hover that expands a prefixed
  *     name to its IRI using the document's own PREFIX table.
  *   - shapemap: diagnostics.
@@ -27,11 +29,12 @@ import {
   type InitializeParams, type InitializeResult,
   type Diagnostic as LspDiagnostic, type Range as LspRange,
   type Hover, type Location, type DocumentSymbol, type CompletionItem,
-  type SemanticTokens,
+  type SemanticTokens, type CodeAction, type TextEdit as LspTextEdit,
 } from "vscode-languageserver/node";
 import { TextDocument } from "vscode-languageserver-textdocument";
 import * as ES from "@shexjs/editor-services";
 import * as N3 from "n3";
+import * as Lint from "./lint";
 
 const connection = createConnection(ProposedFeatures.all);
 const documents = new TextDocuments(TextDocument);
@@ -87,29 +90,98 @@ function turtleDiagnostics (text: string): ES.Diagnostic[] {
   return ds;
 }
 
-function diagnosticsFor (doc: TextDocument): LspDiagnostic[] {
+function diagnosticsFor (doc: TextDocument, imported?: unknown[]): LspDiagnostic[] {
   const text = doc.getText();
   let ds: ES.Diagnostic[] = [];
+  let found: Lint.Finding[] = [];
   try {
     switch (kindOf(doc)) {
       case "turtle":   ds = turtleDiagnostics(text); break;
       case "shapemap": ds = ES.parseShapeMap(text, {} as any).diagnostics; break;
-      case "schema":   ds = ES.lintSchema(text, {}); break;
+      case "schema":
+        ds = ES.lintSchema(text, {});
+        if (ES.schemaLanguage(text, {}) === "ShExC") {
+          found = lintFindings(doc, imported);
+          // the linter's syntax finding is the parser's, with a fix: say it once
+          if (found.some(f => f.rule === "syntax")) ds = [];
+        }
+        break;
     }
   } catch (e) {
     connection.console.warn(`diagnostics failed for ${doc.uri}: ${(e as Error).message}`);
     return [];
   }
-  return ds.map(d => ({
+  return ds.map((d): LspDiagnostic => ({
     severity: severityOf(d.severity),
     range: toRange(doc, d),
     message: d.message,
     source: "shex",
-  }));
+  })).concat(found.map(f => findingDiagnostic(doc, f)));
+}
+
+// --- lint -------------------------------------------------------------------
+// Findings are kept per document version, so a code-action request is
+// answered from what the diagnostics were made of.
+
+const lintHost: Lint.Host = {
+  openText: uri => documents.get(uri)?.getText(),
+  roots: [],
+  warn: message => connection.console.warn(message),
+};
+const lintCache = new Map<string, { version: number; findings: Lint.Finding[]; imported: unknown[] }>();
+
+function lintFindings (doc: TextDocument, imported?: unknown[]): Lint.Finding[] {
+  const was = lintCache.get(doc.uri);
+  // imports read for an earlier version serve until they are read again
+  const using = imported || (was ? was.imported : []);
+  let findings: Lint.Finding[] = [];
+  try {
+    findings = Lint.findings(doc.getText(), doc.uri, lintHost, using);
+  } catch (e) {
+    connection.console.warn(`lint failed for ${doc.uri}: ${(e as Error).message}`);
+  }
+  lintCache.set(doc.uri, { version: doc.version, findings, imported: using });
+  return findings;
+}
+
+function findingRange (doc: TextDocument, f: Lint.Finding): LspRange {
+  if (f.range) return { start: doc.positionAt(f.range[0]), end: doc.positionAt(f.range[1]) };
+  if (f.location) return {
+    start: { line: f.location.first_line - 1, character: f.location.first_column },
+    end: { line: f.location.last_line - 1, character: f.location.last_column },
+  };
+  return { start: { line: 0, character: 0 }, end: { line: 0, character: 0 } };
+}
+
+function findingDiagnostic (doc: TextDocument, f: Lint.Finding): LspDiagnostic {
+  return {
+    severity: severityOf(f.severity),
+    range: findingRange(doc, f),
+    message: f.message,
+    source: "shex-lint",
+    code: f.rule,
+  };
+}
+
+function editsFor (doc: TextDocument, edits: Lint.TextEdit[]): LspTextEdit[] {
+  return edits.map(e => ({ range: { start: doc.positionAt(e.start), end: doc.positionAt(e.end) }, newText: e.newText }));
+}
+
+function wholeDocument (doc: TextDocument, newText: string): LspTextEdit[] {
+  return [{ range: { start: { line: 0, character: 0 }, end: doc.positionAt(doc.getText().length) }, newText }];
 }
 
 function publishDiagnostics (doc: TextDocument): void {
   connection.sendDiagnostics({ uri: doc.uri, diagnostics: diagnosticsFor(doc) });
+  if (kindOf(doc) !== "schema" || !Lint.current().enable) return;
+  // A schema that imports gets a second look once its imports are read:
+  // only then can a reference be called undefined.
+  const version = doc.version;
+  Lint.imports(doc.getText(), doc.uri, lintHost).then(imported => {
+    const now = documents.get(doc.uri);
+    if (!imported || !now || now.version !== version) return;
+    connection.sendDiagnostics({ uri: doc.uri, diagnostics: diagnosticsFor(now, imported) });
+  }, e => connection.console.warn(`imports of ${doc.uri}: ${(e as Error).message}`));
 }
 
 // --- schema location helpers ------------------------------------------------
@@ -196,7 +268,10 @@ function readSchemaMouseover (v: unknown): void {
 // --- lifecycle --------------------------------------------------------------
 
 connection.onInitialize((params: InitializeParams): InitializeResult => {
-  readSchemaMouseover((params.initializationOptions as { schemaMouseover?: unknown } | undefined)?.schemaMouseover);
+  const init = params.initializationOptions as { schemaMouseover?: unknown; lint?: unknown } | undefined;
+  readSchemaMouseover(init?.schemaMouseover);
+  lintHost.roots = Lint.rootsOf((params.workspaceFolders || []).map(f => f.uri).concat([params.rootUri || ""]));
+  Lint.configure(Lint.readSettings(init?.lint));
   return {
     capabilities: {
       textDocumentSync: TextDocumentSyncKind.Incremental,
@@ -205,6 +280,8 @@ connection.onInitialize((params: InitializeParams): InitializeResult => {
       referencesProvider: true,
       documentSymbolProvider: true,
       completionProvider: { triggerCharacters: ["@", "&", ":", "<"] },
+      codeActionProvider: { codeActionKinds: ["quickfix", "source.fixAll.shex"] },
+      documentFormattingProvider: true,
       executeCommandProvider: { commands: ["shex.validate"] },
       semanticTokensProvider: {
         legend: { tokenTypes: SEMTOK_TYPES, tokenModifiers: SEMTOK_MODIFIERS },
@@ -216,7 +293,12 @@ connection.onInitialize((params: InitializeParams): InitializeResult => {
 });
 
 connection.onDidChangeConfiguration(change => {
-  readSchemaMouseover((change.settings as { shex?: { schemaMouseover?: unknown } } | undefined)?.shex?.schemaMouseover);
+  const shex = (change.settings as { shex?: { schemaMouseover?: unknown; lint?: unknown } } | undefined)?.shex;
+  readSchemaMouseover(shex?.schemaMouseover);
+  if (shex && shex.lint !== undefined) {
+    Lint.configure(Lint.readSettings(shex.lint, Lint.current()));
+    documents.all().forEach(publishDiagnostics);
+  }
 });
 
 connection.languages.semanticTokens.on((params): SemanticTokens => {
@@ -225,9 +307,59 @@ connection.languages.semanticTokens.on((params): SemanticTokens => {
   return buildSemanticTokens(doc);
 });
 
-documents.onDidOpen(e => publishDiagnostics(e.document));
+// (an open is a change of content too -- TextDocuments raises both -- so one handler: two would lint
+// every document twice as it opens, and publish the second answer after whatever was asked next)
 documents.onDidChangeContent(e => publishDiagnostics(e.document));
-documents.onDidClose(e => connection.sendDiagnostics({ uri: e.document.uri, diagnostics: [] }));
+documents.onDidClose(e => {
+  lintCache.delete(e.document.uri);
+  connection.sendDiagnostics({ uri: e.document.uri, diagnostics: [] });
+});
+
+// --- quick fixes and formatting ---------------------------------------------
+
+/** A finding's fixes, for the findings the request's range touches.  A fix
+ * that changes which data conforms says so in its title and is never the
+ * preferred one: an editor's "fix all" must not decide that for the author. */
+connection.onCodeAction(({ textDocument, range, context }): CodeAction[] => {
+  const doc = documents.get(textDocument.uri);
+  if (!doc || kindOf(doc) !== "schema") return [];
+  const cached = lintCache.get(doc.uri);
+  const found = cached && cached.version === doc.version ? cached.findings : lintFindings(doc);
+  const only = context.only;
+  const wants = (kind: string) => !only || only.some(k => kind === k || kind.startsWith(k + "."));
+  const actions: CodeAction[] = [];
+  if (wants("quickfix")) {
+    const from = doc.offsetAt(range.start), to = doc.offsetAt(range.end);
+    for (const f of found) {
+      if (!f.fixes || !f.range || f.range[0] > to || f.range[1] < from) continue;
+      const diagnostic = findingDiagnostic(doc, f);
+      f.fixes.forEach((fix, i) => actions.push({
+        title: fix.changesMeaning ? fix.title + " (changes what conforms)" : fix.title,
+        kind: "quickfix",
+        diagnostics: [diagnostic],
+        isPreferred: i === 0 && !fix.changesMeaning,
+        edit: { changes: { [doc.uri]: editsFor(doc, fix.edits) } },
+      }));
+    }
+  }
+  if (only && wants("source.fixAll.shex")) {
+    const fixed = Lint.fixAll(doc.getText(), doc.uri, lintHost, cached ? cached.imported : []);
+    if (fixed !== null)
+      actions.push({
+        title: "Fix all that change no data's conformance",
+        kind: "source.fixAll.shex",
+        edit: { changes: { [doc.uri]: wholeDocument(doc, fixed) } },
+      });
+  }
+  return actions;
+});
+
+connection.onDocumentFormatting(({ textDocument, options }): LspTextEdit[] => {
+  const doc = documents.get(textDocument.uri);
+  if (!doc || kindOf(doc) !== "schema" || ES.schemaLanguage(doc.getText(), {}) !== "ShExC") return [];
+  const out = Lint.format(doc.getText(), options.insertSpaces === false ? 2 : options.tabSize || 2);
+  return out === null ? [] : wholeDocument(doc, out);
+});
 
 // --- hover ------------------------------------------------------------------
 
@@ -346,8 +478,8 @@ connection.onCompletion(({ textDocument }): CompletionItem[] => {
 // --- validate & manifest commands -------------------------------------------
 // Loaded lazily: a schema-only editing session shouldn't pay to load the
 // validator, and clients that never invoke these shouldn't either.  Only
-// `shex.validate` is advertised in executeCommandProvider; the manifest
-// commands are reached by the editor manifest browsers' direct executeCommand
+// `shex.validate` is advertised in executeCommandProvider; `shex.repair` (see
+// repair.ts) and the manifest commands are reached by the editor manifest browsers' direct executeCommand
 // requests, which don't need advertisement (and advertising them would make
 // clients auto-register colliding VS Code commands -- see the client shells).
 
@@ -358,6 +490,10 @@ connection.onExecuteCommand(async params => {
       case "shex.validate": {
         const [schemaText, dataText, shapeMapText, base] = args as string[];
         return require("./validate").validate(schemaText, dataText, shapeMapText, base || undefined);
+      }
+      case "shex.repair": {
+        const [schemaText, dataText, shapeMapText, base, options] = args;
+        return require("./repair").repair(schemaText, dataText, shapeMapText, base || undefined, options || {}, lintHost);
       }
       case "shex.loadManifest": {
         const [manifestText, manifestPath] = args as string[];

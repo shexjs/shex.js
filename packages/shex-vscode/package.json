@@ -105,6 +105,14 @@
       {
         "command": "shex.revalidate",
         "title": "ShEx: Re-validate (last node/shape or entry)"
+      },
+      {
+        "command": "shex.repairSchema",
+        "title": "ShEx: Repair the schema to fit the last validated node"
+      },
+      {
+        "command": "shex.fixSchema",
+        "title": "ShEx: Apply every lint fix (also those that change what conforms)"
       }
     ],
     "keybindings": [
@@ -150,6 +158,44 @@
           "default": "highlight",
           "markdownDescription": "What hovering a triple constraint in a ShExC schema does: `highlight` the matching data triples (default), or show its `shexj` (JSON) as a tooltip. In the manifest browser, `highlight` keeps the ShExJ tooltip from obscuring the cross-pane highlighting."
         },
+        "shex.lint.enable": {
+          "type": "boolean",
+          "default": true,
+          "markdownDescription": "Show `@shexjs/schema-lint` findings in ShExC schemas -- unsatisfiable expressions, a datatype in a value set, a reference to a shape that is nearly some other shape's name -- with their fixes as quick fixes. Syntax errors are shown either way."
+        },
+        "shex.lint.rules": {
+          "type": "object",
+          "default": {},
+          "additionalProperties": {
+            "type": "string",
+            "enum": [
+              "off",
+              "error",
+              "warning",
+              "info"
+            ]
+          },
+          "markdownDescription": "Lint rules turned off or given another severity, by rule id: `{\"unused-prefix\": \"off\", \"format\": \"warning\"}`."
+        },
+        "shex.lint.plugins": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [],
+          "markdownDescription": "Modules that add lint rules, resolved from the workspace's `node_modules` and then the extension's: `[\"@shexjs/schema-wikibase\"]` for Wikidata entity schemas."
+        },
+        "shex.lint.fetchImports": {
+          "type": "boolean",
+          "default": false,
+          "markdownDescription": "Fetch a schema's `http(s)` `IMPORT`s so references into them can be checked. Imports that are files or open documents are always read."
+        },
+        "shex.lint.printWidth": {
+          "type": "number",
+          "default": 80,
+          "minimum": 20,
+          "markdownDescription": "The line width **Format Document** fits a ShExC schema to."
+        },
         "shex.trace.server": {
           "type": "string",
           "enum": [
@@ -168,7 +214,7 @@
     "vscode-languageclient": "^10.1.2"
   },
   "devDependencies": {
-    "@types/node": "^26.6.6",
+    "@types/node": "^26.6.11",
     "@types/vscode": "^1.146.0",
     "typescript": "^5.4.0"
   },

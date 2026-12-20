@@ -24,13 +24,8 @@ mixin(ShExBaseApp, {
         if (!("manifest" in iface) && !("manifestURL" in iface)) {
             iface.manifestURL = ["../examples/manifest.json"];
         }
-        // a gist-hosted manifest can be edited in place: reveal Menu → "/Update"
-        const gistManifest = "manifestURL" in iface
-            && iface.manifestURL[0].match(/^https:\/\/gist\.githubusercontent\.com\/([^\/]+)\/([0-9a-f]+)\/raw\/(?:([0-9a-f]+)\/)?/);
-        if (gistManifest) {
-            this.loadedGist = { owner: gistManifest[1], id: gistManifest[2], sha: gistManifest[3] };
-            $("#updateGist").show();
-        }
+        if ("manifestURL" in iface)
+            this.noteManifestUrl(iface.manifestURL[0]);
         // Load all known query parameters. Save load results into array like:
         /* [ [ "data", { "skipped": "skipped" } ],
            [ "manifest", { "fromUrl": { "url": "http://...", "data": "..." } } ], ] */
@@ -39,12 +34,20 @@ mixin(ShExBaseApp, {
         // QueryParams before the walk below reads QueryParams.  ?plugin= and
         // ?pluginURL= are the same thing said two ways; a permalink writes the
         // second, and a person writes whichever they remember.
-        await this.loadPlugins([].concat(iface.pluginURL || [], iface.plugin || []));
-        const loadedAsArray = await Promise.all(this.QueryParams.map(async (input) => {
+        const plugins = await this.loadPlugins([].concat(iface.pluginURL || [], iface.plugin || []));
+        // (A pane a plugin adds for what it makes -- a repaired schema, a
+        // materialized graph -- is in this list for what else the list is for,
+        // dropping a file on it, and has no parameter to be filled from.)
+        const loadedAsArray = await Promise.all(this.QueryParams.filter(input => input.queryStringParm).map(async (input) => {
             const label = input.queryStringParm;
             const parm = label;
-            if (input.earlyLoad)
-                return [label, { skipped: "skipped" }];
+            if (input.earlyLoad) {
+                // loaded above: say what became of them, as for anything else that came from a URL
+                const failed = plugins.filter(p => "loadFailure" in p);
+                return [label, plugins.length === 0 ? { skipped: "skipped" }
+                        : failed.length ? { loadFailure: failed[0].loadFailure, fromUrl: plugins.filter(p => "fromUrl" in p).map(p => p.fromUrl) }
+                            : { fromUrl: plugins.length === 1 ? plugins[0].fromUrl : plugins.map(p => p.fromUrl) }];
+            }
             if (parm + "URL" in iface) {
                 const url = iface[parm + "URL"][0];
                 if (url.length > 0) { // manifest= loads no manifest
@@ -167,6 +170,8 @@ mixin(ShExBaseApp, {
         }
         parms = parms.concat(this.QueryParams.reduce((acc, input) => {
             let parm = input.queryStringParm;
+            if (!parm) // a pane for what a plugin makes: nothing a link could fill
+                return acc;
             let val = input.location.val();
             // more than one plugin may be loaded, and the link has to bring
             // them all back
@@ -200,52 +205,76 @@ mixin(ShExBaseApp, {
         const s = parms.join("&");
         return location.origin + location.pathname + "?" + s;
     },
-    /** Menu → "shorten": swap the (often very long) permalink for a TinyURL
-     * short link.  TinyURL's keyless api-create.php is CORS-enabled and hands
-     * back the short URL as plain text, so no server of our own is needed; we
-     * show it beside Permalink and copy it to the clipboard.  TinyURL answers
-     * 200 with an error string rather than an HTTP error when it refuses a URL
-     * (an over-long one, say), so we vet the body, not just the status, and on
-     * any failure keep the long link -- for a link too big to shorten, "Create
-     * Gist" is the path that scales. */
+    /** A manifest was loaded from `url` (by the query string, or by Menu →
+     * "load manifest").  One a gist hosts can be edited in place: Menu →
+     * "Update Gist" appears, and goes again when the manifest is from
+     * somewhere else. */
+    noteManifestUrl(url) {
+        const gistManifest = String(url).match(/^https:\/\/gist\.githubusercontent\.com\/([^\/]+)\/([0-9a-f]+)\/raw\/(?:([0-9a-f]+)\/)?/);
+        this.loadedGist = gistManifest
+            ? { owner: gistManifest[1], id: gistManifest[2], sha: gistManifest[3] }
+            : undefined;
+        $("#updateGist").toggle(!!gistManifest);
+    },
+    /** Menu → "shorten": swap the (often very long) permalink for a short
+     * link from one of LinkShorteners (see there for which, and why those).
+     * The first that will have the link answers; we show its answer beside
+     * Permalink and copy it to the clipboard.  On any failure the long link
+     * stays -- for a link too big to shorten, "Create Gist" is the path that
+     * scales. */
     async shortenPermalink(evt) {
         if (evt)
             evt.preventDefault();
         const $btn = $("#shortenPermalink"), $out = $("#shortPermalink"), $row = $("#shortPermalinkRow");
-        const label = $btn.text() || "shorten";
-        // the menu builds the permalink as it opens; build one now in case the
-        // click somehow beat that
-        const long = $("#permalinkAnchor").attr("href") || await this.getPermalink();
+        const label = "shorten", title = $btn.attr("title");
         $btn.prop("disabled", true).text("shortening…");
         $row.hide();
         $out.removeAttr("href").text("");
+        const refusals = [];
         try {
-            const resp = await fetch("https://tinyurl.com/api-create.php?url=" +
-                encodeURIComponent(long));
-            const body = (await resp.text()).trim();
-            // TinyURL answers 200 with an error string (not an HTTP error) when it
-            // refuses a URL -- an over-long one, say -- so vet the body, not the status
-            if (!resp.ok || !/^https?:\/\//.test(body))
-                throw new Error(body || ("HTTP " + resp.status));
+            // the menu builds the permalink as it opens; build one now in case the
+            // click somehow beat that
+            const long = $("#permalinkAnchor").attr("href") || await this.getPermalink();
+            if (linkIsLocalOnly(long))
+                throw new Error("This page is at " + new URL(long).host + ", which only this machine (or its network) can reach: "
+                    + "a short link to it would be no use to anyone else, and the shorteners won't make one.");
+            let short = null, by = "";
+            for (const shortener of LinkShorteners) {
+                if (long.length > shortener.maxLength) {
+                    refusals.push(`${shortener.name}: takes links up to ${shortener.maxLength} characters; this one is ${long.length}`);
+                    continue;
+                }
+                try {
+                    short = await shortener.shorten(long);
+                    by = shortener.name;
+                    break;
+                }
+                catch (e) {
+                    // a TypeError here is the browser refusing to hand over the answer
+                    // (the service stopped allowing other sites to call it) or no network
+                    refusals.push(`${shortener.name}: ${e.message}`);
+                }
+            }
+            if (short === null)
+                throw new Error(refusals.join("\n"));
             // show it beside Permalink, log it (a place to copy it from), and put it
             // on the clipboard
-            $out.attr("href", body).text(body);
+            $out.attr("href", short).text(short);
             $row.show();
-            console.log("TinyURL short link: " + body);
+            console.log(`${by} short link: ${short}`);
             let copied = false;
             try {
-                await navigator.clipboard.writeText(body);
+                await navigator.clipboard.writeText(short);
                 copied = true;
             }
             catch (e) { /* clipboard needs a secure context + permission; link still shows */ }
             $btn.text(copied ? "copied ✓" : "shortened");
         }
         catch (e) {
-            $btn.text("shorten failed").attr("title", "TinyURL: " + e.message);
-            console.warn("TinyURL shorten failed:", e);
+            $btn.text("shorten failed").attr("title", e.message);
+            console.warn("shortening the permalink failed:\n" + e.message);
         }
-        window.setTimeout(() => $btn.prop("disabled", false).text(label)
-            .attr("title", "Shorten this link with TinyURL"), 2500);
+        window.setTimeout(() => $btn.prop("disabled", false).text(label).attr("title", title), 2500);
         return null;
     },
     /** Menu → "Create Gist": publish the inputs this app registered with a
@@ -260,17 +289,16 @@ mixin(ShExBaseApp, {
         if (evt)
             evt.preventDefault();
         this.toggleControls();
+        const token = this.getGistToken();
+        if (!token)
+            return this.openGistTokens("Create Gist needs a token: " + this.gistTokenAdvice());
         const title = prompt("Title for this gist:", "");
         if (title === null)
             return null; // canceled
-        const token = this.getGistToken();
-        if (!token)
-            return null;
         const files = await this.assembleGistFiles();
         const ghApi = this.ghApi.bind(this, token);
         try {
             const created = await ghApi("https://api.github.com/gists", "POST", { description: title || "ShEx validation example", public: true, files });
-            localStorage.setItem(GIST_TOKEN_KEY, token);
             // sha-less raw URL: always the latest revision, and relative
             // schemaURL/dataURL/queryMapURL references resolve beside it (per-file
             // blob-sha raw_urls don't serve sibling files)
@@ -322,7 +350,7 @@ mixin(ShExBaseApp, {
             return null;
         const token = this.getGistToken();
         if (!token)
-            return null;
+            return this.openGistTokens("Updating a gist needs a token: " + this.gistTokenAdvice());
         const files = await this.assembleGistFiles();
         const ghApi = this.ghApi.bind(this, token);
         try {
@@ -341,7 +369,6 @@ mixin(ShExBaseApp, {
                     && q.manifest.spillName in current.files && !(q.manifest.spillName in files))
                     files[q.manifest.spillName] = null; // delete spill-overs now recorded inline
             const patched = await ghApi(gistApiUrl, "PATCH", { files });
-            localStorage.setItem(GIST_TOKEN_KEY, token);
             const gistBase = `https://gist.githubusercontent.com/${this.loadedGist.owner}/${this.loadedGist.id}/raw/`;
             const manifestURL = "history" in patched && patched.history.length
                 ? `${gistBase}${patched.history[0].version}/.manifest.yaml`
@@ -367,14 +394,6 @@ mixin(ShExBaseApp, {
             return null;
         }
     },
-    /** the github token Create/Update Gist use, prompted for once and
-     * remembered in localStorage (cleared again by a 401 in ghApi) */
-    getGistToken() {
-        return localStorage.getItem(GIST_TOKEN_KEY)
-            || prompt("Creating a gist requires a github token with \"gist\" scope\n"
-                + "(menu → \"get token\" creates one; menu → \"instructions\" explains;\n"
-                + "remembered in this browser's localStorage):");
-    },
     async ghApi(token, url, method, body) {
         const resp = await fetch(url, {
             method,
@@ -384,9 +403,12 @@ mixin(ShExBaseApp, {
             body: body === undefined ? undefined : JSON.stringify(body),
         });
         if (!resp.ok) {
-            if (resp.status === 401)
-                localStorage.removeItem(GIST_TOKEN_KEY); // stale token; re-prompt next time
-            throw Error(`${method} ${url} → ${resp.status} ${await resp.text()}`);
+            let refused = "";
+            if (resp.status === 401) { // expired, or deleted at github: it is no use here either
+                this.forgetGistToken(token);
+                refused = " (github refused the token, so it has been forgotten: menu → manage tokens)";
+            }
+            throw Error(`${method} ${url} → ${resp.status} ${await resp.text()}${refused}`);
         }
         return resp.json();
     },

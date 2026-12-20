@@ -201,6 +201,24 @@ describe("@shexjs/manifest", function () {
         expect(asked).to.deep.equal(["http://a.example/dir/s.shex", "http://a.example/dir/x@START"]);
       });
 
+      it("doesn't ask about a query map that is plainly a shape map", async function () {
+        const asked = [];
+        const probe = async (url) => { asked.push(url); return url.endsWith(".smap"); };
+        const maps = ["_:b0@START", ":x@:S", "ex:n@ex:S,ex:m@START", "_:b0@_:S", "\"x\"@START", "\"x\"@en@ex:S",
+                      "\"1\"^^xsd:integer@:S", "1@START", "true@:S"];
+        const {entries} = await Manifest.upgrade(maps.map(queryMap => ({queryMap})), {base, probe});
+        expect(entries.map(e => e.queryMap)).to.deep.equal(maps);
+        expect(asked, "none of them asked about").to.deep.equal([]);
+        maps.forEach(m => expect(Manifest.looksLikeShapeMap(m), m).to.equal(true));
+
+        // a reference stays one, an @ in it or not
+        const refs = ["q.smap", "maps/q.smap", "https://cdn.example/pkg@1.2/q.smap", "../node_modules/@shexjs/x/q.smap",
+                      "http://user@a.example/q.smap"];
+        const {entries: byReference} = await Manifest.upgrade(refs.map(queryMap => ({queryMap})), {base, probe});
+        expect(byReference.map(e => e.queryMapURL)).to.deep.equal(refs);
+        refs.concat(["x@START", "s.shex"]).forEach(r => expect(Manifest.looksLikeShapeMap(r), r).to.equal(false));
+      });
+
       it("asks for a schema without an extension in each of its representations, and keeps it as written", async function () {
         const asked = [];
         const probe = async (url) => { asked.push(url); return url.endsWith("/s.json"); };

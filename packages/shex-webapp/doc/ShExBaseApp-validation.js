@@ -429,6 +429,33 @@ mixin(ShExBaseApp, {
         return offered;
     },
     /**
+     * The schema pane's schema with everything it IMPORTs merged in: what a
+     * validation validates against, and what a plugin asking about the schema
+     * as a whole (which shapes depend on which, say) wants to ask.  The
+     * loader fetches the IMPORTs and tests the result for structural faults.
+     */
+    async loadSchemaWithImports() {
+        const alreadLoaded = {
+            schema: await this.Caches.inputSchema.refresh(),
+            url: this.Caches.inputSchema.url || DefaultBase
+        };
+        const loaded = await ShExLoader.load({ shexc: [alreadLoaded] }, null, {
+            collisionPolicy: (type, left, right) => {
+                const lStr = JSON.stringify(left);
+                const rStr = JSON.stringify(right);
+                if (lStr === rStr)
+                    return false; // keep left/old assignment
+                throw new Error(`Conflicing definitions: ${lStr} !== ${rStr}`);
+            },
+            skipCycleCheck: $("#skipCycleCheck").is(":checked"),
+            // what is IMPORTed is parsed the way the pane's own schema was: with
+            // where each thing is written, so that what is said of the merged
+            // schema can be traced to the document it came from
+            index: true,
+        });
+        return { loaded, url: alreadLoaded.url };
+    },
+    /**
      * A breakpoint said in words, as shex-debug takes them: `bp PREDICATE`
      * pauses at every constraint with that predicate, `bn NODE` keeps only
      * the recorded matches on that node.  Prefixed names read against the
@@ -731,21 +758,8 @@ mixin(ShExBaseApp, {
                 currentAction = "creating validator";
                 $("#results > .status").text("creating validator...").show();
                 try {
-                    // shex-node loads IMPORTs and tests the schema for structural faults.
-                    const alreadLoaded = {
-                        schema: await this.Caches.inputSchema.refresh(),
-                        url: this.Caches.inputSchema.url || DefaultBase
-                    };
-                    const loaded = await ShExLoader.load({ shexc: [alreadLoaded] }, null, {
-                        collisionPolicy: (type, left, right) => {
-                            const lStr = JSON.stringify(left);
-                            const rStr = JSON.stringify(right);
-                            if (lStr === rStr)
-                                return false; // keep left/old assignment
-                            throw new Error(`Conflicing definitions: ${lStr} !== ${rStr}`);
-                        },
-                        skipCycleCheck: $("#skipCycleCheck").is(":checked"),
-                    });
+                    const { loaded, url: schemaUrl } = await this.loadSchemaWithImports();
+                    const alreadLoaded = { url: schemaUrl };
                     let time;
                     loaded.schema = this.extendSchema(loaded.schema);
                     const validator = this.getValidator(loaded, alreadLoaded.url, inputData, this.makeRenderer());
@@ -841,7 +855,7 @@ mixin(ShExBaseApp, {
         const cache = this.Caches.inputData;
         cache.baseOverride = this.dataBase;
         if (this.dataBase)
-            cache.meta.base = this.dataBase;
+            cache.docBase = cache.meta.base = this.dataBase;
         // ...and no dirty bit: the document that arrives with it marks the pane
         // dirty itself, and asking for a re-parse here would rebuild the db in
         // the middle of a manifest entry's settings being delivered -- for a

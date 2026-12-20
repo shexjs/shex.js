@@ -91,7 +91,10 @@
  * (`representations`: as written, then .shex, .json, .ttl).  That goes for an
  * entry's schema, data and queryMap, and for each pair a known scope's
  * context defines (ShExReduce's overlay, ShExMap's outputSchema) inside
- * that scope.  Without a probe, a schema or data value with whitespace or
+ * that scope.  A queryMap that is plainly a shape map (`_:b0@START`,
+ * `:x@:S`: `looksLikeShapeMap`) is text without asking, so that reading a
+ * manifest doesn't cost a 404 for each.
+ * Without a probe, a schema or data value with whitespace or
  * an angle bracket is text and anything else a reference -- the heuristic
  * validate used -- and the rest are left alone, since `:x@:S` has neither.
  */
@@ -581,6 +584,21 @@ function scopeDocuments (context: any, base?: string): {[key: string]: string[]}
   return out;
 }
 
+/** Is this, written without whitespace or angle brackets, a shape map and
+ * not the name of a file of one?  Each association is a node -- a blank
+ * node, a prefixed name or a literal -- then `@`, then START, a blank node
+ * or a prefixed name.  A prefixed name has no unescaped `/`, which is what
+ * keeps a reference with an `@` in it (`https://cdn.example/pkg@1.2/q.smap`,
+ * `../node_modules/@shexjs/x/q.json`) a reference. */
+const SM_PNAME = "(?:[A-Za-z][\\w.-]*)?:[^\\s/@,<>\"]*";
+const SM_BNODE = "_:[^\\s/@,<>\"]+";
+const SM_LITERAL = `"[^"]*"(?:\\^\\^${SM_PNAME}|@[A-Za-z]+(?:-[A-Za-z0-9]+)*)?|[+-]?[0-9][0-9.eE+-]*|true|false`;
+const SM_ASSOCIATION = `(?:${SM_BNODE}|${SM_PNAME}|${SM_LITERAL})@(?:START|${SM_BNODE}|${SM_PNAME})`;
+const SHAPE_MAP = new RegExp(`^${SM_ASSOCIATION}(?:,${SM_ASSOCIATION})*$`);
+export function looksLikeShapeMap (text: string): boolean {
+  return SHAPE_MAP.test(text);
+}
+
 /** x -> xURL (see the file comment) for the `candidates` of one mapping,
  * an entry or a scope: with a probe each value that could be a reference
  * is asked; without one, the heuristic */
@@ -591,6 +609,8 @@ async function settleReferences (entry: Entry, candidates: string[], options: Re
     const values = asArray(entry[x]);
     if (!values.every(v => typeof v === "string" && v.length > 0 && !/[\s<>]/.test(v)))
       continue;
+    if (x === "queryMap" && values.every(looksLikeShapeMap))
+      continue; // a shape map, which nobody need be asked about
     let isReference = true;
     if (options.probe) {
       // a schema without an extension is asked for in each of its representations

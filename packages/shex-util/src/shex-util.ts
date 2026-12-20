@@ -424,6 +424,7 @@ const ShExUtil = {
     delete schema["_locations"];
     delete schema["_sourceMap"];
     delete schema["_exprLocations"];
+    delete schema["_shapeExprLocations"];
     return schema;
   },
 
@@ -536,6 +537,7 @@ const ShExUtil = {
     delete ret._sourceMap;
     delete ret._locations;
     delete ret._exprLocations;
+    delete ret._shapeExprLocations;
     // Don't delete ret.productions as it's part of the AS.
 
     class MyVisitor extends ShExVisitor {

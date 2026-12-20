@@ -18983,7 +18983,7 @@ module.exports.addAbortSignalNoValidate = function (signal, stream) {
   if (signal.aborted) {
     onAbort()
   } else {
-    addAbortListener = addAbortListener || (__webpack_require__(54781).addAbortListener)
+    addAbortListener = addAbortListener || (__webpack_require__(54781)/* .addAbortListener */ .gq)
     const disposable = addAbortListener(signal, onAbort)
     eos(stream, disposable[SymbolDispose])
   }
@@ -20415,7 +20415,7 @@ function eos(stream, options, callback) {
     if (options.signal.aborted) {
       process.nextTick(abort)
     } else {
-      addAbortListener = addAbortListener || (__webpack_require__(54781).addAbortListener)
+      addAbortListener = addAbortListener || (__webpack_require__(54781)/* .addAbortListener */ .gq)
       const disposable = addAbortListener(options.signal, abort)
       const originalCallback = callback
       callback = once((...args) => {
@@ -20442,7 +20442,7 @@ function eosWeb(stream, options, callback) {
     if (options.signal.aborted) {
       process.nextTick(abort)
     } else {
-      addAbortListener = addAbortListener || (__webpack_require__(54781).addAbortListener)
+      addAbortListener = addAbortListener || (__webpack_require__(54781)/* .addAbortListener */ .gq)
       const disposable = addAbortListener(options.signal, abort)
       const originalCallback = callback
       callback = once((...args) => {
@@ -20763,7 +20763,7 @@ function map(fn, options) {
   validateInteger(highWaterMark, 'options.highWaterMark', 0)
   highWaterMark += concurrency
   return async function* map() {
-    const signal = (__webpack_require__(54781).AbortSignalAny)(
+    const signal = (__webpack_require__(54781)/* .AbortSignalAny */ .x4)(
       [options === null || options === undefined ? undefined : options.signal].filter(Boolean)
     )
     const stream = this
@@ -21394,7 +21394,7 @@ function pipelineImpl(streams, callback, opts) {
   function abort() {
     finishImpl(new AbortError())
   }
-  addAbortListener = addAbortListener || (__webpack_require__(54781).addAbortListener)
+  addAbortListener = addAbortListener || (__webpack_require__(54781)/* .addAbortListener */ .gq)
   let disposable
   if (outerSignal) {
     disposable = addAbortListener(outerSignal, abort)
@@ -21735,7 +21735,7 @@ const { Stream, prependListener } = __webpack_require__(1906)
 const { Buffer } = __webpack_require__(1048)
 const { addAbortSignal } = __webpack_require__(8494)
 const eos = __webpack_require__(75913)
-let debug = (__webpack_require__(54781).debuglog)('stream', (fn) => {
+let debug = (__webpack_require__(54781)/* .debuglog */ .k2)('stream', (fn) => {
   debug = fn
 })
 const BufferList = __webpack_require__(60510)
@@ -24405,7 +24405,7 @@ const {
   codes: { ERR_SOCKET_BAD_PORT, ERR_INVALID_ARG_TYPE, ERR_INVALID_ARG_VALUE, ERR_OUT_OF_RANGE, ERR_UNKNOWN_SIGNAL }
 } = __webpack_require__(49762)
 const { normalizeEncoding } = __webpack_require__(54781)
-const { isAsyncFunction, isArrayBufferView } = (__webpack_require__(54781).types)
+const { isAsyncFunction, isArrayBufferView } = (__webpack_require__(54781)/* .types */ .gK)
 const signals = {}
 
 /**
@@ -25393,9 +25393,9 @@ module.exports = {
     return Object.setPrototypeOf(target, proto)
   },
   Promise,
-  PromisePrototypeCatch(self, fn) {
+  ...void (function (self, fn) {
     return self.catch(fn)
-  },
+  }),
   PromisePrototypeThen(self, thenFn, catchFn) {
     return self.then(thenFn, catchFn)
   },
@@ -25406,9 +25406,9 @@ module.exports = {
     return Promise.resolve(val)
   },
   ReflectApply: Reflect.apply,
-  RegExpPrototypeTest(self, value) {
+  ...void (function (self, value) {
     return self.test(value)
-  },
+  }),
   SafeSet: Set,
   String,
   StringPrototypeSlice(self, start, end) {
@@ -25479,7 +25479,7 @@ const validateFunction = (value, name) => {
   }
 }
 module.exports = {
-  AggregateError,
+  ...void (AggregateError),
   kEmptyObject: Object.freeze({}),
   once(callback) {
     let called = false
@@ -25516,12 +25516,12 @@ module.exports = {
       })
     })
   },
-  debuglog() {
+  k2() {
     return function () {}
   },
-  format,
+  ...void (format),
   inspect,
-  types: {
+  gK: {
     isAsyncFunction(fn) {
       return fn instanceof AsyncFunction
     },
@@ -25529,11 +25529,11 @@ module.exports = {
       return ArrayBuffer.isView(arr)
     }
   },
-  isBlob,
+  ...void (isBlob),
   deprecate(fn, message) {
     return fn
   },
-  addAbortListener:
+  gq:
     (__webpack_require__(50046).addAbortListener) ||
     function addAbortListener(signal, listener) {
       if (signal === undefined) {
@@ -25564,7 +25564,7 @@ module.exports = {
         }
       }
     },
-  AbortSignalAny:
+  x4:
     AbortSignal.any ||
     function AbortSignalAny(signals) {
       // Fast path if there is only one signal.
@@ -26389,7 +26389,7 @@ module.exports.addAbortSignalNoValidate = function (signal, stream) {
   if (signal.aborted) {
     onAbort()
   } else {
-    addAbortListener = addAbortListener || (__webpack_require__(61325).addAbortListener)
+    addAbortListener = addAbortListener || (__webpack_require__(61325)/* .addAbortListener */ .gq)
     const disposable = addAbortListener(signal, onAbort)
     eos(stream, disposable[SymbolDispose])
   }
@@ -27821,7 +27821,7 @@ function eos(stream, options, callback) {
     if (options.signal.aborted) {
       process.nextTick(abort)
     } else {
-      addAbortListener = addAbortListener || (__webpack_require__(61325).addAbortListener)
+      addAbortListener = addAbortListener || (__webpack_require__(61325)/* .addAbortListener */ .gq)
       const disposable = addAbortListener(options.signal, abort)
       const originalCallback = callback
       callback = once((...args) => {
@@ -27848,7 +27848,7 @@ function eosWeb(stream, options, callback) {
     if (options.signal.aborted) {
       process.nextTick(abort)
     } else {
-      addAbortListener = addAbortListener || (__webpack_require__(61325).addAbortListener)
+      addAbortListener = addAbortListener || (__webpack_require__(61325)/* .addAbortListener */ .gq)
       const disposable = addAbortListener(options.signal, abort)
       const originalCallback = callback
       callback = once((...args) => {
@@ -28169,7 +28169,7 @@ function map(fn, options) {
   validateInteger(highWaterMark, 'options.highWaterMark', 0)
   highWaterMark += concurrency
   return async function* map() {
-    const signal = (__webpack_require__(61325).AbortSignalAny)(
+    const signal = (__webpack_require__(61325)/* .AbortSignalAny */ .x4)(
       [options === null || options === undefined ? undefined : options.signal].filter(Boolean)
     )
     const stream = this
@@ -28800,7 +28800,7 @@ function pipelineImpl(streams, callback, opts) {
   function abort() {
     finishImpl(new AbortError())
   }
-  addAbortListener = addAbortListener || (__webpack_require__(61325).addAbortListener)
+  addAbortListener = addAbortListener || (__webpack_require__(61325)/* .addAbortListener */ .gq)
   let disposable
   if (outerSignal) {
     disposable = addAbortListener(outerSignal, abort)
@@ -29141,7 +29141,7 @@ const { Stream, prependListener } = __webpack_require__(78946)
 const { Buffer } = __webpack_require__(1048)
 const { addAbortSignal } = __webpack_require__(85150)
 const eos = __webpack_require__(93017)
-let debug = (__webpack_require__(61325).debuglog)('stream', (fn) => {
+let debug = (__webpack_require__(61325)/* .debuglog */ .k2)('stream', (fn) => {
   debug = fn
 })
 const BufferList = __webpack_require__(76078)
@@ -31811,7 +31811,7 @@ const {
   codes: { ERR_SOCKET_BAD_PORT, ERR_INVALID_ARG_TYPE, ERR_INVALID_ARG_VALUE, ERR_OUT_OF_RANGE, ERR_UNKNOWN_SIGNAL }
 } = __webpack_require__(48690)
 const { normalizeEncoding } = __webpack_require__(61325)
-const { isAsyncFunction, isArrayBufferView } = (__webpack_require__(61325).types)
+const { isAsyncFunction, isArrayBufferView } = (__webpack_require__(61325)/* .types */ .gK)
 const signals = {}
 
 /**
@@ -32799,9 +32799,9 @@ module.exports = {
     return Object.setPrototypeOf(target, proto)
   },
   Promise,
-  PromisePrototypeCatch(self, fn) {
+  ...void (function (self, fn) {
     return self.catch(fn)
-  },
+  }),
   PromisePrototypeThen(self, thenFn, catchFn) {
     return self.then(thenFn, catchFn)
   },
@@ -32812,9 +32812,9 @@ module.exports = {
     return Promise.resolve(val)
   },
   ReflectApply: Reflect.apply,
-  RegExpPrototypeTest(self, value) {
+  ...void (function (self, value) {
     return self.test(value)
-  },
+  }),
   SafeSet: Set,
   String,
   StringPrototypeSlice(self, start, end) {
@@ -32885,7 +32885,7 @@ const validateFunction = (value, name) => {
   }
 }
 module.exports = {
-  AggregateError,
+  ...void (AggregateError),
   kEmptyObject: Object.freeze({}),
   once(callback) {
     let called = false
@@ -32922,12 +32922,12 @@ module.exports = {
       })
     })
   },
-  debuglog() {
+  k2() {
     return function () {}
   },
-  format,
+  ...void (format),
   inspect,
-  types: {
+  gK: {
     isAsyncFunction(fn) {
       return fn instanceof AsyncFunction
     },
@@ -32935,11 +32935,11 @@ module.exports = {
       return ArrayBuffer.isView(arr)
     }
   },
-  isBlob,
+  ...void (isBlob),
   deprecate(fn, message) {
     return fn
   },
-  addAbortListener:
+  gq:
     (__webpack_require__(50046).addAbortListener) ||
     function addAbortListener(signal, listener) {
       if (signal === undefined) {
@@ -32970,7 +32970,7 @@ module.exports = {
         }
       }
     },
-  AbortSignalAny:
+  x4:
     AbortSignal.any ||
     function AbortSignalAny(signals) {
       // Fast path if there is only one signal.
@@ -33723,7 +33723,7 @@ module.exports.addAbortSignalNoValidate = function (signal, stream) {
   if (signal.aborted) {
     onAbort()
   } else {
-    addAbortListener = addAbortListener || (__webpack_require__(39599).addAbortListener)
+    addAbortListener = addAbortListener || (__webpack_require__(39599)/* .addAbortListener */ .gq)
     const disposable = addAbortListener(signal, onAbort)
     eos(stream, disposable[SymbolDispose])
   }
@@ -35155,7 +35155,7 @@ function eos(stream, options, callback) {
     if (options.signal.aborted) {
       process.nextTick(abort)
     } else {
-      addAbortListener = addAbortListener || (__webpack_require__(39599).addAbortListener)
+      addAbortListener = addAbortListener || (__webpack_require__(39599)/* .addAbortListener */ .gq)
       const disposable = addAbortListener(options.signal, abort)
       const originalCallback = callback
       callback = once((...args) => {
@@ -35182,7 +35182,7 @@ function eosWeb(stream, options, callback) {
     if (options.signal.aborted) {
       process.nextTick(abort)
     } else {
-      addAbortListener = addAbortListener || (__webpack_require__(39599).addAbortListener)
+      addAbortListener = addAbortListener || (__webpack_require__(39599)/* .addAbortListener */ .gq)
       const disposable = addAbortListener(options.signal, abort)
       const originalCallback = callback
       callback = once((...args) => {
@@ -35503,7 +35503,7 @@ function map(fn, options) {
   validateInteger(highWaterMark, 'options.highWaterMark', 0)
   highWaterMark += concurrency
   return async function* map() {
-    const signal = (__webpack_require__(39599).AbortSignalAny)(
+    const signal = (__webpack_require__(39599)/* .AbortSignalAny */ .x4)(
       [options === null || options === undefined ? undefined : options.signal].filter(Boolean)
     )
     const stream = this
@@ -36134,7 +36134,7 @@ function pipelineImpl(streams, callback, opts) {
   function abort() {
     finishImpl(new AbortError())
   }
-  addAbortListener = addAbortListener || (__webpack_require__(39599).addAbortListener)
+  addAbortListener = addAbortListener || (__webpack_require__(39599)/* .addAbortListener */ .gq)
   let disposable
   if (outerSignal) {
     disposable = addAbortListener(outerSignal, abort)
@@ -36475,7 +36475,7 @@ const { Stream, prependListener } = __webpack_require__(95556)
 const { Buffer } = __webpack_require__(1048)
 const { addAbortSignal } = __webpack_require__(41920)
 const eos = __webpack_require__(2947)
-let debug = (__webpack_require__(39599).debuglog)('stream', (fn) => {
+let debug = (__webpack_require__(39599)/* .debuglog */ .k2)('stream', (fn) => {
   debug = fn
 })
 const BufferList = __webpack_require__(36052)
@@ -39145,7 +39145,7 @@ const {
   codes: { ERR_SOCKET_BAD_PORT, ERR_INVALID_ARG_TYPE, ERR_INVALID_ARG_VALUE, ERR_OUT_OF_RANGE, ERR_UNKNOWN_SIGNAL }
 } = __webpack_require__(92920)
 const { normalizeEncoding } = __webpack_require__(39599)
-const { isAsyncFunction, isArrayBufferView } = (__webpack_require__(39599).types)
+const { isAsyncFunction, isArrayBufferView } = (__webpack_require__(39599)/* .types */ .gK)
 const signals = {}
 
 /**
@@ -40133,9 +40133,9 @@ module.exports = {
     return Object.setPrototypeOf(target, proto)
   },
   Promise,
-  PromisePrototypeCatch(self, fn) {
+  ...void (function (self, fn) {
     return self.catch(fn)
-  },
+  }),
   PromisePrototypeThen(self, thenFn, catchFn) {
     return self.then(thenFn, catchFn)
   },
@@ -40146,9 +40146,9 @@ module.exports = {
     return Promise.resolve(val)
   },
   ReflectApply: Reflect.apply,
-  RegExpPrototypeTest(self, value) {
+  ...void (function (self, value) {
     return self.test(value)
-  },
+  }),
   SafeSet: Set,
   String,
   StringPrototypeSlice(self, start, end) {
@@ -40219,7 +40219,7 @@ const validateFunction = (value, name) => {
   }
 }
 module.exports = {
-  AggregateError,
+  ...void (AggregateError),
   kEmptyObject: Object.freeze({}),
   once(callback) {
     let called = false
@@ -40256,12 +40256,12 @@ module.exports = {
       })
     })
   },
-  debuglog() {
+  k2() {
     return function () {}
   },
-  format,
+  ...void (format),
   inspect,
-  types: {
+  gK: {
     isAsyncFunction(fn) {
       return fn instanceof AsyncFunction
     },
@@ -40269,11 +40269,11 @@ module.exports = {
       return ArrayBuffer.isView(arr)
     }
   },
-  isBlob,
+  ...void (isBlob),
   deprecate(fn, message) {
     return fn
   },
-  addAbortListener:
+  gq:
     (__webpack_require__(50046).addAbortListener) ||
     function addAbortListener(signal, listener) {
       if (signal === undefined) {
@@ -40304,7 +40304,7 @@ module.exports = {
         }
       }
     },
-  AbortSignalAny:
+  x4:
     AbortSignal.any ||
     function AbortSignalAny(signals) {
       // Fast path if there is only one signal.
@@ -41136,7 +41136,7 @@ module.exports.addAbortSignalNoValidate = function (signal, stream) {
   if (signal.aborted) {
     onAbort()
   } else {
-    addAbortListener = addAbortListener || (__webpack_require__(79361).addAbortListener)
+    addAbortListener = addAbortListener || (__webpack_require__(79361)/* .addAbortListener */ .gq)
     const disposable = addAbortListener(signal, onAbort)
     eos(stream, disposable[SymbolDispose])
   }
@@ -42568,7 +42568,7 @@ function eos(stream, options, callback) {
     if (options.signal.aborted) {
       process.nextTick(abort)
     } else {
-      addAbortListener = addAbortListener || (__webpack_require__(79361).addAbortListener)
+      addAbortListener = addAbortListener || (__webpack_require__(79361)/* .addAbortListener */ .gq)
       const disposable = addAbortListener(options.signal, abort)
       const originalCallback = callback
       callback = once((...args) => {
@@ -42595,7 +42595,7 @@ function eosWeb(stream, options, callback) {
     if (options.signal.aborted) {
       process.nextTick(abort)
     } else {
-      addAbortListener = addAbortListener || (__webpack_require__(79361).addAbortListener)
+      addAbortListener = addAbortListener || (__webpack_require__(79361)/* .addAbortListener */ .gq)
       const disposable = addAbortListener(options.signal, abort)
       const originalCallback = callback
       callback = once((...args) => {
@@ -42916,7 +42916,7 @@ function map(fn, options) {
   validateInteger(highWaterMark, 'options.highWaterMark', 0)
   highWaterMark += concurrency
   return async function* map() {
-    const signal = (__webpack_require__(79361).AbortSignalAny)(
+    const signal = (__webpack_require__(79361)/* .AbortSignalAny */ .x4)(
       [options === null || options === undefined ? undefined : options.signal].filter(Boolean)
     )
     const stream = this
@@ -43547,7 +43547,7 @@ function pipelineImpl(streams, callback, opts) {
   function abort() {
     finishImpl(new AbortError())
   }
-  addAbortListener = addAbortListener || (__webpack_require__(79361).addAbortListener)
+  addAbortListener = addAbortListener || (__webpack_require__(79361)/* .addAbortListener */ .gq)
   let disposable
   if (outerSignal) {
     disposable = addAbortListener(outerSignal, abort)
@@ -43888,7 +43888,7 @@ const { Stream, prependListener } = __webpack_require__(86590)
 const { Buffer } = __webpack_require__(1048)
 const { addAbortSignal } = __webpack_require__(6218)
 const eos = __webpack_require__(74501)
-let debug = (__webpack_require__(79361).debuglog)('stream', (fn) => {
+let debug = (__webpack_require__(79361)/* .debuglog */ .k2)('stream', (fn) => {
   debug = fn
 })
 const BufferList = __webpack_require__(95957)
@@ -46558,7 +46558,7 @@ const {
   codes: { ERR_SOCKET_BAD_PORT, ERR_INVALID_ARG_TYPE, ERR_INVALID_ARG_VALUE, ERR_OUT_OF_RANGE, ERR_UNKNOWN_SIGNAL }
 } = __webpack_require__(13118)
 const { normalizeEncoding } = __webpack_require__(79361)
-const { isAsyncFunction, isArrayBufferView } = (__webpack_require__(79361).types)
+const { isAsyncFunction, isArrayBufferView } = (__webpack_require__(79361)/* .types */ .gK)
 const signals = {}
 
 /**
@@ -47546,9 +47546,9 @@ module.exports = {
     return Object.setPrototypeOf(target, proto)
   },
   Promise,
-  PromisePrototypeCatch(self, fn) {
+  ...void (function (self, fn) {
     return self.catch(fn)
-  },
+  }),
   PromisePrototypeThen(self, thenFn, catchFn) {
     return self.then(thenFn, catchFn)
   },
@@ -47559,9 +47559,9 @@ module.exports = {
     return Promise.resolve(val)
   },
   ReflectApply: Reflect.apply,
-  RegExpPrototypeTest(self, value) {
+  ...void (function (self, value) {
     return self.test(value)
-  },
+  }),
   SafeSet: Set,
   String,
   StringPrototypeSlice(self, start, end) {
@@ -47632,7 +47632,7 @@ const validateFunction = (value, name) => {
   }
 }
 module.exports = {
-  AggregateError,
+  ...void (AggregateError),
   kEmptyObject: Object.freeze({}),
   once(callback) {
     let called = false
@@ -47669,12 +47669,12 @@ module.exports = {
       })
     })
   },
-  debuglog() {
+  k2() {
     return function () {}
   },
-  format,
+  ...void (format),
   inspect,
-  types: {
+  gK: {
     isAsyncFunction(fn) {
       return fn instanceof AsyncFunction
     },
@@ -47682,11 +47682,11 @@ module.exports = {
       return ArrayBuffer.isView(arr)
     }
   },
-  isBlob,
+  ...void (isBlob),
   deprecate(fn, message) {
     return fn
   },
-  addAbortListener:
+  gq:
     (__webpack_require__(50046).addAbortListener) ||
     function addAbortListener(signal, listener) {
       if (signal === undefined) {
@@ -47717,7 +47717,7 @@ module.exports = {
         }
       }
     },
-  AbortSignalAny:
+  x4:
     AbortSignal.any ||
     function AbortSignalAny(signals) {
       // Fast path if there is only one signal.
@@ -48459,7 +48459,7 @@ module.exports.addAbortSignalNoValidate = function (signal, stream) {
   if (signal.aborted) {
     onAbort()
   } else {
-    addAbortListener = addAbortListener || (__webpack_require__(22272).addAbortListener)
+    addAbortListener = addAbortListener || (__webpack_require__(22272)/* .addAbortListener */ .gq)
     const disposable = addAbortListener(signal, onAbort)
     eos(stream, disposable[SymbolDispose])
   }
@@ -49891,7 +49891,7 @@ function eos(stream, options, callback) {
     if (options.signal.aborted) {
       process.nextTick(abort)
     } else {
-      addAbortListener = addAbortListener || (__webpack_require__(22272).addAbortListener)
+      addAbortListener = addAbortListener || (__webpack_require__(22272)/* .addAbortListener */ .gq)
       const disposable = addAbortListener(options.signal, abort)
       const originalCallback = callback
       callback = once((...args) => {
@@ -49918,7 +49918,7 @@ function eosWeb(stream, options, callback) {
     if (options.signal.aborted) {
       process.nextTick(abort)
     } else {
-      addAbortListener = addAbortListener || (__webpack_require__(22272).addAbortListener)
+      addAbortListener = addAbortListener || (__webpack_require__(22272)/* .addAbortListener */ .gq)
       const disposable = addAbortListener(options.signal, abort)
       const originalCallback = callback
       callback = once((...args) => {
@@ -50239,7 +50239,7 @@ function map(fn, options) {
   validateInteger(highWaterMark, 'options.highWaterMark', 0)
   highWaterMark += concurrency
   return async function* map() {
-    const signal = (__webpack_require__(22272).AbortSignalAny)(
+    const signal = (__webpack_require__(22272)/* .AbortSignalAny */ .x4)(
       [options === null || options === undefined ? undefined : options.signal].filter(Boolean)
     )
     const stream = this
@@ -50870,7 +50870,7 @@ function pipelineImpl(streams, callback, opts) {
   function abort() {
     finishImpl(new AbortError())
   }
-  addAbortListener = addAbortListener || (__webpack_require__(22272).addAbortListener)
+  addAbortListener = addAbortListener || (__webpack_require__(22272)/* .addAbortListener */ .gq)
   let disposable
   if (outerSignal) {
     disposable = addAbortListener(outerSignal, abort)
@@ -51211,7 +51211,7 @@ const { Stream, prependListener } = __webpack_require__(56051)
 const { Buffer } = __webpack_require__(1048)
 const { addAbortSignal } = __webpack_require__(89011)
 const eos = __webpack_require__(46814)
-let debug = (__webpack_require__(22272).debuglog)('stream', (fn) => {
+let debug = (__webpack_require__(22272)/* .debuglog */ .k2)('stream', (fn) => {
   debug = fn
 })
 const BufferList = __webpack_require__(92505)
@@ -53881,7 +53881,7 @@ const {
   codes: { ERR_SOCKET_BAD_PORT, ERR_INVALID_ARG_TYPE, ERR_INVALID_ARG_VALUE, ERR_OUT_OF_RANGE, ERR_UNKNOWN_SIGNAL }
 } = __webpack_require__(91667)
 const { normalizeEncoding } = __webpack_require__(22272)
-const { isAsyncFunction, isArrayBufferView } = (__webpack_require__(22272).types)
+const { isAsyncFunction, isArrayBufferView } = (__webpack_require__(22272)/* .types */ .gK)
 const signals = {}
 
 /**
@@ -54869,9 +54869,9 @@ module.exports = {
     return Object.setPrototypeOf(target, proto)
   },
   Promise,
-  PromisePrototypeCatch(self, fn) {
+  ...void (function (self, fn) {
     return self.catch(fn)
-  },
+  }),
   PromisePrototypeThen(self, thenFn, catchFn) {
     return self.then(thenFn, catchFn)
   },
@@ -54882,9 +54882,9 @@ module.exports = {
     return Promise.resolve(val)
   },
   ReflectApply: Reflect.apply,
-  RegExpPrototypeTest(self, value) {
+  ...void (function (self, value) {
     return self.test(value)
-  },
+  }),
   SafeSet: Set,
   String,
   StringPrototypeSlice(self, start, end) {
@@ -54955,7 +54955,7 @@ const validateFunction = (value, name) => {
   }
 }
 module.exports = {
-  AggregateError,
+  ...void (AggregateError),
   kEmptyObject: Object.freeze({}),
   once(callback) {
     let called = false
@@ -54992,12 +54992,12 @@ module.exports = {
       })
     })
   },
-  debuglog() {
+  k2() {
     return function () {}
   },
-  format,
+  ...void (format),
   inspect,
-  types: {
+  gK: {
     isAsyncFunction(fn) {
       return fn instanceof AsyncFunction
     },
@@ -55005,11 +55005,11 @@ module.exports = {
       return ArrayBuffer.isView(arr)
     }
   },
-  isBlob,
+  ...void (isBlob),
   deprecate(fn, message) {
     return fn
   },
-  addAbortListener:
+  gq:
     (__webpack_require__(50046).addAbortListener) ||
     function addAbortListener(signal, listener) {
       if (signal === undefined) {
@@ -55040,7 +55040,7 @@ module.exports = {
         }
       }
     },
-  AbortSignalAny:
+  x4:
     AbortSignal.any ||
     function AbortSignalAny(signals) {
       // Fast path if there is only one signal.
@@ -55908,7 +55908,7 @@ module.exports.addAbortSignalNoValidate = function (signal, stream) {
   if (signal.aborted) {
     onAbort()
   } else {
-    addAbortListener = addAbortListener || (__webpack_require__(16664).addAbortListener)
+    addAbortListener = addAbortListener || (__webpack_require__(16664)/* .addAbortListener */ .gq)
     const disposable = addAbortListener(signal, onAbort)
     eos(stream, disposable[SymbolDispose])
   }
@@ -57340,7 +57340,7 @@ function eos(stream, options, callback) {
     if (options.signal.aborted) {
       process.nextTick(abort)
     } else {
-      addAbortListener = addAbortListener || (__webpack_require__(16664).addAbortListener)
+      addAbortListener = addAbortListener || (__webpack_require__(16664)/* .addAbortListener */ .gq)
       const disposable = addAbortListener(options.signal, abort)
       const originalCallback = callback
       callback = once((...args) => {
@@ -57367,7 +57367,7 @@ function eosWeb(stream, options, callback) {
     if (options.signal.aborted) {
       process.nextTick(abort)
     } else {
-      addAbortListener = addAbortListener || (__webpack_require__(16664).addAbortListener)
+      addAbortListener = addAbortListener || (__webpack_require__(16664)/* .addAbortListener */ .gq)
       const disposable = addAbortListener(options.signal, abort)
       const originalCallback = callback
       callback = once((...args) => {
@@ -57688,7 +57688,7 @@ function map(fn, options) {
   validateInteger(highWaterMark, 'options.highWaterMark', 0)
   highWaterMark += concurrency
   return async function* map() {
-    const signal = (__webpack_require__(16664).AbortSignalAny)(
+    const signal = (__webpack_require__(16664)/* .AbortSignalAny */ .x4)(
       [options === null || options === undefined ? undefined : options.signal].filter(Boolean)
     )
     const stream = this
@@ -58319,7 +58319,7 @@ function pipelineImpl(streams, callback, opts) {
   function abort() {
     finishImpl(new AbortError())
   }
-  addAbortListener = addAbortListener || (__webpack_require__(16664).addAbortListener)
+  addAbortListener = addAbortListener || (__webpack_require__(16664)/* .addAbortListener */ .gq)
   let disposable
   if (outerSignal) {
     disposable = addAbortListener(outerSignal, abort)
@@ -58660,7 +58660,7 @@ const { Stream, prependListener } = __webpack_require__(39675)
 const { Buffer } = __webpack_require__(1048)
 const { addAbortSignal } = __webpack_require__(97371)
 const eos = __webpack_require__(29574)
-let debug = (__webpack_require__(16664).debuglog)('stream', (fn) => {
+let debug = (__webpack_require__(16664)/* .debuglog */ .k2)('stream', (fn) => {
   debug = fn
 })
 const BufferList = __webpack_require__(71553)
@@ -61330,7 +61330,7 @@ const {
   codes: { ERR_SOCKET_BAD_PORT, ERR_INVALID_ARG_TYPE, ERR_INVALID_ARG_VALUE, ERR_OUT_OF_RANGE, ERR_UNKNOWN_SIGNAL }
 } = __webpack_require__(22875)
 const { normalizeEncoding } = __webpack_require__(16664)
-const { isAsyncFunction, isArrayBufferView } = (__webpack_require__(16664).types)
+const { isAsyncFunction, isArrayBufferView } = (__webpack_require__(16664)/* .types */ .gK)
 const signals = {}
 
 /**
@@ -62318,9 +62318,9 @@ module.exports = {
     return Object.setPrototypeOf(target, proto)
   },
   Promise,
-  PromisePrototypeCatch(self, fn) {
+  ...void (function (self, fn) {
     return self.catch(fn)
-  },
+  }),
   PromisePrototypeThen(self, thenFn, catchFn) {
     return self.then(thenFn, catchFn)
   },
@@ -62331,9 +62331,9 @@ module.exports = {
     return Promise.resolve(val)
   },
   ReflectApply: Reflect.apply,
-  RegExpPrototypeTest(self, value) {
+  ...void (function (self, value) {
     return self.test(value)
-  },
+  }),
   SafeSet: Set,
   String,
   StringPrototypeSlice(self, start, end) {
@@ -62404,7 +62404,7 @@ const validateFunction = (value, name) => {
   }
 }
 module.exports = {
-  AggregateError,
+  ...void (AggregateError),
   kEmptyObject: Object.freeze({}),
   once(callback) {
     let called = false
@@ -62441,12 +62441,12 @@ module.exports = {
       })
     })
   },
-  debuglog() {
+  k2() {
     return function () {}
   },
-  format,
+  ...void (format),
   inspect,
-  types: {
+  gK: {
     isAsyncFunction(fn) {
       return fn instanceof AsyncFunction
     },
@@ -62454,11 +62454,11 @@ module.exports = {
       return ArrayBuffer.isView(arr)
     }
   },
-  isBlob,
+  ...void (isBlob),
   deprecate(fn, message) {
     return fn
   },
-  addAbortListener:
+  gq:
     (__webpack_require__(50046).addAbortListener) ||
     function addAbortListener(signal, listener) {
       if (signal === undefined) {
@@ -62489,7 +62489,7 @@ module.exports = {
         }
       }
     },
-  AbortSignalAny:
+  x4:
     AbortSignal.any ||
     function AbortSignalAny(signals) {
       // Fast path if there is only one signal.
@@ -63285,7 +63285,7 @@ module.exports.addAbortSignalNoValidate = function (signal, stream) {
   if (signal.aborted) {
     onAbort()
   } else {
-    addAbortListener = addAbortListener || (__webpack_require__(94774).addAbortListener)
+    addAbortListener = addAbortListener || (__webpack_require__(94774)/* .addAbortListener */ .gq)
     const disposable = addAbortListener(signal, onAbort)
     eos(stream, disposable[SymbolDispose])
   }
@@ -64717,7 +64717,7 @@ function eos(stream, options, callback) {
     if (options.signal.aborted) {
       process.nextTick(abort)
     } else {
-      addAbortListener = addAbortListener || (__webpack_require__(94774).addAbortListener)
+      addAbortListener = addAbortListener || (__webpack_require__(94774)/* .addAbortListener */ .gq)
       const disposable = addAbortListener(options.signal, abort)
       const originalCallback = callback
       callback = once((...args) => {
@@ -64744,7 +64744,7 @@ function eosWeb(stream, options, callback) {
     if (options.signal.aborted) {
       process.nextTick(abort)
     } else {
-      addAbortListener = addAbortListener || (__webpack_require__(94774).addAbortListener)
+      addAbortListener = addAbortListener || (__webpack_require__(94774)/* .addAbortListener */ .gq)
       const disposable = addAbortListener(options.signal, abort)
       const originalCallback = callback
       callback = once((...args) => {
@@ -65065,7 +65065,7 @@ function map(fn, options) {
   validateInteger(highWaterMark, 'options.highWaterMark', 0)
   highWaterMark += concurrency
   return async function* map() {
-    const signal = (__webpack_require__(94774).AbortSignalAny)(
+    const signal = (__webpack_require__(94774)/* .AbortSignalAny */ .x4)(
       [options === null || options === undefined ? undefined : options.signal].filter(Boolean)
     )
     const stream = this
@@ -65696,7 +65696,7 @@ function pipelineImpl(streams, callback, opts) {
   function abort() {
     finishImpl(new AbortError())
   }
-  addAbortListener = addAbortListener || (__webpack_require__(94774).addAbortListener)
+  addAbortListener = addAbortListener || (__webpack_require__(94774)/* .addAbortListener */ .gq)
   let disposable
   if (outerSignal) {
     disposable = addAbortListener(outerSignal, abort)
@@ -66037,7 +66037,7 @@ const { Stream, prependListener } = __webpack_require__(56921)
 const { Buffer } = __webpack_require__(1048)
 const { addAbortSignal } = __webpack_require__(21073)
 const eos = __webpack_require__(67724)
-let debug = (__webpack_require__(94774).debuglog)('stream', (fn) => {
+let debug = (__webpack_require__(94774)/* .debuglog */ .k2)('stream', (fn) => {
   debug = fn
 })
 const BufferList = __webpack_require__(41427)
@@ -68707,7 +68707,7 @@ const {
   codes: { ERR_SOCKET_BAD_PORT, ERR_INVALID_ARG_TYPE, ERR_INVALID_ARG_VALUE, ERR_OUT_OF_RANGE, ERR_UNKNOWN_SIGNAL }
 } = __webpack_require__(87349)
 const { normalizeEncoding } = __webpack_require__(94774)
-const { isAsyncFunction, isArrayBufferView } = (__webpack_require__(94774).types)
+const { isAsyncFunction, isArrayBufferView } = (__webpack_require__(94774)/* .types */ .gK)
 const signals = {}
 
 /**
@@ -69695,9 +69695,9 @@ module.exports = {
     return Object.setPrototypeOf(target, proto)
   },
   Promise,
-  PromisePrototypeCatch(self, fn) {
+  ...void (function (self, fn) {
     return self.catch(fn)
-  },
+  }),
   PromisePrototypeThen(self, thenFn, catchFn) {
     return self.then(thenFn, catchFn)
   },
@@ -69708,9 +69708,9 @@ module.exports = {
     return Promise.resolve(val)
   },
   ReflectApply: Reflect.apply,
-  RegExpPrototypeTest(self, value) {
+  ...void (function (self, value) {
     return self.test(value)
-  },
+  }),
   SafeSet: Set,
   String,
   StringPrototypeSlice(self, start, end) {
@@ -69781,7 +69781,7 @@ const validateFunction = (value, name) => {
   }
 }
 module.exports = {
-  AggregateError,
+  ...void (AggregateError),
   kEmptyObject: Object.freeze({}),
   once(callback) {
     let called = false
@@ -69818,12 +69818,12 @@ module.exports = {
       })
     })
   },
-  debuglog() {
+  k2() {
     return function () {}
   },
-  format,
+  ...void (format),
   inspect,
-  types: {
+  gK: {
     isAsyncFunction(fn) {
       return fn instanceof AsyncFunction
     },
@@ -69831,11 +69831,11 @@ module.exports = {
       return ArrayBuffer.isView(arr)
     }
   },
-  isBlob,
+  ...void (isBlob),
   deprecate(fn, message) {
     return fn
   },
-  addAbortListener:
+  gq:
     (__webpack_require__(50046).addAbortListener) ||
     function addAbortListener(signal, listener) {
       if (signal === undefined) {
@@ -69866,7 +69866,7 @@ module.exports = {
         }
       }
     },
-  AbortSignalAny:
+  x4:
     AbortSignal.any ||
     function AbortSignalAny(signals) {
       // Fast path if there is only one signal.
@@ -70620,7 +70620,7 @@ module.exports.addAbortSignalNoValidate = function (signal, stream) {
   if (signal.aborted) {
     onAbort()
   } else {
-    addAbortListener = addAbortListener || (__webpack_require__(62983).addAbortListener)
+    addAbortListener = addAbortListener || (__webpack_require__(62983)/* .addAbortListener */ .gq)
     const disposable = addAbortListener(signal, onAbort)
     eos(stream, disposable[SymbolDispose])
   }
@@ -72052,7 +72052,7 @@ function eos(stream, options, callback) {
     if (options.signal.aborted) {
       process.nextTick(abort)
     } else {
-      addAbortListener = addAbortListener || (__webpack_require__(62983).addAbortListener)
+      addAbortListener = addAbortListener || (__webpack_require__(62983)/* .addAbortListener */ .gq)
       const disposable = addAbortListener(options.signal, abort)
       const originalCallback = callback
       callback = once((...args) => {
@@ -72079,7 +72079,7 @@ function eosWeb(stream, options, callback) {
     if (options.signal.aborted) {
       process.nextTick(abort)
     } else {
-      addAbortListener = addAbortListener || (__webpack_require__(62983).addAbortListener)
+      addAbortListener = addAbortListener || (__webpack_require__(62983)/* .addAbortListener */ .gq)
       const disposable = addAbortListener(options.signal, abort)
       const originalCallback = callback
       callback = once((...args) => {
@@ -72400,7 +72400,7 @@ function map(fn, options) {
   validateInteger(highWaterMark, 'options.highWaterMark', 0)
   highWaterMark += concurrency
   return async function* map() {
-    const signal = (__webpack_require__(62983).AbortSignalAny)(
+    const signal = (__webpack_require__(62983)/* .AbortSignalAny */ .x4)(
       [options === null || options === undefined ? undefined : options.signal].filter(Boolean)
     )
     const stream = this
@@ -73031,7 +73031,7 @@ function pipelineImpl(streams, callback, opts) {
   function abort() {
     finishImpl(new AbortError())
   }
-  addAbortListener = addAbortListener || (__webpack_require__(62983).addAbortListener)
+  addAbortListener = addAbortListener || (__webpack_require__(62983)/* .addAbortListener */ .gq)
   let disposable
   if (outerSignal) {
     disposable = addAbortListener(outerSignal, abort)
@@ -73372,7 +73372,7 @@ const { Stream, prependListener } = __webpack_require__(54412)
 const { Buffer } = __webpack_require__(1048)
 const { addAbortSignal } = __webpack_require__(94216)
 const eos = __webpack_require__(61963)
-let debug = (__webpack_require__(62983).debuglog)('stream', (fn) => {
+let debug = (__webpack_require__(62983)/* .debuglog */ .k2)('stream', (fn) => {
   debug = fn
 })
 const BufferList = __webpack_require__(23228)
@@ -76042,7 +76042,7 @@ const {
   codes: { ERR_SOCKET_BAD_PORT, ERR_INVALID_ARG_TYPE, ERR_INVALID_ARG_VALUE, ERR_OUT_OF_RANGE, ERR_UNKNOWN_SIGNAL }
 } = __webpack_require__(12256)
 const { normalizeEncoding } = __webpack_require__(62983)
-const { isAsyncFunction, isArrayBufferView } = (__webpack_require__(62983).types)
+const { isAsyncFunction, isArrayBufferView } = (__webpack_require__(62983)/* .types */ .gK)
 const signals = {}
 
 /**
@@ -77030,9 +77030,9 @@ module.exports = {
     return Object.setPrototypeOf(target, proto)
   },
   Promise,
-  PromisePrototypeCatch(self, fn) {
+  ...void (function (self, fn) {
     return self.catch(fn)
-  },
+  }),
   PromisePrototypeThen(self, thenFn, catchFn) {
     return self.then(thenFn, catchFn)
   },
@@ -77043,9 +77043,9 @@ module.exports = {
     return Promise.resolve(val)
   },
   ReflectApply: Reflect.apply,
-  RegExpPrototypeTest(self, value) {
+  ...void (function (self, value) {
     return self.test(value)
-  },
+  }),
   SafeSet: Set,
   String,
   StringPrototypeSlice(self, start, end) {
@@ -77116,7 +77116,7 @@ const validateFunction = (value, name) => {
   }
 }
 module.exports = {
-  AggregateError,
+  ...void (AggregateError),
   kEmptyObject: Object.freeze({}),
   once(callback) {
     let called = false
@@ -77153,12 +77153,12 @@ module.exports = {
       })
     })
   },
-  debuglog() {
+  k2() {
     return function () {}
   },
-  format,
+  ...void (format),
   inspect,
-  types: {
+  gK: {
     isAsyncFunction(fn) {
       return fn instanceof AsyncFunction
     },
@@ -77166,11 +77166,11 @@ module.exports = {
       return ArrayBuffer.isView(arr)
     }
   },
-  isBlob,
+  ...void (isBlob),
   deprecate(fn, message) {
     return fn
   },
-  addAbortListener:
+  gq:
     (__webpack_require__(50046).addAbortListener) ||
     function addAbortListener(signal, listener) {
       if (signal === undefined) {
@@ -77201,7 +77201,7 @@ module.exports = {
         }
       }
     },
-  AbortSignalAny:
+  x4:
     AbortSignal.any ||
     function AbortSignalAny(signals) {
       // Fast path if there is only one signal.
@@ -77945,7 +77945,7 @@ module.exports.addAbortSignalNoValidate = function (signal, stream) {
   if (signal.aborted) {
     onAbort()
   } else {
-    addAbortListener = addAbortListener || (__webpack_require__(55891).addAbortListener)
+    addAbortListener = addAbortListener || (__webpack_require__(55891)/* .addAbortListener */ .gq)
     const disposable = addAbortListener(signal, onAbort)
     eos(stream, disposable[SymbolDispose])
   }
@@ -79377,7 +79377,7 @@ function eos(stream, options, callback) {
     if (options.signal.aborted) {
       process.nextTick(abort)
     } else {
-      addAbortListener = addAbortListener || (__webpack_require__(55891).addAbortListener)
+      addAbortListener = addAbortListener || (__webpack_require__(55891)/* .addAbortListener */ .gq)
       const disposable = addAbortListener(options.signal, abort)
       const originalCallback = callback
       callback = once((...args) => {
@@ -79404,7 +79404,7 @@ function eosWeb(stream, options, callback) {
     if (options.signal.aborted) {
       process.nextTick(abort)
     } else {
-      addAbortListener = addAbortListener || (__webpack_require__(55891).addAbortListener)
+      addAbortListener = addAbortListener || (__webpack_require__(55891)/* .addAbortListener */ .gq)
       const disposable = addAbortListener(options.signal, abort)
       const originalCallback = callback
       callback = once((...args) => {
@@ -79725,7 +79725,7 @@ function map(fn, options) {
   validateInteger(highWaterMark, 'options.highWaterMark', 0)
   highWaterMark += concurrency
   return async function* map() {
-    const signal = (__webpack_require__(55891).AbortSignalAny)(
+    const signal = (__webpack_require__(55891)/* .AbortSignalAny */ .x4)(
       [options === null || options === undefined ? undefined : options.signal].filter(Boolean)
     )
     const stream = this
@@ -80356,7 +80356,7 @@ function pipelineImpl(streams, callback, opts) {
   function abort() {
     finishImpl(new AbortError())
   }
-  addAbortListener = addAbortListener || (__webpack_require__(55891).addAbortListener)
+  addAbortListener = addAbortListener || (__webpack_require__(55891)/* .addAbortListener */ .gq)
   let disposable
   if (outerSignal) {
     disposable = addAbortListener(outerSignal, abort)
@@ -80697,7 +80697,7 @@ const { Stream, prependListener } = __webpack_require__(23008)
 const { Buffer } = __webpack_require__(1048)
 const { addAbortSignal } = __webpack_require__(68524)
 const eos = __webpack_require__(79247)
-let debug = (__webpack_require__(55891).debuglog)('stream', (fn) => {
+let debug = (__webpack_require__(55891)/* .debuglog */ .k2)('stream', (fn) => {
   debug = fn
 })
 const BufferList = __webpack_require__(48920)
@@ -83367,7 +83367,7 @@ const {
   codes: { ERR_SOCKET_BAD_PORT, ERR_INVALID_ARG_TYPE, ERR_INVALID_ARG_VALUE, ERR_OUT_OF_RANGE, ERR_UNKNOWN_SIGNAL }
 } = __webpack_require__(54276)
 const { normalizeEncoding } = __webpack_require__(55891)
-const { isAsyncFunction, isArrayBufferView } = (__webpack_require__(55891).types)
+const { isAsyncFunction, isArrayBufferView } = (__webpack_require__(55891)/* .types */ .gK)
 const signals = {}
 
 /**
@@ -84355,9 +84355,9 @@ module.exports = {
     return Object.setPrototypeOf(target, proto)
   },
   Promise,
-  PromisePrototypeCatch(self, fn) {
+  ...void (function (self, fn) {
     return self.catch(fn)
-  },
+  }),
   PromisePrototypeThen(self, thenFn, catchFn) {
     return self.then(thenFn, catchFn)
   },
@@ -84368,9 +84368,9 @@ module.exports = {
     return Promise.resolve(val)
   },
   ReflectApply: Reflect.apply,
-  RegExpPrototypeTest(self, value) {
+  ...void (function (self, value) {
     return self.test(value)
-  },
+  }),
   SafeSet: Set,
   String,
   StringPrototypeSlice(self, start, end) {
@@ -84441,7 +84441,7 @@ const validateFunction = (value, name) => {
   }
 }
 module.exports = {
-  AggregateError,
+  ...void (AggregateError),
   kEmptyObject: Object.freeze({}),
   once(callback) {
     let called = false
@@ -84478,12 +84478,12 @@ module.exports = {
       })
     })
   },
-  debuglog() {
+  k2() {
     return function () {}
   },
-  format,
+  ...void (format),
   inspect,
-  types: {
+  gK: {
     isAsyncFunction(fn) {
       return fn instanceof AsyncFunction
     },
@@ -84491,11 +84491,11 @@ module.exports = {
       return ArrayBuffer.isView(arr)
     }
   },
-  isBlob,
+  ...void (isBlob),
   deprecate(fn, message) {
     return fn
   },
-  addAbortListener:
+  gq:
     (__webpack_require__(50046).addAbortListener) ||
     function addAbortListener(signal, listener) {
       if (signal === undefined) {
@@ -84526,7 +84526,7 @@ module.exports = {
         }
       }
     },
-  AbortSignalAny:
+  x4:
     AbortSignal.any ||
     function AbortSignalAny(signals) {
       // Fast path if there is only one signal.
@@ -89976,7 +89976,7 @@ function map(fn, options) {
   validateInteger(highWaterMark, 'options.highWaterMark', 0)
   highWaterMark += concurrency
   return async function* map() {
-    const signal = (util_namespaceFn().AbortSignalAny)(
+    const signal = (util_namespaceFn()/* AbortSignalAny */.x4)(
       [options === null || options === undefined ? undefined : options.signal].filter(Boolean)
     )
     const stream = this
@@ -91102,7 +91102,7 @@ class Quad extends Term {
                       this._graph.equals(other.graph);
   }
 }
-
+;
 
 // ### Escapes the quotes within the given literal
 function escapeQuotes(id) {
@@ -92012,7 +92012,7 @@ module.exports.addAbortSignalNoValidate = function (signal, stream) {
   if (signal.aborted) {
     onAbort()
   } else {
-    addAbortListener = addAbortListener || (__webpack_require__(3756).addAbortListener)
+    addAbortListener = addAbortListener || (__webpack_require__(3756)/* .addAbortListener */ .gq)
     const disposable = addAbortListener(signal, onAbort)
     eos(stream, disposable[SymbolDispose])
   }
@@ -93242,7 +93242,7 @@ function eos(stream, options, callback) {
     if (options.signal.aborted) {
       process.nextTick(abort)
     } else {
-      addAbortListener = addAbortListener || (__webpack_require__(3756).addAbortListener)
+      addAbortListener = addAbortListener || (__webpack_require__(3756)/* .addAbortListener */ .gq)
       const disposable = addAbortListener(options.signal, abort)
       const originalCallback = callback
       callback = once((...args) => {
@@ -93269,7 +93269,7 @@ function eosWeb(stream, options, callback) {
     if (options.signal.aborted) {
       process.nextTick(abort)
     } else {
-      addAbortListener = addAbortListener || (__webpack_require__(3756).addAbortListener)
+      addAbortListener = addAbortListener || (__webpack_require__(3756)/* .addAbortListener */ .gq)
       const disposable = addAbortListener(options.signal, abort)
       const originalCallback = callback
       callback = once((...args) => {
@@ -93756,7 +93756,7 @@ function pipelineImpl(streams, callback, opts) {
   function abort() {
     finishImpl(new AbortError())
   }
-  addAbortListener = addAbortListener || (__webpack_require__(3756).addAbortListener)
+  addAbortListener = addAbortListener || (__webpack_require__(3756)/* .addAbortListener */ .gq)
   let disposable
   if (outerSignal) {
     disposable = addAbortListener(outerSignal, abort)
@@ -94097,7 +94097,7 @@ const { Stream, prependListener } = __webpack_require__(63815)
 const { Buffer } = __webpack_require__(1048)
 const { addAbortSignal } = __webpack_require__(46679)
 const eos = __webpack_require__(26866)
-let debug = (__webpack_require__(3756).debuglog)('stream', (fn) => {
+let debug = (__webpack_require__(3756)/* .debuglog */ .k2)('stream', (fn) => {
   debug = fn
 })
 const BufferList = __webpack_require__(37557)
@@ -96767,7 +96767,7 @@ const {
   codes: { ERR_SOCKET_BAD_PORT, ERR_INVALID_ARG_TYPE, ERR_INVALID_ARG_VALUE, ERR_OUT_OF_RANGE, ERR_UNKNOWN_SIGNAL }
 } = __webpack_require__(90231)
 const { normalizeEncoding } = __webpack_require__(3756)
-const { isAsyncFunction, isArrayBufferView } = (__webpack_require__(3756).types)
+const { isAsyncFunction, isArrayBufferView } = (__webpack_require__(3756)/* .types */ .gK)
 const signals = {}
 
 /**
@@ -97712,9 +97712,9 @@ module.exports = {
     return Object.setPrototypeOf(target, proto)
   },
   Promise,
-  PromisePrototypeCatch(self, fn) {
+  ...void (function (self, fn) {
     return self.catch(fn)
-  },
+  }),
   PromisePrototypeThen(self, thenFn, catchFn) {
     return self.then(thenFn, catchFn)
   },
@@ -97725,9 +97725,9 @@ module.exports = {
     return Promise.resolve(val)
   },
   ReflectApply: Reflect.apply,
-  RegExpPrototypeTest(self, value) {
+  ...void (function (self, value) {
     return self.test(value)
-  },
+  }),
   SafeSet: Set,
   String,
   StringPrototypeSlice(self, start, end) {
@@ -97798,7 +97798,7 @@ const validateFunction = (value, name) => {
   }
 }
 module.exports = {
-  AggregateError,
+  ...void (AggregateError),
   kEmptyObject: Object.freeze({}),
   once(callback) {
     let called = false
@@ -97835,12 +97835,12 @@ module.exports = {
       })
     })
   },
-  debuglog() {
+  k2() {
     return function () {}
   },
-  format,
+  ...void (format),
   inspect,
-  types: {
+  gK: {
     isAsyncFunction(fn) {
       return fn instanceof AsyncFunction
     },
@@ -97848,11 +97848,11 @@ module.exports = {
       return ArrayBuffer.isView(arr)
     }
   },
-  isBlob,
+  ...void (isBlob),
   deprecate(fn, message) {
     return fn
   },
-  addAbortListener:
+  gq:
     (__webpack_require__(50046).addAbortListener) ||
     function addAbortListener(signal, listener) {
       if (signal === undefined) {
@@ -97883,7 +97883,7 @@ module.exports = {
         }
       }
     },
-  AbortSignalAny:
+  x4:
     AbortSignal.any ||
     function AbortSignalAny(signals) {
       // Fast path if there is only one signal.
@@ -98419,7 +98419,7 @@ module.exports.addAbortSignalNoValidate = function (signal, stream) {
   if (signal.aborted) {
     onAbort()
   } else {
-    addAbortListener = addAbortListener || (__webpack_require__(64819).addAbortListener)
+    addAbortListener = addAbortListener || (__webpack_require__(64819)/* .addAbortListener */ .gq)
     const disposable = addAbortListener(signal, onAbort)
     eos(stream, disposable[SymbolDispose])
   }
@@ -99851,7 +99851,7 @@ function eos(stream, options, callback) {
     if (options.signal.aborted) {
       process.nextTick(abort)
     } else {
-      addAbortListener = addAbortListener || (__webpack_require__(64819).addAbortListener)
+      addAbortListener = addAbortListener || (__webpack_require__(64819)/* .addAbortListener */ .gq)
       const disposable = addAbortListener(options.signal, abort)
       const originalCallback = callback
       callback = once((...args) => {
@@ -99878,7 +99878,7 @@ function eosWeb(stream, options, callback) {
     if (options.signal.aborted) {
       process.nextTick(abort)
     } else {
-      addAbortListener = addAbortListener || (__webpack_require__(64819).addAbortListener)
+      addAbortListener = addAbortListener || (__webpack_require__(64819)/* .addAbortListener */ .gq)
       const disposable = addAbortListener(options.signal, abort)
       const originalCallback = callback
       callback = once((...args) => {
@@ -100199,7 +100199,7 @@ function map(fn, options) {
   validateInteger(highWaterMark, 'options.highWaterMark', 0)
   highWaterMark += concurrency
   return async function* map() {
-    const signal = (__webpack_require__(64819).AbortSignalAny)(
+    const signal = (__webpack_require__(64819)/* .AbortSignalAny */ .x4)(
       [options === null || options === undefined ? undefined : options.signal].filter(Boolean)
     )
     const stream = this
@@ -100830,7 +100830,7 @@ function pipelineImpl(streams, callback, opts) {
   function abort() {
     finishImpl(new AbortError())
   }
-  addAbortListener = addAbortListener || (__webpack_require__(64819).addAbortListener)
+  addAbortListener = addAbortListener || (__webpack_require__(64819)/* .addAbortListener */ .gq)
   let disposable
   if (outerSignal) {
     disposable = addAbortListener(outerSignal, abort)
@@ -101171,7 +101171,7 @@ const { Stream, prependListener } = __webpack_require__(60320)
 const { Buffer } = __webpack_require__(1048)
 const { addAbortSignal } = __webpack_require__(13644)
 const eos = __webpack_require__(27087)
-let debug = (__webpack_require__(64819).debuglog)('stream', (fn) => {
+let debug = (__webpack_require__(64819)/* .debuglog */ .k2)('stream', (fn) => {
   debug = fn
 })
 const BufferList = __webpack_require__(82872)
@@ -103841,7 +103841,7 @@ const {
   codes: { ERR_SOCKET_BAD_PORT, ERR_INVALID_ARG_TYPE, ERR_INVALID_ARG_VALUE, ERR_OUT_OF_RANGE, ERR_UNKNOWN_SIGNAL }
 } = __webpack_require__(30820)
 const { normalizeEncoding } = __webpack_require__(64819)
-const { isAsyncFunction, isArrayBufferView } = (__webpack_require__(64819).types)
+const { isAsyncFunction, isArrayBufferView } = (__webpack_require__(64819)/* .types */ .gK)
 const signals = {}
 
 /**
@@ -104829,9 +104829,9 @@ module.exports = {
     return Object.setPrototypeOf(target, proto)
   },
   Promise,
-  PromisePrototypeCatch(self, fn) {
+  ...void (function (self, fn) {
     return self.catch(fn)
-  },
+  }),
   PromisePrototypeThen(self, thenFn, catchFn) {
     return self.then(thenFn, catchFn)
   },
@@ -104842,9 +104842,9 @@ module.exports = {
     return Promise.resolve(val)
   },
   ReflectApply: Reflect.apply,
-  RegExpPrototypeTest(self, value) {
+  ...void (function (self, value) {
     return self.test(value)
-  },
+  }),
   SafeSet: Set,
   String,
   StringPrototypeSlice(self, start, end) {
@@ -104915,7 +104915,7 @@ const validateFunction = (value, name) => {
   }
 }
 module.exports = {
-  AggregateError,
+  ...void (AggregateError),
   kEmptyObject: Object.freeze({}),
   once(callback) {
     let called = false
@@ -104952,12 +104952,12 @@ module.exports = {
       })
     })
   },
-  debuglog() {
+  k2() {
     return function () {}
   },
-  format,
+  ...void (format),
   inspect,
-  types: {
+  gK: {
     isAsyncFunction(fn) {
       return fn instanceof AsyncFunction
     },
@@ -104965,11 +104965,11 @@ module.exports = {
       return ArrayBuffer.isView(arr)
     }
   },
-  isBlob,
+  ...void (isBlob),
   deprecate(fn, message) {
     return fn
   },
-  addAbortListener:
+  gq:
     (__webpack_require__(50046).addAbortListener) ||
     function addAbortListener(signal, listener) {
       if (signal === undefined) {
@@ -105000,7 +105000,7 @@ module.exports = {
         }
       }
     },
-  AbortSignalAny:
+  x4:
     AbortSignal.any ||
     function AbortSignalAny(signals) {
       // Fast path if there is only one signal.
@@ -124942,7 +124942,7 @@ function map(fn, options) {
   validateInteger(highWaterMark, 'options.highWaterMark', 0)
   highWaterMark += concurrency
   return async function* map() {
-    const signal = (util_namespaceFn().AbortSignalAny)(
+    const signal = (util_namespaceFn()/* AbortSignalAny */.x4)(
       [options === null || options === undefined ? undefined : options.signal].filter(Boolean)
     )
     const stream = this
@@ -125625,11 +125625,11 @@ module.exports = {
 
 });
 
-;// EXTERNAL MODULE: ../../node_modules/buffer/index.js
-buffer_namespaceFn();
-
 ;// ../../node_modules/fetch-sparql-endpoint/node_modules/readable-stream/lib/ours/browser.js
 ours_browser_namespaceFn();
+
+;// EXTERNAL MODULE: ../../node_modules/buffer/index.js
+buffer_namespaceFn();
 
 ;// ../../node_modules/fetch-sparql-endpoint/node_modules/n3/src/IRIs.js
 const RDF  = 'http://www.w3.org/1999/02/22-rdf-syntax-ns#',
@@ -126798,7 +126798,7 @@ class Quad extends Term {
                       this._graph.equals(other.graph);
   }
 }
-
+;
 
 // ### Escapes the quotes within the given literal
 function escapeQuotes(id) {
@@ -128745,7 +128745,7 @@ module.exports.addAbortSignalNoValidate = function (signal, stream) {
   if (signal.aborted) {
     onAbort()
   } else {
-    addAbortListener = addAbortListener || (__webpack_require__(63437).addAbortListener)
+    addAbortListener = addAbortListener || (__webpack_require__(63437)/* .addAbortListener */ .gq)
     const disposable = addAbortListener(signal, onAbort)
     eos(stream, disposable[SymbolDispose])
   }
@@ -129975,7 +129975,7 @@ function eos(stream, options, callback) {
     if (options.signal.aborted) {
       process.nextTick(abort)
     } else {
-      addAbortListener = addAbortListener || (__webpack_require__(63437).addAbortListener)
+      addAbortListener = addAbortListener || (__webpack_require__(63437)/* .addAbortListener */ .gq)
       const disposable = addAbortListener(options.signal, abort)
       const originalCallback = callback
       callback = once((...args) => {
@@ -130002,7 +130002,7 @@ function eosWeb(stream, options, callback) {
     if (options.signal.aborted) {
       process.nextTick(abort)
     } else {
-      addAbortListener = addAbortListener || (__webpack_require__(63437).addAbortListener)
+      addAbortListener = addAbortListener || (__webpack_require__(63437)/* .addAbortListener */ .gq)
       const disposable = addAbortListener(options.signal, abort)
       const originalCallback = callback
       callback = once((...args) => {
@@ -130489,7 +130489,7 @@ function pipelineImpl(streams, callback, opts) {
   function abort() {
     finishImpl(new AbortError())
   }
-  addAbortListener = addAbortListener || (__webpack_require__(63437).addAbortListener)
+  addAbortListener = addAbortListener || (__webpack_require__(63437)/* .addAbortListener */ .gq)
   let disposable
   if (outerSignal) {
     disposable = addAbortListener(outerSignal, abort)
@@ -130830,7 +130830,7 @@ const { Stream, prependListener } = __webpack_require__(30690)
 const { Buffer } = __webpack_require__(1048)
 const { addAbortSignal } = __webpack_require__(63582)
 const eos = __webpack_require__(9177)
-let debug = (__webpack_require__(63437).debuglog)('stream', (fn) => {
+let debug = (__webpack_require__(63437)/* .debuglog */ .k2)('stream', (fn) => {
   debug = fn
 })
 const BufferList = __webpack_require__(58158)
@@ -133500,7 +133500,7 @@ const {
   codes: { ERR_SOCKET_BAD_PORT, ERR_INVALID_ARG_TYPE, ERR_INVALID_ARG_VALUE, ERR_OUT_OF_RANGE, ERR_UNKNOWN_SIGNAL }
 } = __webpack_require__(46994)
 const { normalizeEncoding } = __webpack_require__(63437)
-const { isAsyncFunction, isArrayBufferView } = (__webpack_require__(63437).types)
+const { isAsyncFunction, isArrayBufferView } = (__webpack_require__(63437)/* .types */ .gK)
 const signals = {}
 
 /**
@@ -134445,9 +134445,9 @@ module.exports = {
     return Object.setPrototypeOf(target, proto)
   },
   Promise,
-  PromisePrototypeCatch(self, fn) {
+  ...void (function (self, fn) {
     return self.catch(fn)
-  },
+  }),
   PromisePrototypeThen(self, thenFn, catchFn) {
     return self.then(thenFn, catchFn)
   },
@@ -134458,9 +134458,9 @@ module.exports = {
     return Promise.resolve(val)
   },
   ReflectApply: Reflect.apply,
-  RegExpPrototypeTest(self, value) {
+  ...void (function (self, value) {
     return self.test(value)
-  },
+  }),
   SafeSet: Set,
   String,
   StringPrototypeSlice(self, start, end) {
@@ -134531,7 +134531,7 @@ const validateFunction = (value, name) => {
   }
 }
 module.exports = {
-  AggregateError,
+  ...void (AggregateError),
   kEmptyObject: Object.freeze({}),
   once(callback) {
     let called = false
@@ -134568,12 +134568,12 @@ module.exports = {
       })
     })
   },
-  debuglog() {
+  k2() {
     return function () {}
   },
-  format,
+  ...void (format),
   inspect,
-  types: {
+  gK: {
     isAsyncFunction(fn) {
       return fn instanceof AsyncFunction
     },
@@ -134581,11 +134581,11 @@ module.exports = {
       return ArrayBuffer.isView(arr)
     }
   },
-  isBlob,
+  ...void (isBlob),
   deprecate(fn, message) {
     return fn
   },
-  addAbortListener:
+  gq:
     (__webpack_require__(50046).addAbortListener) ||
     function addAbortListener(signal, listener) {
       if (signal === undefined) {
@@ -134616,7 +134616,7 @@ module.exports = {
         }
       }
     },
-  AbortSignalAny:
+  x4:
     AbortSignal.any ||
     function AbortSignalAny(signals) {
       // Fast path if there is only one signal.
@@ -148667,7 +148667,7 @@ module.exports.addAbortSignalNoValidate = function (signal, stream) {
   if (signal.aborted) {
     onAbort()
   } else {
-    addAbortListener = addAbortListener || (__webpack_require__(83971).addAbortListener)
+    addAbortListener = addAbortListener || (__webpack_require__(83971)/* .addAbortListener */ .gq)
     const disposable = addAbortListener(signal, onAbort)
     eos(stream, disposable[SymbolDispose])
   }
@@ -150099,7 +150099,7 @@ function eos(stream, options, callback) {
     if (options.signal.aborted) {
       process.nextTick(abort)
     } else {
-      addAbortListener = addAbortListener || (__webpack_require__(83971).addAbortListener)
+      addAbortListener = addAbortListener || (__webpack_require__(83971)/* .addAbortListener */ .gq)
       const disposable = addAbortListener(options.signal, abort)
       const originalCallback = callback
       callback = once((...args) => {
@@ -150126,7 +150126,7 @@ function eosWeb(stream, options, callback) {
     if (options.signal.aborted) {
       process.nextTick(abort)
     } else {
-      addAbortListener = addAbortListener || (__webpack_require__(83971).addAbortListener)
+      addAbortListener = addAbortListener || (__webpack_require__(83971)/* .addAbortListener */ .gq)
       const disposable = addAbortListener(options.signal, abort)
       const originalCallback = callback
       callback = once((...args) => {
@@ -150447,7 +150447,7 @@ function map(fn, options) {
   validateInteger(highWaterMark, 'options.highWaterMark', 0)
   highWaterMark += concurrency
   return async function* map() {
-    const signal = (__webpack_require__(83971).AbortSignalAny)(
+    const signal = (__webpack_require__(83971)/* .AbortSignalAny */ .x4)(
       [options === null || options === undefined ? undefined : options.signal].filter(Boolean)
     )
     const stream = this
@@ -151078,7 +151078,7 @@ function pipelineImpl(streams, callback, opts) {
   function abort() {
     finishImpl(new AbortError())
   }
-  addAbortListener = addAbortListener || (__webpack_require__(83971).addAbortListener)
+  addAbortListener = addAbortListener || (__webpack_require__(83971)/* .addAbortListener */ .gq)
   let disposable
   if (outerSignal) {
     disposable = addAbortListener(outerSignal, abort)
@@ -151419,7 +151419,7 @@ const { Stream, prependListener } = __webpack_require__(96528)
 const { Buffer } = __webpack_require__(1048)
 const { addAbortSignal } = __webpack_require__(32028)
 const eos = __webpack_require__(41663)
-let debug = (__webpack_require__(83971).debuglog)('stream', (fn) => {
+let debug = (__webpack_require__(83971)/* .debuglog */ .k2)('stream', (fn) => {
   debug = fn
 })
 const BufferList = __webpack_require__(3816)
@@ -154089,7 +154089,7 @@ const {
   codes: { ERR_SOCKET_BAD_PORT, ERR_INVALID_ARG_TYPE, ERR_INVALID_ARG_VALUE, ERR_OUT_OF_RANGE, ERR_UNKNOWN_SIGNAL }
 } = __webpack_require__(1076)
 const { normalizeEncoding } = __webpack_require__(83971)
-const { isAsyncFunction, isArrayBufferView } = (__webpack_require__(83971).types)
+const { isAsyncFunction, isArrayBufferView } = (__webpack_require__(83971)/* .types */ .gK)
 const signals = {}
 
 /**
@@ -155077,9 +155077,9 @@ module.exports = {
     return Object.setPrototypeOf(target, proto)
   },
   Promise,
-  PromisePrototypeCatch(self, fn) {
+  ...void (function (self, fn) {
     return self.catch(fn)
-  },
+  }),
   PromisePrototypeThen(self, thenFn, catchFn) {
     return self.then(thenFn, catchFn)
   },
@@ -155090,9 +155090,9 @@ module.exports = {
     return Promise.resolve(val)
   },
   ReflectApply: Reflect.apply,
-  RegExpPrototypeTest(self, value) {
+  ...void (function (self, value) {
     return self.test(value)
-  },
+  }),
   SafeSet: Set,
   String,
   StringPrototypeSlice(self, start, end) {
@@ -155163,7 +155163,7 @@ const validateFunction = (value, name) => {
   }
 }
 module.exports = {
-  AggregateError,
+  ...void (AggregateError),
   kEmptyObject: Object.freeze({}),
   once(callback) {
     let called = false
@@ -155200,12 +155200,12 @@ module.exports = {
       })
     })
   },
-  debuglog() {
+  k2() {
     return function () {}
   },
-  format,
+  ...void (format),
   inspect,
-  types: {
+  gK: {
     isAsyncFunction(fn) {
       return fn instanceof AsyncFunction
     },
@@ -155213,11 +155213,11 @@ module.exports = {
       return ArrayBuffer.isView(arr)
     }
   },
-  isBlob,
+  ...void (isBlob),
   deprecate(fn, message) {
     return fn
   },
-  addAbortListener:
+  gq:
     (__webpack_require__(50046).addAbortListener) ||
     function addAbortListener(signal, listener) {
       if (signal === undefined) {
@@ -155248,7 +155248,7 @@ module.exports = {
         }
       }
     },
-  AbortSignalAny:
+  x4:
     AbortSignal.any ||
     function AbortSignalAny(signals) {
       // Fast path if there is only one signal.
@@ -158223,7 +158223,7 @@ module.exports.addAbortSignalNoValidate = function (signal, stream) {
   if (signal.aborted) {
     onAbort()
   } else {
-    addAbortListener = addAbortListener || (__webpack_require__(81649).addAbortListener)
+    addAbortListener = addAbortListener || (__webpack_require__(81649)/* .addAbortListener */ .gq)
     const disposable = addAbortListener(signal, onAbort)
     eos(stream, disposable[SymbolDispose])
   }
@@ -159655,7 +159655,7 @@ function eos(stream, options, callback) {
     if (options.signal.aborted) {
       process.nextTick(abort)
     } else {
-      addAbortListener = addAbortListener || (__webpack_require__(81649).addAbortListener)
+      addAbortListener = addAbortListener || (__webpack_require__(81649)/* .addAbortListener */ .gq)
       const disposable = addAbortListener(options.signal, abort)
       const originalCallback = callback
       callback = once((...args) => {
@@ -159682,7 +159682,7 @@ function eosWeb(stream, options, callback) {
     if (options.signal.aborted) {
       process.nextTick(abort)
     } else {
-      addAbortListener = addAbortListener || (__webpack_require__(81649).addAbortListener)
+      addAbortListener = addAbortListener || (__webpack_require__(81649)/* .addAbortListener */ .gq)
       const disposable = addAbortListener(options.signal, abort)
       const originalCallback = callback
       callback = once((...args) => {
@@ -160003,7 +160003,7 @@ function map(fn, options) {
   validateInteger(highWaterMark, 'options.highWaterMark', 0)
   highWaterMark += concurrency
   return async function* map() {
-    const signal = (__webpack_require__(81649).AbortSignalAny)(
+    const signal = (__webpack_require__(81649)/* .AbortSignalAny */ .x4)(
       [options === null || options === undefined ? undefined : options.signal].filter(Boolean)
     )
     const stream = this
@@ -160634,7 +160634,7 @@ function pipelineImpl(streams, callback, opts) {
   function abort() {
     finishImpl(new AbortError())
   }
-  addAbortListener = addAbortListener || (__webpack_require__(81649).addAbortListener)
+  addAbortListener = addAbortListener || (__webpack_require__(81649)/* .addAbortListener */ .gq)
   let disposable
   if (outerSignal) {
     disposable = addAbortListener(outerSignal, abort)
@@ -160975,7 +160975,7 @@ const { Stream, prependListener } = __webpack_require__(74350)
 const { Buffer } = __webpack_require__(1048)
 const { addAbortSignal } = __webpack_require__(96186)
 const eos = __webpack_require__(42965)
-let debug = (__webpack_require__(81649).debuglog)('stream', (fn) => {
+let debug = (__webpack_require__(81649)/* .debuglog */ .k2)('stream', (fn) => {
   debug = fn
 })
 const BufferList = __webpack_require__(22962)
@@ -163645,7 +163645,7 @@ const {
   codes: { ERR_SOCKET_BAD_PORT, ERR_INVALID_ARG_TYPE, ERR_INVALID_ARG_VALUE, ERR_OUT_OF_RANGE, ERR_UNKNOWN_SIGNAL }
 } = __webpack_require__(63438)
 const { normalizeEncoding } = __webpack_require__(81649)
-const { isAsyncFunction, isArrayBufferView } = (__webpack_require__(81649).types)
+const { isAsyncFunction, isArrayBufferView } = (__webpack_require__(81649)/* .types */ .gK)
 const signals = {}
 
 /**
@@ -164633,9 +164633,9 @@ module.exports = {
     return Object.setPrototypeOf(target, proto)
   },
   Promise,
-  PromisePrototypeCatch(self, fn) {
+  ...void (function (self, fn) {
     return self.catch(fn)
-  },
+  }),
   PromisePrototypeThen(self, thenFn, catchFn) {
     return self.then(thenFn, catchFn)
   },
@@ -164646,9 +164646,9 @@ module.exports = {
     return Promise.resolve(val)
   },
   ReflectApply: Reflect.apply,
-  RegExpPrototypeTest(self, value) {
+  ...void (function (self, value) {
     return self.test(value)
-  },
+  }),
   SafeSet: Set,
   String,
   StringPrototypeSlice(self, start, end) {
@@ -164719,7 +164719,7 @@ const validateFunction = (value, name) => {
   }
 }
 module.exports = {
-  AggregateError,
+  ...void (AggregateError),
   kEmptyObject: Object.freeze({}),
   once(callback) {
     let called = false
@@ -164756,12 +164756,12 @@ module.exports = {
       })
     })
   },
-  debuglog() {
+  k2() {
     return function () {}
   },
-  format,
+  ...void (format),
   inspect,
-  types: {
+  gK: {
     isAsyncFunction(fn) {
       return fn instanceof AsyncFunction
     },
@@ -164769,11 +164769,11 @@ module.exports = {
       return ArrayBuffer.isView(arr)
     }
   },
-  isBlob,
+  ...void (isBlob),
   deprecate(fn, message) {
     return fn
   },
-  addAbortListener:
+  gq:
     (__webpack_require__(50046).addAbortListener) ||
     function addAbortListener(signal, listener) {
       if (signal === undefined) {
@@ -164804,7 +164804,7 @@ module.exports = {
         }
       }
     },
-  AbortSignalAny:
+  x4:
     AbortSignal.any ||
     function AbortSignalAny(signals) {
       // Fast path if there is only one signal.
@@ -167086,7 +167086,7 @@ function map(fn, options) {
   validateInteger(highWaterMark, 'options.highWaterMark', 0)
   highWaterMark += concurrency
   return async function* map() {
-    const signal = (util_namespaceFn().AbortSignalAny)(
+    const signal = (util_namespaceFn()/* AbortSignalAny */.x4)(
       [options === null || options === undefined ? undefined : options.signal].filter(Boolean)
     )
     const stream = this
@@ -168199,7 +168199,7 @@ class Quad extends Term {
                       this._graph.equals(other.graph);
   }
 }
-
+;
 
 // ### Escapes the quotes within the given literal
 function escapeQuotes(id) {
@@ -170393,7 +170393,7 @@ module.exports.addAbortSignalNoValidate = function (signal, stream) {
   if (signal.aborted) {
     onAbort()
   } else {
-    addAbortListener = addAbortListener || (__webpack_require__(67277).addAbortListener)
+    addAbortListener = addAbortListener || (__webpack_require__(67277)/* .addAbortListener */ .gq)
     const disposable = addAbortListener(signal, onAbort)
     eos(stream, disposable[SymbolDispose])
   }
@@ -171623,7 +171623,7 @@ function eos(stream, options, callback) {
     if (options.signal.aborted) {
       process.nextTick(abort)
     } else {
-      addAbortListener = addAbortListener || (__webpack_require__(67277).addAbortListener)
+      addAbortListener = addAbortListener || (__webpack_require__(67277)/* .addAbortListener */ .gq)
       const disposable = addAbortListener(options.signal, abort)
       const originalCallback = callback
       callback = once((...args) => {
@@ -171650,7 +171650,7 @@ function eosWeb(stream, options, callback) {
     if (options.signal.aborted) {
       process.nextTick(abort)
     } else {
-      addAbortListener = addAbortListener || (__webpack_require__(67277).addAbortListener)
+      addAbortListener = addAbortListener || (__webpack_require__(67277)/* .addAbortListener */ .gq)
       const disposable = addAbortListener(options.signal, abort)
       const originalCallback = callback
       callback = once((...args) => {
@@ -172137,7 +172137,7 @@ function pipelineImpl(streams, callback, opts) {
   function abort() {
     finishImpl(new AbortError())
   }
-  addAbortListener = addAbortListener || (__webpack_require__(67277).addAbortListener)
+  addAbortListener = addAbortListener || (__webpack_require__(67277)/* .addAbortListener */ .gq)
   let disposable
   if (outerSignal) {
     disposable = addAbortListener(outerSignal, abort)
@@ -172478,7 +172478,7 @@ const { Stream, prependListener } = __webpack_require__(73762)
 const { Buffer } = __webpack_require__(1048)
 const { addAbortSignal } = __webpack_require__(92766)
 const eos = __webpack_require__(22425)
-let debug = (__webpack_require__(67277).debuglog)('stream', (fn) => {
+let debug = (__webpack_require__(67277)/* .debuglog */ .k2)('stream', (fn) => {
   debug = fn
 })
 const BufferList = __webpack_require__(67598)
@@ -175148,7 +175148,7 @@ const {
   codes: { ERR_SOCKET_BAD_PORT, ERR_INVALID_ARG_TYPE, ERR_INVALID_ARG_VALUE, ERR_OUT_OF_RANGE, ERR_UNKNOWN_SIGNAL }
 } = __webpack_require__(27026)
 const { normalizeEncoding } = __webpack_require__(67277)
-const { isAsyncFunction, isArrayBufferView } = (__webpack_require__(67277).types)
+const { isAsyncFunction, isArrayBufferView } = (__webpack_require__(67277)/* .types */ .gK)
 const signals = {}
 
 /**
@@ -176093,9 +176093,9 @@ module.exports = {
     return Object.setPrototypeOf(target, proto)
   },
   Promise,
-  PromisePrototypeCatch(self, fn) {
+  ...void (function (self, fn) {
     return self.catch(fn)
-  },
+  }),
   PromisePrototypeThen(self, thenFn, catchFn) {
     return self.then(thenFn, catchFn)
   },
@@ -176106,9 +176106,9 @@ module.exports = {
     return Promise.resolve(val)
   },
   ReflectApply: Reflect.apply,
-  RegExpPrototypeTest(self, value) {
+  ...void (function (self, value) {
     return self.test(value)
-  },
+  }),
   SafeSet: Set,
   String,
   StringPrototypeSlice(self, start, end) {
@@ -176179,7 +176179,7 @@ const validateFunction = (value, name) => {
   }
 }
 module.exports = {
-  AggregateError,
+  ...void (AggregateError),
   kEmptyObject: Object.freeze({}),
   once(callback) {
     let called = false
@@ -176216,12 +176216,12 @@ module.exports = {
       })
     })
   },
-  debuglog() {
+  k2() {
     return function () {}
   },
-  format,
+  ...void (format),
   inspect,
-  types: {
+  gK: {
     isAsyncFunction(fn) {
       return fn instanceof AsyncFunction
     },
@@ -176229,11 +176229,11 @@ module.exports = {
       return ArrayBuffer.isView(arr)
     }
   },
-  isBlob,
+  ...void (isBlob),
   deprecate(fn, message) {
     return fn
   },
-  addAbortListener:
+  gq:
     (__webpack_require__(50046).addAbortListener) ||
     function addAbortListener(signal, listener) {
       if (signal === undefined) {
@@ -176264,7 +176264,7 @@ module.exports = {
         }
       }
     },
-  AbortSignalAny:
+  x4:
     AbortSignal.any ||
     function AbortSignalAny(signals) {
       // Fast path if there is only one signal.
@@ -180597,7 +180597,7 @@ module.exports.addAbortSignalNoValidate = function (signal, stream) {
   if (signal.aborted) {
     onAbort()
   } else {
-    addAbortListener = addAbortListener || (__webpack_require__(69458).addAbortListener)
+    addAbortListener = addAbortListener || (__webpack_require__(69458)/* .addAbortListener */ .gq)
     const disposable = addAbortListener(signal, onAbort)
     eos(stream, disposable[SymbolDispose])
   }
@@ -182029,7 +182029,7 @@ function eos(stream, options, callback) {
     if (options.signal.aborted) {
       process.nextTick(abort)
     } else {
-      addAbortListener = addAbortListener || (__webpack_require__(69458).addAbortListener)
+      addAbortListener = addAbortListener || (__webpack_require__(69458)/* .addAbortListener */ .gq)
       const disposable = addAbortListener(options.signal, abort)
       const originalCallback = callback
       callback = once((...args) => {
@@ -182056,7 +182056,7 @@ function eosWeb(stream, options, callback) {
     if (options.signal.aborted) {
       process.nextTick(abort)
     } else {
-      addAbortListener = addAbortListener || (__webpack_require__(69458).addAbortListener)
+      addAbortListener = addAbortListener || (__webpack_require__(69458)/* .addAbortListener */ .gq)
       const disposable = addAbortListener(options.signal, abort)
       const originalCallback = callback
       callback = once((...args) => {
@@ -182377,7 +182377,7 @@ function map(fn, options) {
   validateInteger(highWaterMark, 'options.highWaterMark', 0)
   highWaterMark += concurrency
   return async function* map() {
-    const signal = (__webpack_require__(69458).AbortSignalAny)(
+    const signal = (__webpack_require__(69458)/* .AbortSignalAny */ .x4)(
       [options === null || options === undefined ? undefined : options.signal].filter(Boolean)
     )
     const stream = this
@@ -183008,7 +183008,7 @@ function pipelineImpl(streams, callback, opts) {
   function abort() {
     finishImpl(new AbortError())
   }
-  addAbortListener = addAbortListener || (__webpack_require__(69458).addAbortListener)
+  addAbortListener = addAbortListener || (__webpack_require__(69458)/* .addAbortListener */ .gq)
   let disposable
   if (outerSignal) {
     disposable = addAbortListener(outerSignal, abort)
@@ -183349,7 +183349,7 @@ const { Stream, prependListener } = __webpack_require__(62333)
 const { Buffer } = __webpack_require__(1048)
 const { addAbortSignal } = __webpack_require__(61125)
 const eos = __webpack_require__(91152)
-let debug = (__webpack_require__(69458).debuglog)('stream', (fn) => {
+let debug = (__webpack_require__(69458)/* .debuglog */ .k2)('stream', (fn) => {
   debug = fn
 })
 const BufferList = __webpack_require__(92687)
@@ -186019,7 +186019,7 @@ const {
   codes: { ERR_SOCKET_BAD_PORT, ERR_INVALID_ARG_TYPE, ERR_INVALID_ARG_VALUE, ERR_OUT_OF_RANGE, ERR_UNKNOWN_SIGNAL }
 } = __webpack_require__(56553)
 const { normalizeEncoding } = __webpack_require__(69458)
-const { isAsyncFunction, isArrayBufferView } = (__webpack_require__(69458).types)
+const { isAsyncFunction, isArrayBufferView } = (__webpack_require__(69458)/* .types */ .gK)
 const signals = {}
 
 /**
@@ -187007,9 +187007,9 @@ module.exports = {
     return Object.setPrototypeOf(target, proto)
   },
   Promise,
-  PromisePrototypeCatch(self, fn) {
+  ...void (function (self, fn) {
     return self.catch(fn)
-  },
+  }),
   PromisePrototypeThen(self, thenFn, catchFn) {
     return self.then(thenFn, catchFn)
   },
@@ -187020,9 +187020,9 @@ module.exports = {
     return Promise.resolve(val)
   },
   ReflectApply: Reflect.apply,
-  RegExpPrototypeTest(self, value) {
+  ...void (function (self, value) {
     return self.test(value)
-  },
+  }),
   SafeSet: Set,
   String,
   StringPrototypeSlice(self, start, end) {
@@ -187093,7 +187093,7 @@ const validateFunction = (value, name) => {
   }
 }
 module.exports = {
-  AggregateError,
+  ...void (AggregateError),
   kEmptyObject: Object.freeze({}),
   once(callback) {
     let called = false
@@ -187130,12 +187130,12 @@ module.exports = {
       })
     })
   },
-  debuglog() {
+  k2() {
     return function () {}
   },
-  format,
+  ...void (format),
   inspect,
-  types: {
+  gK: {
     isAsyncFunction(fn) {
       return fn instanceof AsyncFunction
     },
@@ -187143,11 +187143,11 @@ module.exports = {
       return ArrayBuffer.isView(arr)
     }
   },
-  isBlob,
+  ...void (isBlob),
   deprecate(fn, message) {
     return fn
   },
-  addAbortListener:
+  gq:
     (__webpack_require__(50046).addAbortListener) ||
     function addAbortListener(signal, listener) {
       if (signal === undefined) {
@@ -187178,7 +187178,7 @@ module.exports = {
         }
       }
     },
-  AbortSignalAny:
+  x4:
     AbortSignal.any ||
     function AbortSignalAny(signals) {
       // Fast path if there is only one signal.
@@ -188841,7 +188841,7 @@ module.exports.addAbortSignalNoValidate = function (signal, stream) {
   if (signal.aborted) {
     onAbort()
   } else {
-    addAbortListener = addAbortListener || (__webpack_require__(74607).addAbortListener)
+    addAbortListener = addAbortListener || (__webpack_require__(74607)/* .addAbortListener */ .gq)
     const disposable = addAbortListener(signal, onAbort)
     eos(stream, disposable[SymbolDispose])
   }
@@ -190273,7 +190273,7 @@ function eos(stream, options, callback) {
     if (options.signal.aborted) {
       process.nextTick(abort)
     } else {
-      addAbortListener = addAbortListener || (__webpack_require__(74607).addAbortListener)
+      addAbortListener = addAbortListener || (__webpack_require__(74607)/* .addAbortListener */ .gq)
       const disposable = addAbortListener(options.signal, abort)
       const originalCallback = callback
       callback = once((...args) => {
@@ -190300,7 +190300,7 @@ function eosWeb(stream, options, callback) {
     if (options.signal.aborted) {
       process.nextTick(abort)
     } else {
-      addAbortListener = addAbortListener || (__webpack_require__(74607).addAbortListener)
+      addAbortListener = addAbortListener || (__webpack_require__(74607)/* .addAbortListener */ .gq)
       const disposable = addAbortListener(options.signal, abort)
       const originalCallback = callback
       callback = once((...args) => {
@@ -190621,7 +190621,7 @@ function map(fn, options) {
   validateInteger(highWaterMark, 'options.highWaterMark', 0)
   highWaterMark += concurrency
   return async function* map() {
-    const signal = (__webpack_require__(74607).AbortSignalAny)(
+    const signal = (__webpack_require__(74607)/* .AbortSignalAny */ .x4)(
       [options === null || options === undefined ? undefined : options.signal].filter(Boolean)
     )
     const stream = this
@@ -191252,7 +191252,7 @@ function pipelineImpl(streams, callback, opts) {
   function abort() {
     finishImpl(new AbortError())
   }
-  addAbortListener = addAbortListener || (__webpack_require__(74607).addAbortListener)
+  addAbortListener = addAbortListener || (__webpack_require__(74607)/* .addAbortListener */ .gq)
   let disposable
   if (outerSignal) {
     disposable = addAbortListener(outerSignal, abort)
@@ -191593,7 +191593,7 @@ const { Stream, prependListener } = __webpack_require__(97508)
 const { Buffer } = __webpack_require__(1048)
 const { addAbortSignal } = __webpack_require__(62528)
 const eos = __webpack_require__(83715)
-let debug = (__webpack_require__(74607).debuglog)('stream', (fn) => {
+let debug = (__webpack_require__(74607)/* .debuglog */ .k2)('stream', (fn) => {
   debug = fn
 })
 const BufferList = __webpack_require__(22868)
@@ -194263,7 +194263,7 @@ const {
   codes: { ERR_SOCKET_BAD_PORT, ERR_INVALID_ARG_TYPE, ERR_INVALID_ARG_VALUE, ERR_OUT_OF_RANGE, ERR_UNKNOWN_SIGNAL }
 } = __webpack_require__(65176)
 const { normalizeEncoding } = __webpack_require__(74607)
-const { isAsyncFunction, isArrayBufferView } = (__webpack_require__(74607).types)
+const { isAsyncFunction, isArrayBufferView } = (__webpack_require__(74607)/* .types */ .gK)
 const signals = {}
 
 /**
@@ -195251,9 +195251,9 @@ module.exports = {
     return Object.setPrototypeOf(target, proto)
   },
   Promise,
-  PromisePrototypeCatch(self, fn) {
+  ...void (function (self, fn) {
     return self.catch(fn)
-  },
+  }),
   PromisePrototypeThen(self, thenFn, catchFn) {
     return self.then(thenFn, catchFn)
   },
@@ -195264,9 +195264,9 @@ module.exports = {
     return Promise.resolve(val)
   },
   ReflectApply: Reflect.apply,
-  RegExpPrototypeTest(self, value) {
+  ...void (function (self, value) {
     return self.test(value)
-  },
+  }),
   SafeSet: Set,
   String,
   StringPrototypeSlice(self, start, end) {
@@ -195337,7 +195337,7 @@ const validateFunction = (value, name) => {
   }
 }
 module.exports = {
-  AggregateError,
+  ...void (AggregateError),
   kEmptyObject: Object.freeze({}),
   once(callback) {
     let called = false
@@ -195374,12 +195374,12 @@ module.exports = {
       })
     })
   },
-  debuglog() {
+  k2() {
     return function () {}
   },
-  format,
+  ...void (format),
   inspect,
-  types: {
+  gK: {
     isAsyncFunction(fn) {
       return fn instanceof AsyncFunction
     },
@@ -195387,11 +195387,11 @@ module.exports = {
       return ArrayBuffer.isView(arr)
     }
   },
-  isBlob,
+  ...void (isBlob),
   deprecate(fn, message) {
     return fn
   },
-  addAbortListener:
+  gq:
     (__webpack_require__(50046).addAbortListener) ||
     function addAbortListener(signal, listener) {
       if (signal === undefined) {
@@ -195422,7 +195422,7 @@ module.exports = {
         }
       }
     },
-  AbortSignalAny:
+  x4:
     AbortSignal.any ||
     function AbortSignalAny(signals) {
       // Fast path if there is only one signal.
@@ -196606,7 +196606,7 @@ module.exports.addAbortSignalNoValidate = function (signal, stream) {
   if (signal.aborted) {
     onAbort()
   } else {
-    addAbortListener = addAbortListener || (__webpack_require__(88577).addAbortListener)
+    addAbortListener = addAbortListener || (__webpack_require__(88577)/* .addAbortListener */ .gq)
     const disposable = addAbortListener(signal, onAbort)
     eos(stream, disposable[SymbolDispose])
   }
@@ -198038,7 +198038,7 @@ function eos(stream, options, callback) {
     if (options.signal.aborted) {
       process.nextTick(abort)
     } else {
-      addAbortListener = addAbortListener || (__webpack_require__(88577).addAbortListener)
+      addAbortListener = addAbortListener || (__webpack_require__(88577)/* .addAbortListener */ .gq)
       const disposable = addAbortListener(options.signal, abort)
       const originalCallback = callback
       callback = once((...args) => {
@@ -198065,7 +198065,7 @@ function eosWeb(stream, options, callback) {
     if (options.signal.aborted) {
       process.nextTick(abort)
     } else {
-      addAbortListener = addAbortListener || (__webpack_require__(88577).addAbortListener)
+      addAbortListener = addAbortListener || (__webpack_require__(88577)/* .addAbortListener */ .gq)
       const disposable = addAbortListener(options.signal, abort)
       const originalCallback = callback
       callback = once((...args) => {
@@ -198386,7 +198386,7 @@ function map(fn, options) {
   validateInteger(highWaterMark, 'options.highWaterMark', 0)
   highWaterMark += concurrency
   return async function* map() {
-    const signal = (__webpack_require__(88577).AbortSignalAny)(
+    const signal = (__webpack_require__(88577)/* .AbortSignalAny */ .x4)(
       [options === null || options === undefined ? undefined : options.signal].filter(Boolean)
     )
     const stream = this
@@ -199017,7 +199017,7 @@ function pipelineImpl(streams, callback, opts) {
   function abort() {
     finishImpl(new AbortError())
   }
-  addAbortListener = addAbortListener || (__webpack_require__(88577).addAbortListener)
+  addAbortListener = addAbortListener || (__webpack_require__(88577)/* .addAbortListener */ .gq)
   let disposable
   if (outerSignal) {
     disposable = addAbortListener(outerSignal, abort)
@@ -199358,7 +199358,7 @@ const { Stream, prependListener } = __webpack_require__(65566)
 const { Buffer } = __webpack_require__(1048)
 const { addAbortSignal } = __webpack_require__(87594)
 const eos = __webpack_require__(14213)
-let debug = (__webpack_require__(88577).debuglog)('stream', (fn) => {
+let debug = (__webpack_require__(88577)/* .debuglog */ .k2)('stream', (fn) => {
   debug = fn
 })
 const BufferList = __webpack_require__(31714)
@@ -202028,7 +202028,7 @@ const {
   codes: { ERR_SOCKET_BAD_PORT, ERR_INVALID_ARG_TYPE, ERR_INVALID_ARG_VALUE, ERR_OUT_OF_RANGE, ERR_UNKNOWN_SIGNAL }
 } = __webpack_require__(24670)
 const { normalizeEncoding } = __webpack_require__(88577)
-const { isAsyncFunction, isArrayBufferView } = (__webpack_require__(88577).types)
+const { isAsyncFunction, isArrayBufferView } = (__webpack_require__(88577)/* .types */ .gK)
 const signals = {}
 
 /**
@@ -203016,9 +203016,9 @@ module.exports = {
     return Object.setPrototypeOf(target, proto)
   },
   Promise,
-  PromisePrototypeCatch(self, fn) {
+  ...void (function (self, fn) {
     return self.catch(fn)
-  },
+  }),
   PromisePrototypeThen(self, thenFn, catchFn) {
     return self.then(thenFn, catchFn)
   },
@@ -203029,9 +203029,9 @@ module.exports = {
     return Promise.resolve(val)
   },
   ReflectApply: Reflect.apply,
-  RegExpPrototypeTest(self, value) {
+  ...void (function (self, value) {
     return self.test(value)
-  },
+  }),
   SafeSet: Set,
   String,
   StringPrototypeSlice(self, start, end) {
@@ -203102,7 +203102,7 @@ const validateFunction = (value, name) => {
   }
 }
 module.exports = {
-  AggregateError,
+  ...void (AggregateError),
   kEmptyObject: Object.freeze({}),
   once(callback) {
     let called = false
@@ -203139,12 +203139,12 @@ module.exports = {
       })
     })
   },
-  debuglog() {
+  k2() {
     return function () {}
   },
-  format,
+  ...void (format),
   inspect,
-  types: {
+  gK: {
     isAsyncFunction(fn) {
       return fn instanceof AsyncFunction
     },
@@ -203152,11 +203152,11 @@ module.exports = {
       return ArrayBuffer.isView(arr)
     }
   },
-  isBlob,
+  ...void (isBlob),
   deprecate(fn, message) {
     return fn
   },
-  addAbortListener:
+  gq:
     (__webpack_require__(50046).addAbortListener) ||
     function addAbortListener(signal, listener) {
       if (signal === undefined) {
@@ -203187,7 +203187,7 @@ module.exports = {
         }
       }
     },
-  AbortSignalAny:
+  x4:
     AbortSignal.any ||
     function AbortSignalAny(signals) {
       // Fast path if there is only one signal.
@@ -203901,7 +203901,7 @@ if (context.setImmediate) {
   installMessageChannelImplementation();
 }
 
-
+;
 
 /***/ },
 
