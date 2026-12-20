@@ -9,7 +9,7 @@ const TEST_browser = "TEST_browser" in process.env ? JSON.parse(process.env["TES
 
 const expect = require("chai").expect;
 
-const PAGE = "packages/shex-webapp/doc/shex-simple.html";
+const PAGE = "packages/shex-webapp/doc/shex.html";
 
 const SCHEMA = `PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
 PREFIX ex: <http://ex.example/#>
@@ -44,8 +44,8 @@ if (!TEST_browser) {
 } else {
   const Harness = require("./harness");
 
-  [{app: "shex-simple", extra: "", options: undefined},
-   {app: "shex-worker", extra: "&worker=1", options: {worker: true}},
+  [{app: "shex.html on the page's thread", extra: "&executor=simple", options: undefined},
+   {app: "shex.html in a worker", extra: "&executor=worker", options: {worker: true}},
   ].forEach(({app, extra, options}) =>
     describe(`${app} with a templated schema`, function () {
       this.timeout(20000);

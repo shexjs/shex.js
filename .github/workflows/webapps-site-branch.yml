@@ -33,7 +33,7 @@ jobs:
     permissions:
       contents: write # push to the gh-pages branch
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: is this branch a published experiment?
         id: site
         run: |
@@ -49,7 +49,7 @@ jobs:
         run: |
           REF=$(sed -n 's|.*"shex-test": "github:shexSpec/shexTest#\([^"]*\)".*|\1|p' package.json)
           git clone --depth=1 --branch="${REF:-main}" https://github.com/shexSpec/shexTest.git ../shexTest
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         if: steps.site.outputs.dir != ''
         with:
           node-version: 24
@@ -72,8 +72,13 @@ jobs:
           fi
           # the branch's own tree, bundles included, as a subtree
           git add -A .
+          # (the same list as main's webapps-site.yml: a plugin's bundle is
+          # published beside it)
           git add -f packages/shex-webapp/doc/webpacks packages/extension-map/doc/webpacks \
-            packages/extension-reduce/doc/webpacks packages/extension-wasi/doc/webpacks
+            packages/extension-reduce/doc/webpacks packages/extension-wasi/doc/webpacks \
+            packages/extension-shacl-sparql/doc/webpacks packages/extension-path-assert/doc/webpacks \
+            packages/shex-schema-analysis/doc/webpacks packages/shex-schema-lint/doc/webpacks \
+            packages/shex-schema-repair/doc/webpacks packages/shex-schema-wikibase/doc/webpacks
           SUBTREE=$(git write-tree)
           # Graft it as <dir>/ onto the current site tree and push, retrying if
           # a concurrent publish (main's root rebuild, or a sibling branch)
