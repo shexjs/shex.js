@@ -712,16 +712,12 @@ describe("@shexjs/manifest", function () {
 
     (TEST_network ? it : it.skip)("is what the web publishes", async function () {
       this.timeout(20000);
-      // on their repositories' branches (w3c/ns manifest-refactor; the Test
-      // extension's on shexSpec/extensions test-prints), not yet where they
-      // will be published: nothing to compare with until they are
-      const PENDING = [SHARED_CONTEXT, SUITE_CONTEXT, TEST_CONTEXT];
+      // (w3c/ns's two and the Test extension's were once excused a 404 here,
+      // while they were on their repositories' branches; all are published)
       for (const [url, doc] of Object.entries(Manifest.KnownContexts)) {
         if (url.startsWith("https://shex.js.org/"))
           continue; // published from main; this branch is ahead of it
         const resp = await fetch(url);
-        if (resp.status === 404 && PENDING.includes(url))
-          continue;
         expect(resp.ok, url).to.equal(true);
         expect((await resp.json())["@context"], url).to.deep.equal(doc["@context"]);
       }

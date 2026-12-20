@@ -59,7 +59,7 @@
     "reinstall-deps": "npm rebuild && npm run webpack && npm run test-all && git add -u",
     "show-links": "find . -path \\*node_modules\\* -type l -prune -exec ls -l {} \\;",
     "test": "mocha packages/*/test/*test.js -C -R dot",
-    "test-all": "TEST_cli=true TEST_browser=true TEST_server=true TEST_sparql=true TEST_wikidata=true TEST_network=true mocha packages/*/test/*test.js -R dot",
+    "test-all": "TEST_cli=true TEST_browser=true TEST_server=true TEST_sparql=true TEST_wikidata=true TEST_network=true mocha packages/*/test/*test.js -R dot --forbid-pending",
     "test-sparql": "TEST_sparql=true mocha packages/neighborhood-sparql/test/*test.js -R dot",
     "test-no-browser": "TEST_cli=true TEST_server=true TEST_sparql=true mocha packages/*/test/*test.js -R dot",
     "lint": "eslint packages/shex-cli/test/findPath.js",
