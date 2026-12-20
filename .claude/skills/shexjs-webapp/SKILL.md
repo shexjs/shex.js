@@ -233,9 +233,13 @@ working.
   and are published by a `webapps-site-branch.yml` that exists **only on
   those branches**. The `id="experiment-sites"` JSON block in `/index.html`
   on `main` lists them. A root publish carries only the dirs listed there,
-  so to add an experiment, add its entry on main and on its branch.
+  so to add an experiment, add its entry on main (and push that first)
+  and on its branch. An entry's optional `app` is where its "try" link
+  opens: a page and query under the experiment's site, for one that needs
+  a plugin or a manifest of its own.
 - A new plugin bundle dir has to be added to the `git add -f` list in
-  `webapps-site.yml`, or it won't be published. (`tools/sync-webpacks.sh`
+  `webapps-site.yml` **and in the experiment branches'
+  `webapps-site-branch.yml`**, or it won't be published. (`tools/sync-webpacks.sh`
   then picks it up by itself.)
 - A new examples manifest needs a way in from `/index.html`: a link in a
   box (the shexjs-extensions skill has the checklist).

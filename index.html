@@ -138,7 +138,12 @@
       {"dir": "triple-terms", "branch": "triple-terms",
        "description": "RDF 1.2 triple terms: <<( … )>> value atoms and the TRIPLE node kind",
        "example": "<#Assertion> {\n  rdf:reifies <<( @<#Person> foaf:knows @<#Person> )>> ;\n  ex:assertedBy @<#Person> ;\n  ex:confidence xsd:decimal ?\n}",
-       "examples": ["triple terms"]}
+       "examples": ["triple terms"]},
+      {"dir": "shexmap-params", "branch": "shexmap-conjunct-constraints",
+       "description": "ShExMap call-site parameters: one shape, bound under the variable names each call site gives it",
+       "example": "<component> {\n  fhir:coding { fhir:code . } ;\n  fhir:valueQuantity {\n    fhir:value xsd:float  %Map:{ bp:{bp:compRole}Val %} ;\n    fhir:units xsd:string %Map:{ bp:{bp:compRole}Units %}\n  }\n}\n<BPfhir> {\n  fhir:component @<component> AND { fhir:coding { fhir:code [sct:Systolic_Blood_Pressure] } }\n    %Map:{ bp:compRole = \"sys\" %} ;\n  fhir:component @<component> AND { fhir:coding { fhir:code [sct:Diastolic_Blood_Pressure] } }\n    %Map:{ bp:compRole = \"dia\" %}\n}",
+       "examples": ["BP params", "BP conjunct"],
+       "app": "packages/shex-webapp/doc/shex.html?plugin=..%2F..%2Fextension-map%2Fdoc%2FShExMapPlugin.js&manifestURL=..%2F..%2Fextension-map%2Fexamples%2Fmanifest.yaml"}
     ]
     </script>
 
@@ -390,7 +395,10 @@
         data.forEach(function (e) {
           var row = body.insertRow();
           var site = "https://shex.js.org/" + e.dir + "/";
-          var app = site + "packages/shex-webapp/doc/shex-simple.html";   // the experiment branches predate the rename
+          // an entry may say where its "try" link opens ("app": a page and
+          // query under its site); the old page name is the default, which
+          // every experiment site answers, by itself or by redirecting
+          var app = site + (e.app || "packages/shex-webapp/doc/shex-simple.html");
           var name = row.insertCell();
           name.className = "name";
           name.innerHTML = '<a href="' + site + '">/' + e.dir + '/</a><span></span>';
