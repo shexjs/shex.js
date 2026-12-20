@@ -569,8 +569,9 @@ if (!TEST_browser) {
       }).timeout(STARTUP_TIMEOUT)
 
       it("should load the BPPatient 2 level example", async function () {
-        const  schema = $('#manifestDrop').find('button').slice(3, 4)
-        expect(schema.text()).to.equal('BPPatient 2 levels')
+        // by name: the manifest has grown entries ahead of it before
+        const  schema = $('#manifestDrop').find('button').filter((i, b) => $(b).text() === 'BPPatient 2 levels')
+        expect(schema.length).to.equal(1)
         schema.click()
         await SharedForTests.promise
 

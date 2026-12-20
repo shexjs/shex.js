@@ -27,10 +27,20 @@
  *   that is a node constraint; a plain literal whose lexical form fits the datatype is
  *   retyped to it; any other mismatch fails the constraint (options.checkValues=false
  *   turns this off).
+ * - A CONJUNCTION (`@<Profile> AND { … }`) is materialized as the one shape its conjuncts
+ *   amount to: their constraints side by side, and the constraints several conjuncts put
+ *   on one predicate folded into one, so they build one nested node and a conjunct's
+ *   uncoded constraint (a profile's `fhir:value xsd:float`) is met, and checked, by what
+ *   another produces for the predicate.  Conjuncts a fold cannot place (a OneOf or a
+ *   repeated group among them, two conjuncts both producing one predicate) are
+ *   materialized independently and combined by product.
  * - NODE IDENTITY: a shape-valued constraint with a Map variable names its node; one
  *   with %Map:{ id(...) %} (./keys.ts) keys it, so equal keys merge; otherwise the node
- *   is a blank node determined by the root, the constraint, its call depth and the
- *   scope (its @node when it is an iteration, else its path), so runs agree.
+ *   is a blank node determined by the root, the constraint, its call depth, its subject
+ *   and the scope (its @node when it is an iteration, else its path), so runs agree.
+ * - PARAMETERS (./params.ts): a constraint's `%Map:{ bp:role = "sys" %}` is in scope for
+ *   its other codes and for the shape it builds; a templated variable name,
+ *   `bp:{bp:role}Val`, is resolved against the parameters in scope before it is read.
  *
  * run() is a generator of debugger step events (MaterializerDebugger drives it):
  *   {type: "tripleConstraint", tc, thread}   before synthesizing a constraint
@@ -52,10 +62,9 @@ const {n3idQuad2RdfJs, n3idTerm2RdfJs} = require("./stringToRdfJs");
 import {ScopeTree, Scope, ListPath, BindingTreeError, isPrefix, pathKey} from "./scopes";
 import {NODE_KEY} from "./bindingTree";
 import {Template, NODE_ARGUMENT, isKeyCode, keyTerms, keyArguments, expandVariable, allMatches} from "./keys";
+import {codeOf, mapActions, assignmentsOf, producingActions, lookupIn, envKey, Env, ParamError} from "./params";
 
 const MapExt = "http://shex.io/extensions/Map/#";
-const variablePattern = /^ *(?:<([^>]*)>|([^:]*):([^ ]*)) *$/;
-const functionPattern = /^\s*[a-zA-Z0-9]+\(.*\)\s*$/;
 const UNBOUNDED = -1;
 
 class MaterializationError extends Error {
@@ -171,8 +180,11 @@ class ThreadedMaterializer {
   tree: ScopeTree | null = null;
   frames?: any; frameOrigins?: any;
   private _root: any = null;
-  private _lists: Map<any, ListPath | null> = new Map();
+  private _lists: Map<any, Map<string, ListPath | null>> = new Map();
   private _tcIndex: Map<any, number> = new Map();
+  private _conjunctions: WeakMap<any, any> = new WeakMap();   // ShapeAnd -> its folded Shape, or null
+  private _params: Env[] = [];                                // call-site parameters, innermost last
+  private _codes: WeakMap<any, {assigns: Env | null, producing: any[]}> = new WeakMap(); // a constraint's Map codes, sorted
   private _active: {key: string, label: string}[] = [];
   private _failures: any[] = [];
   private _referenced: Set<string> = new Set();
@@ -224,6 +236,7 @@ class ThreadedMaterializer {
     this._root = createRoot || "_:root";
     this._lists = new Map();
     this._tcIndex = new Map();
+    this._params = [];
     this._active = [];
     this._failures = [];
     this._referenced = new Set();
@@ -357,6 +370,9 @@ class ThreadedMaterializer {
       }.bind(this));
     case "ShapeAnd":
       return yield* guard("and|" + idOf(se) + "|" + pathKey(scope.path) + "|" + subject, function* (this: ThreadedMaterializer) {
+        const folded = this.conjunction(se);
+        if (folded !== null)        // one shape for the node (the and-guard above covers it)
+          return yield* this._shapeExpr(folded, scope, subject, depth, label);
         const alternatives: Result[][] = [];
         for (const p of se.shapeExprs)
           if (this.resolve(p).type !== "NodeConstraint")
@@ -523,7 +539,7 @@ class ThreadedMaterializer {
 
   * _tc (tc: any, scope: Scope, subject: any, depth: number, skippable: boolean): any {
     const view = () => this.threadView(this.ctx(subject, scope, depth));
-    yield {type: "tripleConstraint", tc, thread: view()};
+    yield {type: "tripleConstraint", tc: this.sourceOf(tc), thread: view()};
     const before = this._failures.length;
     const out: Result[] = yield* this._tcStep(tc, scope, subject, depth, skippable);
     if (out.length === 0)
@@ -540,11 +556,52 @@ class ThreadedMaterializer {
     return {subject, scope, depth, lead};
   }
 
+  /** the parameters in scope, innermost first */
+  paramLookup (): (param: string) => any {
+    return lookupIn(this._params);
+  }
+
+  /** a constraint's Map codes: the parameters it assigns, and the codes that produce values */
+  codesOf (tc: any): {assigns: Env | null, producing: any[]} {
+    if (!this._codes.has(tc)) {
+      let assigns: Env | null = null;
+      try {
+        assigns = assignmentsOf(tc.semActs, this.prefixes);
+      } catch (e: any) {
+        runtimeError(e.message);
+      }
+      this._codes.set(tc, {assigns, producing: producingActions(tc.semActs, this.prefixes)});
+    }
+    return this._codes.get(tc)!;
+  }
+
+  /** the constraint as the author wrote it: a folded constraint (foldConjuncts) stands for
+   * several, and is shown -- in events, failures, provenance and to breakpoints -- as the one
+   * whose Map codes produce the value, else the first */
+  sourceOf (tc: any): any {
+    if (!tc.folded)
+      return tc;
+    return tc.folded.find((t: any) => this.codesOf(t).producing.length > 0) || tc.folded[0];
+  }
+
   * _tcStep (tc: any, scope: Scope, subject: any, depth: number, skippable: boolean): any {
-    const mapExts = (tc.semActs || []).filter((ext: any) => ext.name === MapExt);
+    const {assigns} = this.codesOf(tc);
+    if (assigns === null)
+      return yield* this._tcBody(tc, scope, subject, depth, skippable);
+    this._params.push(assigns);          // in scope for this constraint's codes and its shape
+    try {
+      return yield* this._tcBody(tc, scope, subject, depth, skippable);
+    } finally {
+      this._params.pop();
+    }
+  }
+
+  * _tcBody (tc: any, scope: Scope, subject: any, depth: number, skippable: boolean): any {
+    const mapExts = this.codesOf(tc).producing;
+    const shown = this.sourceOf(tc);
     const triple = (object: any, src: any) => {
       if (tc.inverse && typeof object === "object")
-        return failure({predicate: tc.predicate, tc, error: "literal subject of inverse"});
+        return failure({predicate: tc.predicate, tc: shown, error: "literal subject of inverse"});
       return this._triple(tc, subject, object, src);
     };
     const failure = (f: any) => { this._failures.push(f); return null; };
@@ -571,33 +628,44 @@ class ThreadedMaterializer {
       const objects: any[] = [];
       for (const ext of mapExts) {
         const code = ext.code;
-        const m = code.match(variablePattern);
+        let parsed: any;
+        try {
+          parsed = codeOf(ext, this.prefixes);
+        } catch (e: any) {
+          return failure({predicate: tc.predicate, tc: shown, code, error: e.message}), [];
+        }
         const before = new Set(reads);
         staticsRead.length = 0;
         let value: any;
         let how: any;
-        if (m) {
-          const varName = m[1] ? m[1] : this._expandPrefix(m[2], m[3]);
+        if (parsed.kind === "variable" || parsed.kind === "template") {
+          let varName: string;
+          try {
+            varName = parsed.kind === "variable" ? parsed.name : parsed.template.expand(this.paramLookup());
+          } catch (e: any) {
+            if (!(e instanceof ParamError)) throw e;
+            return failure({predicate: tc.predicate, tc: shown, code, error: e.message}), [];
+          }
           value = get(varName);
           if (value === undefined)
-            return failure({predicate: tc.predicate, tc, variable: varName, scope: scope.path}), [];
+            return failure({predicate: tc.predicate, tc: shown, variable: varName, scope: scope.path}), [];
           how = {variables: [varName]};
-        } else if (functionPattern.test(code)) {
+        } else if (parsed.kind === "function") {
           try {
             value = extensions.lower(code, {get: (v: string) => { const x = get(v); return x === undefined ? undefined : x; }}, this.prefixes);
           } catch (e: any) {
-            return failure({predicate: tc.predicate, tc, code, error: e.message}), [];
+            return failure({predicate: tc.predicate, tc: shown, code, error: e.message}), [];
           }
           if (value === undefined || value === null)
-            return failure({predicate: tc.predicate, tc, code, error: "unbound"}), [];
+            return failure({predicate: tc.predicate, tc: shown, code, error: "unbound"}), [];
           how = {code: code.trim(), variables: Array.from(reads).filter(r => !before.has(r)).map(r => r.split("|")[1])};
         } else {
-          return failure({predicate: tc.predicate, tc, code, error: "unrecognized Map code"}), [];
+          return failure({predicate: tc.predicate, tc: shown, code, error: "unrecognized Map code"}), [];
         }
         if (this.checkValues) {
           const checked = this._checked(tc, value);
           if (checked === null)
-            return failure({predicate: tc.predicate, tc, code, error: "the value does not satisfy the value expression"}), [];
+            return failure({predicate: tc.predicate, tc: shown, code, error: "the value does not satisfy the value expression"}), [];
           value = checked;
         }
         const object = n3ify(value);
@@ -614,7 +682,7 @@ class ThreadedMaterializer {
       if (this.referencesShape(tc.valueExpr) && objects.length === 1 && typeof objects[0] === "string" && !objects[0].startsWith('"')) {
         // the variable names the node: materialize the nested shape on it
         if (depth >= this.maxCallDepth)
-          return failure({predicate: tc.predicate, tc, error: "exceeded maxCallDepth"}), [];
+          return failure({predicate: tc.predicate, tc: shown, error: "exceeded maxCallDepth"}), [];
         quads[0].src.named = true;
         const nested: Result[] = yield* this._shapeExpr(tc.valueExpr, scope, objects[0], depth + 1);
         return nested.map(n => result.then(n));
@@ -623,15 +691,16 @@ class ThreadedMaterializer {
     }
 
     const valueExpr = tc.valueExpr === undefined ? undefined : this.resolve(tc.valueExpr);
-    if (valueExpr && valueExpr.type === "NodeConstraint" && valueExpr.values && valueExpr.values.length === 1) {
-      const q = triple(n3ify(valueExpr.values[0]), {constant: true, frame: scope.index, scope: scope.path, node: scope.nearestNode(), reads: [], statics: []});
+    const constant = tc.valueExpr === undefined ? undefined : this.constantOf(tc.valueExpr);
+    if (constant !== undefined) {
+      const q = triple(n3ify(constant), {constant: true, frame: scope.index, scope: scope.path, node: scope.nearestNode(), reads: [], statics: []});
       return q === null ? [] : [new Result([q])];
     }
 
     if (this.referencesShape(tc.valueExpr)) {
       if (depth >= this.maxCallDepth)
-        return failure({predicate: tc.predicate, tc, error: "exceeded maxCallDepth"}), [];
-      const node = this._mint(tc, scope, depth);
+        return failure({predicate: tc.predicate, tc: shown, error: "exceeded maxCallDepth"}), [];
+      const node = this._mint(tc, scope, depth, subject);
       const link = triple(node, {structural: true, frame: scope.index, scope: scope.path, node: scope.nearestNode(), reads: [], statics: []});
       if (link === null)
         return [];
@@ -652,12 +721,14 @@ class ThreadedMaterializer {
       return out;
     }
 
-    return failure({predicate: tc.predicate, tc,
-                    error: "cannot synthesize valueExpr of type " + (valueExpr ? valueExpr.type : "undefined") + " without a Map semAct"}), [];
+    return failure({predicate: tc.predicate, tc: shown,
+                    error: "cannot synthesize valueExpr of type " + (valueExpr ? valueExpr.type : "undefined") +
+                      (this.codesOf(tc).assigns ? ": an assignment produces no value; a Map code that does is needed" : " without a Map semAct")}), [];
   }
 
   /** a shape-valued constraint with id(...): the node is a function of the key */
   * _keyed (tc: any, mapExts: any[], scope: Scope, subject: any, depth: number, skippable: boolean): any {
+    const shown = this.sourceOf(tc);
     if (mapExts.length > 1)
       runtimeError("id() must be the only Map code on the constraint at " + tc.predicate);
     if (!this.referencesShape(tc.valueExpr))
@@ -672,7 +743,11 @@ class ThreadedMaterializer {
     const reads = new Set<string>();
     const staticsRead: string[] = [];
     let missing: string | null = null;
+    const param = this.paramLookup();
     const get = (v: string): any => {
+      const p = param(v);
+      if (p !== undefined)           // a parameter in scope: part of the key, read from the schema
+        return p;
       this._referenced.add(v);
       if (v in this.globals) {
         staticsRead.push(v);
@@ -692,7 +767,7 @@ class ThreadedMaterializer {
       if (term === NODE_ARGUMENT) {
         value = scope.nearestNode();
         if (value === null) {
-          this._failures.push({predicate: tc.predicate, tc, code, error: "no @node in scope"});
+          this._failures.push({predicate: tc.predicate, tc: shown, code, error: "no @node in scope"});
           return [];
         }
       } else if (term instanceof Template) {
@@ -701,7 +776,7 @@ class ThreadedMaterializer {
         value = get(term);
       }
       if (value === null || value === undefined) {
-        this._failures.push({predicate: tc.predicate, tc, variable: missing || code, scope: scope.path});
+        this._failures.push({predicate: tc.predicate, tc: shown, variable: missing || code, scope: scope.path});
         return [];
       }
       values.push(value);
@@ -711,7 +786,7 @@ class ThreadedMaterializer {
           : "_:k" + digest([typeof tc.valueExpr === "string" ? tc.valueExpr : "inline" + this.tcOrdinal(tc)]
                            .concat(values.map(v => n3ify(v))).join("\u0000"));
     if (depth >= this.maxCallDepth) {
-      this._failures.push({predicate: tc.predicate, tc, error: "exceeded maxCallDepth"});
+      this._failures.push({predicate: tc.predicate, tc: shown, error: "exceeded maxCallDepth"});
       return [];
     }
     const src = {keyed: code.trim(), frame: scope.index, scope: scope.path, node: scope.nearestNode(),
@@ -733,11 +808,12 @@ class ThreadedMaterializer {
   }
 
   /** the node for a shape-valued constraint without a key: determined by the root, the
-   * constraint, its call depth, and the scope -- the input node it matched when it is an
-   * iteration, else its path -- so runs agree and materializing a root twice adds nothing */
-  _mint (tc: any, scope: Scope, depth: number): string {
+   * constraint, its call depth, its subject (so a shared shape under two parents builds two
+   * nodes) and the scope -- the input node it matched when it is an iteration, else its path
+   * -- so runs agree and materializing a root twice adds nothing */
+  _mint (tc: any, scope: Scope, depth: number, subject: any): string {
     const where = scope.node !== undefined && scope.node !== null ? n3ify(scope.node) : "p" + scope.path.join("_");
-    return "_:m" + digest([n3ify(this._root), String(this.tcOrdinal(tc)), String(depth), where].join("\u0000"));
+    return "_:m" + digest([n3ify(this._root), String(this.tcOrdinal(tc)), String(depth), n3ify(subject), where].join("\u0000"));
   }
 
   tcOrdinal (tc: any): number {
@@ -746,11 +822,153 @@ class ThreadedMaterializer {
     return this._tcIndex.get(tc)!;
   }
 
+  /** does the value expression call for a node (a shape, or a junction involving one), as
+   * against constraining the value itself */
   referencesShape (se: any): boolean {
-    if (se === undefined || se === null)
-      return false;
+    return se !== undefined && se !== null && !this.nodeConstraintOnly(se);
+  }
+
+  nodeConstraintOnly (se: any): boolean {
     const r = this.resolve(se);
-    return r && r.type !== "NodeConstraint";
+    if (!r)
+      return false;
+    switch (r.type) {
+    case "NodeConstraint": return true;
+    case "ShapeAnd": case "ShapeOr": return r.shapeExprs.every((p: any) => this.nodeConstraintOnly(p));
+    case "ShapeNot": return this.nodeConstraintOnly(r.shapeExpr);
+    default: return false;
+    }
+  }
+
+  /** the one value a value expression on the value itself admits -- a single-valued value
+   * set, or a conjunction of node constraints agreeing on one -- else undefined */
+  constantOf (se: any): any {
+    const r = this.resolve(se);
+    if (!r || !this.nodeConstraintOnly(r))
+      return undefined;
+    if (r.type === "NodeConstraint")
+      return r.values && r.values.length === 1 ? r.values[0] : undefined;
+    if (r.type === "ShapeAnd") {
+      const found = r.shapeExprs.map((p: any) => this.constantOf(p)).filter((v: any) => v !== undefined);
+      if (found.length === 0 || new Set(found.map((v: any) => n3ify(v))).size !== 1)
+        return undefined;
+      return r.shapeExprs.every((p: any) => this._satisfies(p, found[0])) ? found[0] : undefined;
+    }
+    return undefined;
+  }
+
+  // -- conjunctions ---------------------------------------------------------------------
+  /** the one shape a conjunction amounts to for materialization (foldConjuncts), memoized so
+   * the folded constraints keep their identity, and with it their minted nodes */
+  conjunction (se: any): any {
+    if (!this._conjunctions.has(se))
+      this._conjunctions.set(se, this.foldConjuncts(se));
+    return this._conjunctions.get(se);
+  }
+
+  /** Fold the shapes of a conjunction into one: their constraints side by side, and the
+   * constraints several conjuncts place on one predicate folded into one constraint whose
+   * value expression is the conjunction of theirs and whose Map codes are theirs.  So the
+   * conjuncts build ONE nested node for the predicate (one each would break both their
+   * cardinalities), and a conjunct's uncoded constraint is met by what another produces
+   * for the predicate -- a profile's `fhir:value xsd:float` by the call site's
+   * `fhir:value . %Map:{ bp:sysVal %}`, the value checked against the profile's datatype.
+   * That is what the conjunction means: one node satisfying every conjunct.
+   *
+   * A fold needs each conjunct's constraints to form a flat group (no OneOf, no repeated
+   * group), each conjunct to be the only candidate for its reference (not abstract, not
+   * extended), and, for a predicate several conjuncts constrain, one constraint each with
+   * cardinality 1 and Map codes from at most one of them.  Otherwise null: the conjuncts
+   * are materialized independently and combined by product. */
+  foldConjuncts (se: any): any {
+    const shapes: any[] = [];
+    const collect = (p: any): boolean => {
+      if (typeof p === "string") {
+        const decl = this.index.shapeExprs[p];
+        if (!decl)
+          return false;
+        const options = this.extensionCandidates(decl);
+        if (options.length !== 1 || options[0] !== decl)
+          return false;
+        p = expressionOf(decl);
+      }
+      const r = this.resolve(p);
+      if (!r)
+        return false;
+      if (r.type === "NodeConstraint")
+        return true;                 // constrains the node itself; nothing to build
+      if (r.type === "Shape") {
+        shapes.push(...this.shapeParts(r));
+        return true;
+      }
+      if (r.type === "ShapeAnd")
+        return r.shapeExprs.every(collect);
+      return false;
+    };
+    if (!se.shapeExprs.every(collect) || shapes.length < 2)
+      return null;
+    const perShape: any[][] = [];
+    for (const shape of shapes) {
+      const tcs = shape.expression ? this.flatConstraints(shape.expression) : [];
+      if (tcs === null)
+        return null;
+      perShape.push(tcs);
+    }
+    const key = (tc: any) => (tc.inverse ? "^" : "") + tc.predicate;
+    const owners = new Map<string, Set<number>>();
+    perShape.forEach((tcs, i) => tcs.forEach(tc => {
+      if (!owners.has(key(tc)))
+        owners.set(key(tc), new Set());
+      owners.get(key(tc))!.add(i);
+    }));
+    const out: any[] = [];
+    const done = new Set<string>();
+    for (const tcs of perShape)
+      for (const tc of tcs) {
+        const k = key(tc);
+        if (owners.get(k)!.size === 1) { // one conjunct speaks of this predicate: as written
+          out.push(tc);
+          continue;
+        }
+        if (done.has(k))
+          continue;
+        done.add(k);
+        const group: any[] = [];
+        for (const other of perShape) {
+          const mine = other.filter(t => key(t) === k);
+          if (mine.length > 1)         // two triples of one predicate in one conjunct: which pairs with the others?
+            return null;
+          group.push(...mine);
+        }
+        if (group.some(t => t.max !== undefined && t.max !== 1))
+          return null;
+        if (group.filter(t => this.codesOf(t).producing.length > 0).length > 1)
+          return null;                 // two conjuncts both produce the value
+        out.push(foldedConstraint(group));
+      }
+    return {type: "Shape", expression: out.length === 1 ? out[0] : {type: "EachOf", expressions: out}};
+  }
+
+  /** the triple constraints of a flat group -- a constraint, or an unrepeated EachOf of flat
+   * groups -- or null for a OneOf or a repeated group, which a fold cannot place */
+  flatConstraints (expr: any): any[] | null {
+    if (typeof expr === "string")
+      expr = this.index.tripleExprs[expr];
+    if (!expr)
+      return null;
+    if (expr.type === "TripleConstraint")
+      return [expr];
+    if (expr.type === "EachOf" && (expr.min === undefined || expr.min === 1) && (expr.max === undefined || expr.max === 1)) {
+      const out: any[] = [];
+      for (const e of expr.expressions) {
+        const inner = this.flatConstraints(e);
+        if (inner === null)
+          return null;
+        out.push(...inner);
+      }
+      return out;
+    }
+    return null;
   }
 
   // -- value expressions ----------------------------------------------------------------
@@ -812,9 +1030,14 @@ class ThreadedMaterializer {
 
   // -- which list a repetition iterates -------------------------------------------------
   listPathOf (expr: any): ListPath | null {
+    // the body's variable names may depend on the parameters in scope
+    const key = this._params.length ? envKey(Object.assign({}, ...this._params)) : "";
     if (!this._lists.has(expr))
-      this._lists.set(expr, this.analyse(expr));
-    return this._lists.get(expr)!;
+      this._lists.set(expr, new Map());
+    const byEnv: Map<string, ListPath | null> = this._lists.get(expr)!;
+    if (!byEnv.has(key))
+      byEnv.set(key, this.analyse(expr));
+    return byEnv.get(key)!;
   }
 
   /** the list the repetition `expr` iterates: the deepest list its body's variables are
@@ -859,16 +1082,26 @@ class ThreadedMaterializer {
       return;
     }
     if (expr.type === "TripleConstraint") {
-      for (const ext of (expr.semActs || []).filter((e: any) => e.name === MapExt)) {
-        try {
-          for (const v of variablesOf(ext.code, this.prefixes))
-            direct.add(v);
-        } catch (e) {
-          // an unparsable code fails at evaluation, where it is reported
+      // the constraint's own parameters are in scope for its codes and its shape, here as
+      // at evaluation (_tcStep)
+      const {assigns} = this.codesOf(expr);
+      if (assigns)
+        this._params.push(assigns);
+      try {
+        for (const ext of mapActions(expr.semActs)) {
+          try {
+            for (const v of variablesOf(ext, this.prefixes, this.paramLookup()))
+              direct.add(v);
+          } catch (e) {
+            // an unparsable code fails at evaluation, where it is reported
+          }
         }
+        if (this.referencesShape(expr.valueExpr))
+          this.collectShape(expr.valueExpr, direct, nested, seen);
+      } finally {
+        if (assigns)
+          this._params.pop();
       }
-      if (this.referencesShape(expr.valueExpr))
-        this.collectShape(expr.valueExpr, direct, nested, seen);
     } else if (expr.type === "EachOf" || expr.type === "OneOf") {
       for (const e of expr.expressions)
         this.collect(e, direct, nested, seen, false);
@@ -931,7 +1164,7 @@ class ThreadedMaterializer {
     const q: any = tc.inverse
       ? {s: object, p: tc.predicate, o: subject}
       : {s: subject, p: tc.predicate, o: object};
-    q.tc = tc;
+    q.tc = this.sourceOf(tc);
     q.src = src;
     return q;
   }
@@ -984,6 +1217,31 @@ function expressionOf (decl: any): any {
   return decl && decl.type === "ShapeDecl" ? decl.shapeExpr : decl;
 }
 
+/** one constraint for several a conjunction's shapes place on one predicate (foldConjuncts):
+ * the conjunction of their value expressions, the union of their Map codes, the stricter
+ * minimum; `folded` keeps the originals */
+function foldedConstraint (group: any[]): any {
+  const first = group[0];
+  const tc: any = {type: "TripleConstraint", predicate: first.predicate};
+  if (first.inverse)
+    tc.inverse = true;
+  const valueExprs = group.map(t => t.valueExpr).filter(v => v !== undefined);
+  if (valueExprs.length === 1)
+    tc.valueExpr = valueExprs[0];
+  else if (valueExprs.length > 1)
+    tc.valueExpr = {type: "ShapeAnd", shapeExprs: valueExprs};
+  const min = Math.max(...group.map(t => t.min === undefined ? 1 : t.min));
+  if (min !== 1)
+    tc.min = min;
+  for (const field of ["semActs", "annotations"]) {
+    const all = group.reduce((acc: any[], t: any) => acc.concat(t[field] || []), []);
+    if (all.length)
+      tc[field] = all;
+  }
+  tc.folded = group;
+  return tc;
+}
+
 function idOf (se: any): string {
   if (!idOf.ids.has(se))
     idOf.ids.set(se, String(idOf.ids.size));
@@ -1014,15 +1272,15 @@ function isNodeConstraintish (se: any, m: ThreadedMaterializer): boolean {
   return false;
 }
 
-function variablesOf (code: string, prefixes: any): string[] {
-  const m = code.match(variablePattern);
-  if (m)
-    return [m[1] ? m[1] : (m[2] in prefixes ? prefixes[m[2]] + m[3] : m[2] + ":" + m[3])];
-  if (isKeyCode(code))
-    return keyArguments(code, prefixes).filter(a => a !== NODE_ARGUMENT);
-  if (functionPattern.test(code))
-    return extensionVariables(code, prefixes);
-  return [];
+function variablesOf (act: any, prefixes: any, param: (p: string) => any): string[] {
+  const parsed = codeOf(act, prefixes);
+  switch (parsed.kind) {
+  case "variable": return [parsed.name];
+  case "template": return [parsed.template.expand(param)]; // throws for an unassigned parameter: the caller skips the code
+  case "key": return keyArguments(act.code, prefixes).filter(a => a !== NODE_ARGUMENT && param(a) === undefined);
+  case "function": return extensionVariables(act.code, prefixes);
+  default: return [];                  // an assignment reads no binding
+  }
 }
 
 /** the variables a regex() or hashmap() code reads */

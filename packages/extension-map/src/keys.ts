@@ -30,6 +30,11 @@ export function isKeyCode (code: string): boolean {
   return m !== null && m[1] === "id";
 }
 
+/** is the code a function call -- id(), regex(), hashmap(), test() -- at all */
+export function isFunctionCode (code: string): boolean {
+  return CALL.test(code);
+}
+
 export function expandVariable (name: string, prefixes: {[p: string]: string}): string {
   const m = VARIABLE.exec(name);
   if (!m)
@@ -84,7 +89,7 @@ export function lexical (term: any): string {
   return typeof term === "object" && term !== null && "value" in term ? term.value : String(term);
 }
 
-function iriSafe (s: string): string {
+export function iriSafe (s: string): string {
   return encodeURIComponent(s).replace(/[!'()*]/g, c => "%" + c.charCodeAt(0).toString(16).toUpperCase());
 }
 

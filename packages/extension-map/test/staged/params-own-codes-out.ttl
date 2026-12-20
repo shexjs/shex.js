@@ -1,0 +1,4 @@
+PREFIX : <http://a.example/>
+
+<tag:o2> :p <tag:n> .
+<tag:n> :q "x" .

@@ -1,0 +1,40 @@
+PREFIX fhir: <http://hl7.org/fhir-rdf/>
+PREFIX sct: <http://snomed.info/sct/>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+PREFIX bp: <http://shex.io/extensions/Map/#BPDAM->
+PREFIX Map: <http://shex.io/extensions/Map/#>
+
+start = @<BPfhir>
+
+<Patient> {
+  fhir:givenName xsd:string %Map:{ bp:given %};
+  fhir:familyName xsd:string %Map:{ bp:family %}
+}
+
+# The shared profile of a component: structure only, no bindings.
+<component> {
+  a [fhir:Observation]?;
+  fhir:coding { fhir:code . };
+  fhir:valueQuantity {
+    a [fhir:Quantity]?;
+    fhir:value xsd:float;
+    fhir:units xsd:string
+  }
+}
+
+# Each call site narrows the referenced shape with a conjunct: the code this
+# component must carry, and the variables its readings bind.  Compare
+# BPfhir-schema.shex, which writes a <sysBP> and a <diaBP> shape instead.
+<BPfhir> {
+  a [fhir:Observation]?;
+  fhir:subject @<Patient>;
+  fhir:coding { fhir:code [sct:Blood_Pressure] };
+  fhir:component @<component> AND {
+    fhir:coding { fhir:code [sct:Systolic_Blood_Pressure] };
+    fhir:valueQuantity { fhir:value . %Map:{ bp:sysVal %}; fhir:units . %Map:{ bp:sysUnits %} }
+  };
+  fhir:component @<component> AND {
+    fhir:coding { fhir:code [sct:Diastolic_Blood_Pressure] };
+    fhir:valueQuantity { fhir:value . %Map:{ bp:diaVal %}; fhir:units . %Map:{ bp:diaUnits %} }
+  }
+}

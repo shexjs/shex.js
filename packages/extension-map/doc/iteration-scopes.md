@@ -6,7 +6,8 @@ model this document describes; the frame-cursor search it replaces is described 
 [threaded-materializer.md](threaded-materializer.md), together with why it could not
 preserve the input's structure once cardinality went above one.  The same model is
 implemented in PyShEx (`pyshex.shexmap`), whose tests run every example here through
-both implementations.
+both implementations; conjunction folding (§2.2) and call-site parameters (§2.9), from
+2026-10, are not yet in PyShEx.
 
 ## 1. Binding trees
 
@@ -96,6 +97,20 @@ Materialize the start shape at the root scope with the root node.
   at σ.
 * A constraint without `%Map` code whose value expression names a single value asserts it;
   with any other value expression it fails.
+* A conjunction (`@<Profile> AND { … }`) is materialized as the one shape its conjuncts
+  amount to: their constraints side by side, and the constraints several conjuncts place on
+  one predicate folded into one whose value expression is the conjunction of theirs and whose
+  `%Map` codes are theirs.  So the conjuncts build one nested node for the predicate, and a
+  conjunct's uncoded constraint (`fhir:value xsd:float` in a profile) is met by what another
+  produces for it (`fhir:value . %Map:{ bp:sysVal %}` at the call site), the value checked
+  against the profile's expression as in §2.3.  A fold needs each conjunct's constraints to
+  form a flat group (no OneOf, no repeated group), each referenced shape to be the only
+  candidate for its reference (not abstract, not extended), and, for a predicate several
+  conjuncts constrain, one constraint each of cardinality 1 with `%Map` codes from at most one
+  of them; otherwise the conjuncts are materialized independently on the node and combined by
+  product.  Events, failures and provenance name the constraints as written, not the folded
+  one (`examples/BPfhir-conjunct-schema.shex`, `test/staged/manifest.yaml`,
+  `test/conjunct-constraints-test.js`).
 * `OneOf`, `ShapeOr`, an optional constraint and a shape with extensions yield
   alternatives, per scope instance; the alternatives of the parts of a group or conjunction
   combine by product, pruned to the best `maxAccepts` as they combine.  Every complete
@@ -126,8 +141,9 @@ constraint as an unbound variable does.  `options.checkValues = false` turns thi
   `id(@node)` a schema maps a graph onto itself node for node.  On the input side `id()`
   binds nothing, so one schema serves both directions.
 * **Minted** — otherwise, a blank node determined by the root, the constraint, its call
-  depth and the scope (its `@node` when it is an iteration, else its path).  Two runs over
-  the same bindings and root agree; materializing the same root twice adds nothing.
+  depth, its subject (so one shared shape under two parents builds two nodes) and the scope
+  (its `@node` when it is an iteration, else its path).  Two runs over the same bindings
+  and root agree; materializing the same root twice adds nothing.
 
 ### 2.5 Provenance
 
@@ -155,9 +171,13 @@ deterministic, an unchanged part of the input leaves its output unchanged.
 (`lib/analysis.js`; `bin/shexmap-check`) decides before any data whether a pair maps
 coherently: a repetition reading from unrelated lists; a constraint reading a variable bound
 deeper than the scope it is evaluated at ("which one?"), or in a list not below it; a
-variable read but never bound and not static; a variable with two binding sites; `id()`
-misuse; undefined or abstract-without-extensions shapes are errors; bindings the output
-never reads and unread static variables are warnings.
+variable read but never bound and not static; a variable bound at two scopes, or twice at one
+scope by constraints that can both apply (a shared shape reached from two call sites, say;
+alternatives of one OneOf or ShapeOr may share a variable); `id()` misuse; a templated name
+whose parameter no call site on the path assigns (§2.9); undefined or
+abstract-without-extensions shapes are errors; bindings the output never reads and unread
+static variables are warnings.  A shared shape is checked once per call path and parameter
+assignment; a shape reached again with the same parameters is a recursion and stops.
 
 ### 2.8 Round-trip laws
 
@@ -169,6 +189,58 @@ never reads and unread static variables are warnings.
    `bind(materialize(S, bind(materialize(T, bind(G, S)), T)), S)` binds what `bind(G, S)`
    binds; the returned graph equals *G* up to the identity of nodes no variable carried
    through *T*.
+
+### 2.9 Call-site parameters
+
+One shape may serve several call sites that need to bind *different* variables: a FHIR
+`<component>` whose readings are systolic under one `fhir:component` constraint and
+diastolic under the next.  A Map code on the constraint ASSIGNS parameters, and a
+variable name in the referenced shape may be a TEMPLATE over them:
+
+```
+<component> {
+  fhir:valueQuantity {
+    fhir:value xsd:float  %Map:{ bp:{bp:compRole}Val %};
+    fhir:units xsd:string %Map:{ bp:{bp:compRole}Units %}
+  }
+}
+<BPfhir> {
+  fhir:component @<component> AND { fhir:coding { fhir:code [sct:Systolic_Blood_Pressure] } }
+    %Map:{ bp:compRole = "sys" %};
+  fhir:component @<component> AND { fhir:coding { fhir:code [sct:Diastolic_Blood_Pressure] } }
+    %Map:{ bp:compRole = "dia" %}
+}
+```
+
+* An **assignment** is `name = term`, several separated by commas: the name an IRI like any
+  variable (`bp:compRole`, `<…>`), the term a Turtle literal (`"sys"`, `"x"@en`,
+  `"1"^^xsd:int`, `12`, `1.5`, `true`) or IRI.  It goes on a triple constraint (not a
+  shape or group) and is in scope for that constraint's other codes and for everything under
+  its value expression, the innermost assignment winning.  A parameter is read only inside a
+  template's `{…}`; it is never written to the binding tree.
+* A **templated name** is a variable reference with `{parameter}` placeholders:
+  `bp:{bp:compRole}Val` or `<http://a.example/{bp:compRole}Val>`.  A literal's lexical form
+  is inserted IRI-safe (the R2RML rule `id()`'s key templates use, §2.4), an IRI verbatim; a
+  blank node cannot name a variable.  So "sys" makes `bp:sysVal`.  An `id()` key template's
+  placeholder may also name a parameter, which then takes part in the key.
+* **Where names are resolved.**  A constraint's codes run after its object has been
+  validated, so on the input side dispatch stores the template as written (every placeholder
+  expanded to its absolute IRI) and the assignment under the reserved key `@params`;
+  `bindingTree` resolves both while walking down with the environment, so the tree holds
+  only ground variable IRIs and no reader changes.  The materializer resolves a name against
+  the parameters in scope as it builds the nested shape, and a repetition's iteration scope is
+  computed under the parameters its constraint assigns.  `analyse` walks a shared shape once
+  per distinct assignment and reports a placeholder nothing on the path assigns, and the same
+  role assigned at two call sites as the double binding it is (§2.7).
+* The legacy materializers (`ShExMaterializer`, `eval-simple-1err-materializer`) and
+  `ShExUtil.valToExtension` do not resolve templates; manifest entries that use parameters
+  are `threadedOnly`.  Variable names inside `regex()` groups and `hashmap()` arguments are
+  not templated.
+
+Examples: `examples/BPfhir-params-schema.shex` (manifest entries "BP params" and "BP params
+back"); `test/staged/manifest.yaml` (smaller pairs in the examples format, staged for
+`examples/`, run by `test/staged-manifest-test.js`); `test/params-test.js` for the code
+forms, the failing cases and the analyser's reports.
 
 ## 3. The debugger's events
 
