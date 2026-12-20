@@ -2,7 +2,7 @@
  * second extension, and the one that says whether the contract
  * is a contract or just ShExMap's shape written out.
  *
- * shex-simple.html has never heard of folding actions over a parse.  Told
+ * shex.html has never heard of folding actions over a parse.  Told
  * where ShExReduce is, it grows the panes, the verb and the handler -- and
  * one thing ShExMap never wanted: a say in the schema, for actions that
  * arrive in a document of their own.
@@ -16,15 +16,17 @@ const Path = require("path");
 const expect = require("chai").expect;
 let Harness;
 
+const {testPort} = require("../../../tools/testPorts");
+const {removeScopes} = require("../../../tools/testServer");
 const [[GitRootServer]] = require("../../../tools/testServer")
       .startServer(
-        [ { url: "http://localhost:9999/shex.js/",
+        [ { url: `http://localhost:${testPort(9999)}/shex.js/`,
             fromDir: Path.join(__dirname, "../../..") }
         ]
       );
 
-const PAGE = "packages/shex-webapp/doc/shex-simple.html";
-const WORKER_PAGE = "packages/shex-webapp/doc/shex-simple.html";   // with ?worker=1
+const PAGE = "packages/shex-webapp/doc/shex.html";
+const WORKER_PAGE = "packages/shex-webapp/doc/shex.html";   // with ?executor=worker
 const PLUGIN = "../../extension-reduce/doc/ShExReducePlugin.js";
 const MANIFEST = "../../extension-reduce/examples/manifest.yaml";
 const REDUCE_ID = "http://shex.io/extensions/Reduce/";
@@ -34,7 +36,7 @@ if (!TEST_browser) {
 } else {
   Harness = require("../../shex-webapp/test/harness");
 
-  describe("shex-simple, told where ShExReduce is", function () {
+  describe("shex.html, told where ShExReduce is", function () {
     this.timeout(20000);
     let dom, $, shared;
 
@@ -285,6 +287,13 @@ if (!TEST_browser) {
         expect(slot.css("flex"), "taking its half of the row").to.include("1 1");
         expect($("#inputData").parent().is(slot), "with the pane in it").to.equal(true);
         expect($("#inputData").css("flex"), "and filling it").to.include("1 1");
+        // ...across as well as down: the pane keeps the width the validator
+        // gave it, 48.5% of the page, unless the slot says otherwise -- and
+        // the slot is half the page already
+        // (getComputedStyle: jQuery's .css("width") measures where the
+        // sheet says auto, and jsdom measures nothing)
+        expect(dom.window.getComputedStyle($("#inputData").get(0)).width, "the whole of it")
+          .to.equal("auto");
       } finally {
         // whatever happened, the next test starts where it expects to
         $("#screenTabs button[data-screen='']").trigger("click");
@@ -535,6 +544,59 @@ if (!TEST_browser) {
         .to.have.members(["{", "}", '"op": "x"', '"xs": [', "]", '"sub": {', "}"]);
     });
 
+    /* A gist says what the entry needs: the overlay is ShExReduce's, so it
+     * is written in ShExReduce's scope, rdc:parms, beside the plugin that
+     * implements the vocabulary -- found by the file the roll-up names,
+     * since the vocabulary's namespace, http://shex.io/extensions/Reduce/#,
+     * has a # the plugin's id does not.  calc-actions.ttl is long enough to
+     * go to a file of its own. */
+    it("should write a gist whose overlay and plugin sit in ShExReduce's scope", async function () {
+      const nock = require("nock");
+      // the examples manifest again, and the entry picked afresh: tests
+      // before this one load manifests of their own and leave the panes
+      // holding what they wrote
+      await shared.Caches.manifest.asyncGet(new URL(MANIFEST, dom.window.location.href).href);
+      await shared.promise;
+      for (const [list, label] of [["#inputSchema .manifest li", "calc, actions in an overlay"],
+                                   ["#inputData .passes li, #inputData .fails li", "(1 + 2) * 3"]]) {
+        const li = $(list).filter((i, li) => $(li).text() === label).first();
+        if (li.hasClass("selected")) {
+          li.trigger("click");
+          await shared.promise;
+        }
+        li.trigger("click");
+        await shared.promise;
+      }
+      expect($("#reduceOverlay textarea").first().val(), "the entry's overlay").to.include("sa:Overlay");
+      dom.window.localStorage.setItem("githubGistToken", "test-token");
+      dom.window.prompt = () => "calc";
+      let posted;
+      const github = nock("https://api.github.com")
+        .post("/gists", body => { posted = body; return true; })
+        .reply(201, {id: "abc123", url: "https://api.github.com/gists/abc123",
+                     html_url: "https://gist.github.com/tester/abc123", owner: {login: "tester"}})
+        .patch("/gists/abc123", () => true)
+        .reply(200, {history: [{version: "sha-2"}]});
+      try {
+        $("#createGist").trigger("click");
+        await shared.promise;
+      } finally {
+        removeScopes(github); // not nock.cleanAll(): other suites' stand-ins for remote hosts are nock scopes too
+      }
+      const manifest = posted.files[".manifest.yaml"].content;
+      expect(manifest).to.include("  - rdc: http://shex.io/extensions/Reduce/#\n"
+                                  + '    rdc:parms: {"@context": https://shexspec.github.io/extensions/Reduce/manifest-context.jsonld}\n');
+      expect(manifest).to.match(/\n  rdc:parms:\n    pluginURL: "[^"]*\/ShExReducePlugin\.js"\n    overlayURL: overlay\.ttl\n/);
+      expect(posted.files["overlay.ttl"].content).to.include("sa:Overlay");
+      // ...and reads back plainly, every key known
+      const Manifest = require("@shexjs/manifest");
+      const doc = require("js-yaml").load(manifest);
+      expect(Manifest.frameCheck(doc)).to.deep.equal({faithful: true, reasons: [], unknown: []});
+      const [entry] = Manifest.entriesFromJson(doc);
+      expect(entry.overlayURL).to.equal("overlay.ttl");
+      expect(entry.plugins[0]).to.match(/ShExReducePlugin\.js$/);
+    });
+
     /* ...and the × on its tab takes it back off, from the screen it is on:
      * the panes it borrowed are the app's own, and go home rather than out
      * with the screen that was holding them.  Last, since nothing of it is
@@ -585,7 +647,7 @@ if (!TEST_browser) {
     let dom, $, shared;
 
     before(async function () {
-      const search = "?worker=1&plugin=" + encodeURIComponent(PLUGIN) +
+      const search = "?executor=worker&plugin=" + encodeURIComponent(PLUGIN) +
             "&manifestURL=" + encodeURIComponent(MANIFEST);
       ({dom, $, shared} = await Harness.boot(WORKER_PAGE, search, {worker: true}));
     });
@@ -640,6 +702,10 @@ if (!TEST_browser) {
         expect($("#reduceAst .status").hasClass("threw")).to.equal(true);
       } finally {
         await shared.Caches.inputSchema.set(good, base);
+        // ...and out of the app's 100ms "see shape map errors above"
+        // window, which is about a reader pressing validate on the heels
+        // of a failure rather than about the next test
+        await new Promise(resolve => setTimeout(resolve, 120));
       }
     });
 

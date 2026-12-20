@@ -26,6 +26,8 @@ let cross: CrossHighlight;                    // shared schema<->data highlighte
 // Re-run the current validation (a pointing pair or the open manifest entry)
 // against the *live* documents; set by whichever validated last.
 let revalidateCurrent: (() => void | Promise<void>) | undefined;
+/** the last node/shape pair validated: what "ShEx: Repair the schema…" repairs against */
+let lastPair: { node: Marked; shape: Marked } | undefined;
 let autoValidateTimer: ReturnType<typeof setTimeout> | undefined;
 
 /** Where nonconformant nodes get their red squiggle. */
@@ -68,7 +70,9 @@ export function activate (context: vscode.ExtensionContext): void {
     },
     // The server reads this to decide what a ShExC-constraint mouseover does:
     // "highlight" the matching data triples (default) or show its ShExJ tooltip.
-    initializationOptions: { schemaMouseover: schemaMouseoverSetting() },
+    // ...and `lint` to configure the findings, quick fixes and formatter it
+    // serves for ShExC (the client wires those up from its capabilities).
+    initializationOptions: { schemaMouseover: schemaMouseoverSetting(), lint: lintSettings() },
   };
 
   status = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Left, 100);
@@ -94,6 +98,8 @@ export function activate (context: vscode.ExtensionContext): void {
     vscode.window.onDidChangeVisibleTextEditors(() => cross.refreshVisible()),
     // Re-run the last validation on demand (against the live documents).
     vscode.commands.registerCommand("shex.revalidate", () => revalidateCurrent?.()),
+    vscode.commands.registerCommand("shex.repairSchema", repairSchema),
+    vscode.commands.registerCommand("shex.fixSchema", fixSchema),
     // ...and, if `shex.autoValidateDelay` > 0, automatically that many ms after
     // an edit to the current schema or data.
     vscode.workspace.onDidChangeTextDocument(e => {
@@ -105,9 +111,9 @@ export function activate (context: vscode.ExtensionContext): void {
     }),
     // Let the schema-mouseover choice take effect without a restart.
     vscode.workspace.onDidChangeConfiguration(e => {
-      if (e.affectsConfiguration("shex.schemaMouseover"))
+      if (e.affectsConfiguration("shex.schemaMouseover") || e.affectsConfiguration("shex.lint"))
         void client.sendNotification("workspace/didChangeConfiguration",
-          { settings: { shex: { schemaMouseover: schemaMouseoverSetting() } } });
+          { settings: { shex: { schemaMouseover: schemaMouseoverSetting(), lint: lintSettings() } } });
     }),
     // NB: none of these ids may be the server's advertised command
     // ("shex.validate").  The client auto-registers every id in the server's
@@ -206,6 +212,7 @@ function clearSelection (): void {
 async function validatePair (node: Marked, shape: Marked): Promise<void> {
   const shapeMap = `${node.atom}@${shape.atom}`;
   revalidateCurrent = () => validatePair(node, shape);   // "ShEx: Re-validate" / auto re-run this pair
+  lastPair = { node, shape };
   validationDiagnostics.delete(node.uri);
 
   // Reuse the tabs the user already has open -- only reveal a document that
@@ -262,6 +269,98 @@ async function validatePair (node: Marked, shape: Marked): Promise<void> {
     choice = await vscode.window.showWarningMessage(`ShEx: ✗ ${node.label} does not conform to ${shape.label}.`, ADD);
   }
   if (choice === ADD) await addComposedEntry(node, shape, status);
+}
+
+// --- repairing the schema from a validation ---------------------------------
+
+/** Replace a whole document in one undoable edit. */
+async function replaceDocument (doc: vscode.TextDocument, text: string): Promise<boolean> {
+  const edit = new vscode.WorkspaceEdit();
+  edit.replace(doc.uri, new vscode.Range(doc.positionAt(0), doc.positionAt(doc.getText().length)), text);
+  return vscode.workspace.applyEdit(edit);
+}
+
+/** Loosen the schema until the last validated node conforms (the server's
+ * `shex.repair`, @shexjs/schema-repair), put the result in the schema's
+ * editor as one edit -- Undo takes it back -- and list what was changed, and
+ * on what evidence, in the "ShEx" output channel. */
+async function repairSchema (): Promise<void> {
+  if (!lastPair) {
+    vscode.window.showWarningMessage("ShEx: validate a node against a shape first (right-click a node, then a shape); the schema is repaired to fit that node.");
+    return;
+  }
+  const { node, shape } = lastPair;
+  const schemaDoc = await vscode.workspace.openTextDocument(shape.uri);
+  const dataDoc = await vscode.workspace.openTextDocument(node.uri);
+  let res: any;
+  try {
+    res = await client.sendRequest("workspace/executeCommand", {
+      command: "shex.repair",
+      arguments: [schemaDoc.getText(), dataDoc.getText(), `${node.atom}@${shape.atom}`, collectBase(dataDoc.getText()), {}],
+    });
+  } catch (e) {
+    vscode.window.showErrorMessage("ShEx: repair request failed: " + (e as Error).message);
+    return;
+  }
+  if (!res || res.errors) {
+    vscode.window.showWarningMessage(`ShEx: ${res && res.errors ? res.errors[0] : "no answer from the server"}`);
+    return;
+  }
+  const out = vscode.window.createOutputChannel("ShEx");
+  out.clear();
+  out.appendLine(`# repair for ${node.atom}@${shape.atom}`);
+  for (const p of res.applied || []) out.appendLine(`${p.line === undefined ? "" : "line " + p.line + ": "}${p.title}\n    ${p.message}`);
+  for (const r of res.rejected || []) out.appendLine(`turned down: ${r.title} (${r.reason})`);
+  for (const m of res.unexplained || []) out.appendLine(`not repaired: ${m}`);
+  const conforms = (res.after || []).every((s: { conformant: boolean }) => s.conformant);
+  if (!res.changed) {
+    if (conforms) vscode.window.showInformationMessage(`ShEx: ${node.label} already conforms to ${shape.label}; nothing to repair.`);
+    else { out.show(true); vscode.window.showWarningMessage(`ShEx: no repair found for ${node.label} against ${shape.label}.`); }
+    return;
+  }
+  await replaceDocument(schemaDoc, res.text);
+  out.show(true);
+  const n = (res.applied || []).length;
+  const say = `ShEx: ${n} ${n === 1 ? "change" : "changes"} to the schema; ${node.label} ${conforms ? "now conforms" : "still does not conform"} to ${shape.label}. Undo takes it back.`;
+  if (conforms) vscode.window.showInformationMessage(say); else vscode.window.showWarningMessage(say);
+  await revalidateCurrent?.();
+}
+
+/** Apply every fix the linter offers to the active schema, those that change
+ * which data conforms included -- the ones a save-time "fix all" leaves
+ * alone -- as one undoable edit.  For reading afterwards, not for trusting. */
+async function fixSchema (): Promise<void> {
+  const ed = vscode.window.activeTextEditor;
+  if (!ed || kindOf(ed.document) !== "schema") {
+    vscode.window.showWarningMessage("Open a ShExC schema in the active editor, then run this.");
+    return;
+  }
+  const doc = ed.document;
+  const all = new vscode.Range(doc.positionAt(0), doc.positionAt(doc.getText().length));
+  let applied = 0;
+  // one pass of quick fixes at a time: a fix can uncover the next finding
+  for (let pass = 0; pass < 10; ++pass) {
+    const actions = (await vscode.commands.executeCommand<vscode.CodeAction[]>(
+      "vscode.executeCodeActionProvider", doc.uri, all, vscode.CodeActionKind.QuickFix.value)) || [];
+    const edit = new vscode.WorkspaceEdit();
+    const taken: vscode.Range[] = [];
+    const seen = new Set<string>();
+    let n = 0;
+    for (const action of actions) {
+      // a finding's first fix only, and none that touches text an earlier one did
+      const of = action.diagnostics && action.diagnostics[0];
+      const key = of ? `${of.range.start.line}:${of.range.start.character} ${of.code}` : action.title;
+      const edits = action.edit ? action.edit.get(doc.uri) : [];
+      if (seen.has(key) || edits.length === 0 || edits.some(e => taken.some(t => t.intersection(e.range) !== undefined))) continue;
+      seen.add(key);
+      for (const e of edits) { edit.replace(doc.uri, e.range, e.newText); taken.push(e.range); }
+      ++n;
+    }
+    if (n === 0 || !(await vscode.workspace.applyEdit(edit))) break;
+    applied += n;
+  }
+  vscode.window.showInformationMessage(applied === 0 ? "ShEx: the linter has no fix to offer."
+    : `ShEx: applied ${applied} lint ${applied === 1 ? "fix" : "fixes"}; some change which data conforms, so read the result.`);
 }
 
 // --- composing a manifest from validations ----------------------------------
@@ -683,6 +782,18 @@ function dataExt (content: string | undefined): "trig" | "ttl" {
  * server so a ShExC-constraint hover either lights the data or shows ShExJ. */
 function schemaMouseoverSetting (): string {
   return vscode.workspace.getConfiguration("shex").get<string>("schemaMouseover", "highlight");
+}
+
+/** The `shex.lint.*` settings, as the server's lint.ts reads them. */
+function lintSettings (): { [setting: string]: unknown } {
+  const lint = vscode.workspace.getConfiguration("shex.lint");
+  return {
+    enable: lint.get<boolean>("enable", true),
+    rules: lint.get<object>("rules", {}),
+    plugins: lint.get<string[]>("plugins", []),
+    fetchImports: lint.get<boolean>("fetchImports", false),
+    printWidth: lint.get<number>("printWidth", 80),
+  };
 }
 
 /** The RDF term at the cursor (or the current selection): an <iri>, a prefixed

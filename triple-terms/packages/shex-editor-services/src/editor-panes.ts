@@ -14,7 +14,7 @@
 
 import {basicSetup} from "codemirror";
 import {EditorView, Decoration, DecorationSet, gutter, GutterMarker, Tooltip, showTooltip} from "@codemirror/view";
-import {StateField, StateEffect, Extension, RangeSet, EditorState, Annotation} from "@codemirror/state";
+import {StateField, StateEffect, Extension, RangeSet, EditorState, EditorSelection, Annotation} from "@codemirror/state";
 import {StreamLanguage, StreamParser, LRLanguage, foldNodeProp, foldInside,
         indentNodeProp, delimitedIndent} from "@codemirror/language";
 import {linter, setDiagnostics, lintGutter, LintSource} from "@codemirror/lint";
@@ -273,6 +273,10 @@ export const languages: {[lang in PaneLanguage]: () => Extension} = {
 
 export interface ResultPane {
   dom: HTMLElement;
+  /** show another text: what differs is replaced and the rest left where
+   * it is, so a reader looking at one part of a document that changed in
+   * another keeps their place */
+  setText (text: string): void;
   /** re-measure after the pane has been attached, shown or resized; see
    * Pane.requestMeasure */
   requestMeasure (): void;
@@ -356,6 +360,17 @@ export function makeResultPane (text: string, language: PaneLanguage = "json",
     !!r && r.from >= 0 && r.to <= view.state.doc.length && r.to > r.from;
   return {
     dom: view.dom,
+    setText (text: string): void {
+      const was = view.state.doc.toString();
+      if (was === text)
+        return;
+      let from = 0;
+      const most = Math.min(was.length, text.length);
+      while (from < most && was.charCodeAt(from) === text.charCodeAt(from)) ++from;
+      let tail = 0;
+      while (tail < most - from && was.charCodeAt(was.length - 1 - tail) === text.charCodeAt(text.length - 1 - tail)) ++tail;
+      view.dispatch({changes: {from, to: was.length - tail, insert: text.slice(from, text.length - tail)}});
+    },
     requestMeasure (): void { view.requestMeasure(); },
     scrollTo (pos: number): void {
       const at = Math.max(0, Math.min(pos, view.state.doc.length));
@@ -368,8 +383,11 @@ export function makeResultPane (text: string, language: PaneLanguage = "json",
       const decos = ([] as Range[]).concat(...inRange.map(r => textRanges(view, r)))
             .map((r: Range) => Decoration.mark({class: cls}).range(r.from, r.to));
       view.dispatch({effects: setHighlightsEffect.of(Decoration.set(decos, true))});
+      // the first range, and across as well as down: as much of it as the
+      // pane is wide enough for, from where it starts
       if (inRange.length && opts.scroll !== false)
-        view.dispatch({effects: EditorView.scrollIntoView(inRange[0].from, {y: "center"})});
+        view.dispatch({effects: EditorView.scrollIntoView(
+          EditorSelection.range(inRange[0].to, inRange[0].from), {y: "center", x: "nearest", xMargin: 24})});
     },
     clearHighlights (): void {
       view.dispatch({effects: setHighlightsEffect.of(Decoration.none)});

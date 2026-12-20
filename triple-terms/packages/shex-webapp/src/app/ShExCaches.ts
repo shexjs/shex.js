@@ -43,12 +43,19 @@ class InterfaceCache {
   selection: any;                    // jQuery: the textarea (or drop target) this pane is
   onLoad: (() => void) | null;
   parsed: any;                       // what parse answered: a schema, a db, a store...
+  afterSet: (() => void) | null;     // told when set() has put another document here: an editor says so itself, a textarea doesn't
   url: string | undefined;           // where the document was GOT from, while it is unedited
   meta: CacheMeta;
   // TODO(B1): read by set() and tryN3() but never assigned (the @@crappyHack1
   // comparisons read undefined)
   base?: string;
   baseOverride?: string;             // a base this pane was given (?data-base=), outlasting its documents
+  /** What the document's relative IRIs resolve against before it says BASE:
+   * where it came from.  Not `meta.base`, which a parse overwrites with the
+   * base in force at the *end* of the document -- parsing with that the next
+   * time round resolved an `IMPORT <other.shex>` written above a `BASE`
+   * against the BASE below it, as soon as the pane had been edited once. */
+  docBase?: string;
   // TODO(B1): read by asyncGet's error message but never assigned on a cache
   queryStringParm?: string;
   // caches for textarea parsers
@@ -57,6 +64,7 @@ class InterfaceCache {
     this.selection = selection;
     this.onLoad = onLoad;
     this.parsed = null; // a Promise
+    this.afterSet = null;
     this.url = undefined; // only set if inputarea caches some web resource.
     this.meta = { prefixes: {}, base: DefaultBase } as CacheMeta;
   }
@@ -77,19 +85,21 @@ class InterfaceCache {
     this.selection.val(text);
     // a base this pane was given (?data-base=) outlasts the documents that
     // come and go in it; a document's own URL is the base otherwise
-    this.meta.base = this.baseOverride || base;
+    this.docBase = this.meta.base = this.baseOverride || base;
     if (base !== this.base) {
       this.url = base; // @@crappyHack1 -- parms should differntiate:
       // working base: base for URL resolution.
       // loaded base: place where you can GET current doc.
       // Note that this.Caches.manifest.set takes a 3rd parm.
     }
+    if (this.afterSet)
+      this.afterSet();
   }
 
   async refresh (): Promise<any> {
     if (!this._dirty)
       return this.parsed;
-    this.parsed = await this.parse(this.selection.val(), this.meta.base);
+    this.parsed = await this.parse(this.selection.val(), this.docBase !== undefined ? this.docBase : this.meta.base);
     await this.parsed;
     this._dirty = false;
     return this.parsed;
@@ -105,7 +115,14 @@ class InterfaceCache {
         // cache: 'no-cache' -- breaks CORS, so user has to open in new page and force reload there
       }})
     } catch (e: any) {
-      throw Error("unable to fetch <" + url + ">: " + '\n' + e.message);
+      // A fetch that fails doesn't say why (the browser tells the console,
+      // not the page).  From another origin the usual reason is that its
+      // server didn't permit this page (doc/plugins.md, From another origin).
+      const origin = new URL(url).origin;
+      const hint = origin === window.location.origin ? ""
+            : "\n" + origin + " may not allow requests from this page: it has to answer with"
+            + "\nAccess-Control-Allow-Origin: " + window.location.origin + " (or *)";
+      throw Error("unable to fetch <" + url + ">: " + '\n' + e.message + hint);
     }
     if (!resp.ok)
       throw Error("fetch <" + url + "> got error response " + resp.status + ": " + resp.statusText);
@@ -146,6 +163,36 @@ class SchemaCache extends InterfaceCache {
       : turtleParser.termToLd(lex, new IRIResolver(this.meta));
   }
 
+  /**
+   * The prefixes and base the schema's text declares, read without parsing
+   * it: what a shape map needs of a schema (the names in it, not its
+   * shapes), for a schema that doesn't parse.  Directives are taken a line
+   * at a time, the way they are all but always written; one that isn't is
+   * missed, and its names then don't resolve.  A text with none (ShExJ, a
+   * table) leaves the meta as it was.
+   */
+  readDirectives (): void {
+    const text: string = this.selection.val() || "";
+    let base: string = this.docBase !== undefined ? this.docBase : this.meta.base;
+    const resolve = (iri: string): string => {
+      try { return new URL(iri, base).href; } catch (e) { return iri; }
+    };
+    const prefixes: {[prefix: string]: string} = {};
+    const directive = /^[ \t]*(?:(BASE)|PREFIX[ \t]+([^\s:<]*):)[ \t]*<([^<>\s]*)>/gim;
+    let found = false;
+    for (let m = directive.exec(text); m !== null; m = directive.exec(text)) {
+      found = true;
+      if (m[1])
+        base = resolve(m[3]);
+      else
+        prefixes[m[2]] = resolve(m[3]);
+    }
+    if (!found)
+      return;
+    this.meta.base = base;
+    this.meta.prefixes = prefixes;
+  }
+
   async parse (text: string, base: string): Promise<any> {
     const parseShExR = () => {
       const graphParser = new ShExWebApp.Validator(
@@ -153,14 +200,20 @@ class SchemaCache extends InterfaceCache {
         ShExWebApp.RdfJsDb(this.graph),
         {}
       );
-      const schemaRoot = this.graph.getQuads(null, ShExWebApp.Util.RDF.type, "http://www.w3.org/ns/shex#Schema")[0].subject; // !!check
+      // the schema node: the one the schema's URL names (a document that is
+      // also a manifest and data names its schema with a fragment), else the first
+      const schemas = this.graph.getQuads(null, ShExWebApp.Util.RDF.type, "http://www.w3.org/ns/shex#Schema");
+      const named = schemas.find((q: any) => q.subject.termType === "NamedNode" && q.subject.value === base);
+      if (!named && schemas.length === 0)
+        throw Error("no shex:Schema in " + base);
+      const schemaRoot = (named || schemas[0]).subject;
       const val = graphParser.validateNodeShapePair(schemaRoot, ShExWebApp.Validator.Start); // start shape
       return ShExWebApp.Util.ShExJtoAS(ShExWebApp.Util.ShExRtoShExJ(ShExWebApp.Util.valuesToSchema(ShExWebApp.Util.valToValues(val))));
     }
 
     const isJSON = text.match(/^\s*\{/);
     const isDCTAP = text.match(/\s*shapeID/)
-    this.graph = isJSON ? null : this.tryN3(text);
+    this.graph = isJSON ? null : this.tryN3(text, base);
     this.language =
       isJSON ? "ShExJ" :
       isDCTAP ? "DCTAP":
@@ -195,11 +248,14 @@ class SchemaCache extends InterfaceCache {
     return start.concat(rest);
   }
 
-  tryN3 (text: string): any {
+  /** the text as a graph, or null when it is not Turtle: relative IRIs in
+   * a schema written as RDF resolve against the document's base, as ShExC's
+   * do (`this.base` was passed here, and is never set) */
+  tryN3 (text: string, base: string): any {
     try {
       if (text.match(/^\s*$/))
         return null;
-      const db = this.turtleParser.parseString (text, this.meta, this.base); // interpret empty schema as ShExC
+      const db = this.turtleParser.parseString (text, this.meta, base); // interpret empty schema as ShExC
       if (db.getQuads().length === 0)
         return null;
       return db;
@@ -360,6 +416,12 @@ interface DataEntry {
 }
 
 class ManifestCache extends InterfaceCache {
+  /** the manifest as it arrived: its text, where from, and which of YAML,
+   * JSON or Turtle it is.  The entries the app works from are a reading of
+   * this, never a replacement for it: anything that writes the loaded
+   * manifest back out writes this text, in its own media type */
+  source: {text: string, url: string, format: string} | null = null;
+  static jsonldP: Promise<any> | null = null;
   caches: AppCaches;
   resultsWidget: ResultsWidget;
   queryParams: any[] | null;         // the app's QueryParams registry, assigned post-construction
@@ -384,17 +446,7 @@ class ManifestCache extends InterfaceCache {
       }
       try {
         // exceptions pass through to caller (asyncGet)
-        try {
-          textOrObj = JSON.parse(textOrObj);
-        } catch (eJson: any) {
-          try {
-            textOrObj = ShExWebApp.JsYaml.load(textOrObj);
-          } catch (eYaml: any) {
-            throw url.endsWith(".yaml")
-              ? eYaml
-              : eJson;
-          }
-        }
+        textOrObj = await this.readManifestText(textOrObj, url);
       } catch (e: any) {
         $("#inputSchema .manifest").append($("<li/>").text(NO_MANIFEST_LOADED));
         const throwMe: any = Error(e + '\n' + textOrObj);
@@ -488,6 +540,77 @@ class ManifestCache extends InterfaceCache {
     $("#manifestDrop").show(); // may have been hidden if no manifest loaded.
   }
 
+  /** the manifest's text as its entries, through @shexjs/manifest: YAML or
+   * JSON -- the classic list, or the YAML-LD form whose @context binds each
+   * vocabulary's `<prefix>:parms` scope, flattened back to the classic
+   * entries with the plugins collected under `plugins` -- or Turtle, the
+   * same entries read back by predicate, a vocabulary's attributes spelled
+   * through the context the graph names for it.  An entry's `schema`
+   * (data, queryMap, overlay) that resolves to a resource becomes
+   * `schemaURL`; one that does not is the document's text. */
+  async readManifestText (text: string, url: string): Promise<any[]> {
+    const Manifest = ShExWebApp.Manifest;
+    const format = Manifest.detectFormat(text, url);
+    this.source = {text, url, format};
+    const loadContext = (u: string) => this.fetchOK(u).then((t: string) => JSON.parse(t));
+    if (format === "turtle") {
+      const store = new N3js.Store();
+      store.addQuads(new N3js.Parser({baseIRI: url}).parse(text));
+      // a known vocabulary's context comes from the package's roll-up; an
+      // unknown one is fetched
+      return Manifest.entriesFromGraph(store, {base: url, loadContext});
+    }
+    let doc: any;
+    try {
+      doc = JSON.parse(text);
+    } catch (eJson: any) {
+      try {
+        doc = ShExWebApp.JsYaml.load(text);
+      } catch (eYaml: any) {
+        throw url.endsWith(".yaml") ? eYaml : eJson;
+      }
+    }
+    // the test suite's manifests are not examples manifests: their entries
+    // (an `action` apiece) are read by set(), as they always were
+    if (doc && !Array.isArray(doc) && Array.isArray(doc["@graph"])
+        && doc["@graph"][0] && Array.isArray(doc["@graph"][0].entries))
+      return doc["@graph"][0].entries;
+    const isTestEntry = (e: any) => e && typeof e === "object" && "action" in e;
+    if (Array.isArray(doc) ? doc.some(isTestEntry) : isTestEntry(doc))
+      return doc;
+    // an examples manifest: brought up to the canonical form, then read
+    // plainly when that is its JSON-LD reading and as JSON-LD when it is not
+    // (the processor is fetched only then)
+    return Manifest.readJson(doc, {
+      base: url,
+      probe: (u: string) => this.fetchOK(u).then(() => true, () => false),
+      jsonld: () => ManifestCache.loadJsonLd(),
+      loadContext,
+      onCheck: (check: any) => {
+        if (check.unknown.length)
+          console.warn(`manifest ${url}: no context defines ${check.unknown.join(", ")}`);
+      },
+    });
+  }
+
+  /** jsonld.js, fetched from beside the app's bundle the first time a
+   * manifest has to be read as JSON-LD */
+  static loadJsonLd (): Promise<any> {
+    if (ManifestCache.jsonldP === null)
+      ManifestCache.jsonldP = new Promise((resolve, reject) => {
+        const w = window as any;
+        if (w.jsonld)
+          return resolve(w.jsonld);
+        const bundle = document.querySelector('script[src*="webpacks/shex-webapp"]') as HTMLScriptElement | null;
+        const script = document.createElement("script");
+        script.src = new URL("jsonld.min.js", bundle ? bundle.src : new URL("webpacks/", location.href).href).href;
+        script.onload = () => w.jsonld ? resolve(w.jsonld) : reject(Error(script.src + " did not define jsonld"));
+        script.onerror = () => reject(Error("could not load " + script.src));
+        document.head.appendChild(script);
+      });
+    return ManifestCache.jsonldP;
+  }
+
   async parse (text: string, base: string): Promise<any> {
     throw Error("should not try to parse manifest cache");
   }
@@ -534,8 +657,10 @@ class ManifestCache extends InterfaceCache {
       return acc;
     }, {});
     const nesting = demoList.reduce((acc: any, elt: any, idx: number) => {
-      const defaultLabel = "title" in elt
-            ? elt.title
+      // an entry with no label of its own goes by its name, the shared
+      // vocabulary's (@shexjs/manifest reads a classic manifest's title as one)
+      const defaultLabel = "name" in elt
+            ? elt.name
             : `manifest[${idx}]`;
       const schemaLabel = elt.schemaLabel || defaultLabel;
       const key = schemaLabel + "|" + elt.schema;
@@ -583,7 +708,7 @@ class ManifestCache extends InterfaceCache {
       const li = $("<li/>").append(button);
       $(selector).append(li);
       if (entry.text === undefined) {
-        entry.text = await this.fetchOK(entry.url).catch((responseOrError: any) => {
+        entry.text = await this.fetchRepresentation(entry.url).catch((responseOrError: any) => {
           // leave a message in the schema or data block
           return "# " + this.renderErrorMessage(
             responseOrError instanceof Error
@@ -774,6 +899,18 @@ class ManifestCache extends InterfaceCache {
         } catch (e: any) {
           this.renderErrorMessage(e, "queryMap");
         }
+      } else if (dataTest.entry.node !== undefined) {
+        // the vocabulary's one-pair form, shex:node and shex:shape (START
+        // without a shape): how a manifest written as RDF says a query map.
+        // Each pane writes its term as it writes every other -- prefixed,
+        // relative, or scheme-relative (<//hl7.example/Obs1>) when the
+        // data's base shares the IRI's scheme and not its host -- which is
+        // how the fixed map will write it back
+        const shape = dataTest.entry.shape === undefined
+              ? START_SHAPE_LABEL
+              : this.caches.inputSchema.meta.termToLex([].concat(dataTest.entry.shape)[0], false);
+        await this.queryMapLoaded(dataTest, [].concat(dataTest.entry.node).map(
+          (node: any) => ldToTurtle(node, this.caches.inputData.meta.termToLex) + "@" + shape).join(",\n"));
       } else {
         this.resultsWidget.append($("<div/>").text("No queryMap or queryMapURL supplied in manifest").addClass("warning"));
       }
@@ -783,7 +920,7 @@ class ManifestCache extends InterfaceCache {
   /** Load the picked entry's inputs beyond the schema/data/queryMap pick
    * machinery above, driven by the app's QueryParams manifest descriptors
    * (assigned post-construction): shexmap's staticVars, outputSchema[URL] and
-   * outputShapeMap; nothing in shex-simple.  <key>URL values resolve against
+   * outputShapeMap; nothing in shex.html.  <key>URL values resolve against
    * the manifest's base, and their fetched text memoizes into the entry. */
   /** the plugin modules an entry names, resolved against the manifest.
    * `plugins` is the key. */
@@ -855,6 +992,21 @@ class ManifestCache extends InterfaceCache {
     }
     await this.caches.shapeMap.copyQueryMapToEditMap();
     // callValidator();
+  }
+
+  /** the text at `url` or, for a reference without an extension, which a
+   * server may negotiate, at the first of its representations that answers
+   * (@shexjs/manifest's order: as written, .shex, .json, .ttl) */
+  async fetchRepresentation (url: string): Promise<string> {
+    let failure: any;
+    for (const candidate of ShExWebApp.Manifest.representations(url)) {
+      try {
+        return await this.fetchOK(candidate);
+      } catch (e) {
+        failure = e;
+      }
+    }
+    throw failure;
   }
 
   fetchOK (url: string): Promise<string> {

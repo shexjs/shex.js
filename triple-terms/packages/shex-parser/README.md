@@ -162,9 +162,17 @@ node -e 'console.log(
       "last_column": 24
     }
   },
-  "_exprLocations": {}
+  "_exprLocations": {},
+  "_shapeExprLocations": {}
 }
 ```
+
+`_locations` is where each declaration is written, by label.
+`_exprLocations` and `_shapeExprLocations` are Maps (which is why they print
+as `{}`) from the schema's own objects to the same kind of extent: the
+first for each triple constraint, the second for each shape, node
+constraint, AND, OR and NOT.  A reference is a string, with no identity to
+key on; `_sourceMap` has where each label is referred to.
 
 ---
 

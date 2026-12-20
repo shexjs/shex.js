@@ -33,6 +33,7 @@ BUILD.extension-wasi := npm run build
 # ----------------------------------------------------------------------------
 #                   DIR                    OUTPUT                        UPSTREAM
 $(eval $(call package,shex-term,            shex-term.js,))
+$(eval $(call package,shex-manifest,        shex-manifest.js,))
 $(eval $(call package,eval-validator-api,   validator-api.js,            shex-term))
 $(eval $(call package,eval-simple-1err,     eval-simple-1err.js,         eval-validator-api shex-term))
 $(eval $(call package,eval-threaded-nerr,   eval-threaded-nerr.js,       eval-validator-api shex-term))
@@ -54,33 +55,40 @@ $(eval $(call package,shex-validator,       shex-validator.js,           eval-si
 $(eval $(call package,shex-webapp,          shex-serve.js,               eval-simple-1err eval-threaded-nerr eval-validator-api \
                                                                          neighborhood-api neighborhood-rdfjs neighborhood-sparql \
                                                                          neighborhood-wikibase shape-map shex-editor-services \
-                                                                         shex-loader shex-parser shex-term shex-util \
+                                                                         shex-loader shex-manifest shex-parser shex-term shex-util \
                                                                          shex-validator shex-visitor shex-writer))
-$(eval $(call package,extension-map,        shex-extension-map.js,       eval-simple-1err shex-editor-services shex-node \
-                                                                         shex-parser shex-term shex-util shex-visitor shex-webapp))
+$(eval $(call package,extension-map,        shex-extension-map.js,       eval-simple-1err neighborhood-rdfjs shex-editor-services \
+                                                                         shex-node shex-parser shex-term shex-util shex-validator \
+                                                                         shex-visitor shex-webapp))
 $(eval $(call package,extension-reduce,     shex-extension-reduce.js,))
 $(eval $(call package,extension-reduce-js,  shex-extension-reduce-js.js,))
+$(eval $(call package,extension-path-assert,     shex-extension-path-assert.js,))
+$(eval $(call package,extension-shacl-sparql,shex-extension-shacl-sparql.js,))
 $(eval $(call package,extension-test,       shex-extension-test.js,))
 $(eval $(call package,extension-wasi,       shex-extension-wasi.js,))
 $(eval $(call package,extension-wasi-test,  shex-extension-wasi-test.js,))
 $(eval $(call package,semact-overlay,       semact-overlay.js,           shex-visitor))
+$(eval $(call package,shex-schema-analysis, schema-analysis.js,          neighborhood-rdfjs shex-term shex-validator))
+$(eval $(call package,shex-schema-lint,     schema-lint.js,              shex-parser shex-schema-analysis))
+$(eval $(call package,shex-schema-repair,   schema-repair.js,            neighborhood-rdfjs shex-schema-lint shex-term shex-validator))
+$(eval $(call package,shex-schema-wikibase, schema-wikibase.js,          shex-schema-lint shex-schema-repair))
 $(eval $(call package,shex-cli,             validate.js,                 eval-simple-1err eval-threaded-nerr eval-validator-api \
                                                                          extension-eval extension-map extension-test \
                                                                          neighborhood-api neighborhood-rdfjs neighborhood-sparql \
                                                                          neighborhood-wikibase shape-map shex-editor-services \
-                                                                         shex-node shex-parser shex-term shex-util \
+                                                                         shex-manifest shex-node shex-parser shex-term shex-util \
                                                                          shex-validator shex-visitor shex-writer))
 $(eval $(call package,shex-shape-path-query,shape-path-query.js,         extension-map neighborhood-rdfjs shape-map shex-term \
                                                                          shex-util shex-validator))
 $(eval $(call package,shex,                 shex.js,                     eval-simple-1err eval-threaded-nerr eval-validator-api \
-                                                                         extension-eval extension-map extension-reduce \
+                                                                         extension-path-assert extension-eval extension-map extension-reduce \
                                                                          extension-reduce-js extension-test extension-wasi \
                                                                          extension-wasi-test neighborhood-api neighborhood-rdfjs \
                                                                          neighborhood-sparql neighborhood-wikibase semact-overlay \
-                                                                         shape-map shex-cli shex-editor-services shex-loader \
+                                                                         shape-map shex-cli shex-editor-services shex-loader shex-manifest \
                                                                          shex-node shex-parser shex-shape-path-query shex-term \
                                                                          shex-util shex-validator shex-visitor shex-webapp shex-writer))
-$(eval $(call package,shex-language-server, server.js,                   neighborhood-rdfjs shex-editor-services shex-util shex-validator))
+$(eval $(call package,shex-language-server, server.js,                   neighborhood-rdfjs shex-editor-services shex-schema-lint shex-schema-repair shex-util shex-validator))
 $(eval $(call package,shex-vscode,          extension.js,                shex-language-server))
 # ----------------------------------------------------------------------------
 
@@ -119,6 +127,10 @@ $(eval $(call page-scripts,shex-webapp,app,tsconfig.app.json))           # the a
 $(eval $(call page-scripts,shex-webapp,worker,tsconfig.worker.json))     # its validation worker
 $(eval $(call page-scripts,extension-map,plugin,tsconfig.plugin.json))   # the ShExMap plugin
 $(eval $(call page-scripts,extension-reduce,plugin,tsconfig.plugin.json)) # the ShExReduce plugin
+$(eval $(call page-scripts,shex-schema-analysis,plugin,tsconfig.plugin.json)) # the schema-analysis plugin
+$(eval $(call page-scripts,shex-schema-lint,plugin,tsconfig.plugin.json))     # the schema-lint plugin
+$(eval $(call page-scripts,shex-schema-repair,plugin,tsconfig.plugin.json))   # the schema-repair plugin
+$(eval $(call page-scripts,shex-schema-wikibase,plugin,tsconfig.plugin.json)) # the Wikibase packs, for both
 
 .PHONY: ALL page-scripts
 ALL: $(PACKAGE_OUTPUTS) $(PAGE_SCRIPTS)

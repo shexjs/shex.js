@@ -192,7 +192,7 @@ export function ld2RdfJsTerm (ld: objectValue): RdfJsTerm {
         RdfJsFactory.namedNode((ld as any).predicate),
         ld2RdfJsTerm((ld as any).object) as any);
     const copy = JSON.parse(JSON.stringify(ld));
-    if (!copy.value)
+    if (typeof copy.value !== "string") // ("" is a value: the empty string is a literal like any other)
       throw Error(`JSON-LD-style object literal has no value: ${JSON.stringify(ld)}`)
     const value = copy.value;
     delete copy.value;

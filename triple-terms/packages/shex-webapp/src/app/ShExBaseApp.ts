@@ -1,6 +1,6 @@
 /**
- * The app: one object over the page, constructed by shex-simple.html and
- * extended by ShExApp (manifests) and ShExInWorkerApp (validation in a
+ * The app: one object over the page, constructed by shex.html and
+ * extended by ShExApp (manifests, and validating in the page or in a
  * worker).  This file holds what it is -- the caches it owns, its
  * controls, its key handlers -- and the files beside it add what it does,
  * one concern each: ShExBaseApp-plugins.js hosts plugins,
@@ -48,6 +48,8 @@ class ShExBaseApp {
   queryTrackerController: {queryTracker: any};   // the tracker a slurp writes through, when one is on
   Caches: AppCaches;
   neighborhoods: NeighborhoodConfig;
+  schemaImports: SchemaImports;      // the documents the schema IMPORTs, each in a tab beside it
+  schemaRevisions: SchemaRevisions;  // the linted and the repaired schema, in tabs beside it: what plugins made of the schema
   Getables: AppInput[];              // the inputs a URL can fill
   QueryParams: AppInput[];           // ...and every query parameter, those first
   keyDownHandlers: KeyDownHandler[];
@@ -59,9 +61,9 @@ class ShExBaseApp {
   valDebugSession?: any;             // the validation debug session, while one runs
   screenTabsLive?: boolean;          // the screen tabs are wired
   slurpPrefixes?: string;            // the prefix block a slurp wrote, to strip from later chunks
-  /** whether this app validates in a worker: a plugin with a worker half
-   * has one thing to do here and another there */
-  get remote (): boolean { return false; }
+  /** whether this app validates in a worker (the #executor select): a
+   * plugin with a worker half has one thing to do here and another there */
+  get remote (): boolean { return typeof ShExWorker !== "undefined" && !!ShExWorker; }
 
   /** where this app's results are written.  A plugin with results of its
    * own puts them in a tab beside these, and this becomes the first of
@@ -104,6 +106,8 @@ constructor (base: string) {
           pane.requestMeasure();
       });
     inputData.neighborhoods = this.neighborhoods;
+    this.schemaImports = new SchemaImports(this);
+    this.schemaRevisions = new SchemaRevisions(this);
     // normalize: bring a query parameter's value into the range its control
     // accepts, so a permalink can say what a reader would write.
     // manifest: how this input corresponds to a manifest entry: key (the
@@ -143,6 +147,11 @@ constructor (base: string) {
       // turn them off mean that now, and the ones that turned them on mean
       // the default and ride free -- ?editors=1 was in every link anyone
       // wrote when they were the thing you had to ask for.
+      // where validation runs: in a Web Worker (the page stays responsive,
+      // and a validation can be aborted), or on the page's own thread.
+      // ?worker=1, the old way to ask for the worker, asks for the default.
+      {queryStringParm: "executor",     location: $("#executor"),        deflt: "worker",
+       normalize: v => v === "simple" ? "simple" : "worker"},
       {queryStringParm: "editors",      location: $("#editors"),         deflt: "",
        normalize: v => /^(textarea|textareas|plain|0|false|no|off)$/i.test(v)
                        ? "textarea" : ""},
@@ -247,7 +256,9 @@ async start (): Promise<void> {
     const dndPromise = this.prepareDragAndDrop(); // async 'cause it calls Cache.X.set("")
     const loads = this.loadSearchParameters();
     const ready = Promise.all([ dndPromise, loads ]).then(resolved => {
+      this.setExecutor(); // after ?executor=... has reached its select
       this.setEditors(); // after ?editors=... has reached the menu select
+      this.schemaImports.schedule(); // ...and what the schema that arrived imports
       // ...and after the editors exist, so the screen's panes can measure
       this.showScreen(this.currentScreen());
       return resolved;
@@ -291,6 +302,7 @@ onDataLoad (): void {
     $("#explain").on("change", this.setInterface.bind(this));
     $("#regexpEngine").on("change", this.toggleControls.bind(this));
     $("#editors").on("change", () => this.setEditors());
+    $("#executor").on("change", () => this.setExecutor());
     /* A Fixed Map check mark links to its result, and a link to a fragment
      * is the browser's business: it sets the location and scrolls to the
      * element with that id.  Where every result is an element that is the
@@ -364,10 +376,11 @@ onDataLoad (): void {
           }
           tips.removeClass("ui-state-highlight").text();
           this.track(target!.cache!.asyncGet(url)
-            // .then(ret => {
-            //   this.toggleControls();
-            //   return ret;
-            // })
+            .then((ret: any) => {
+              if (target!.queryStringParm === "manifest")
+                this.noteManifestUrl(new URL(url, location.href).href);
+              return ret;
+            })
             .catch((e) => {
               updateTips(e.message);
             }));
@@ -411,35 +424,23 @@ onDataLoad (): void {
       $("#about").dialog("open");
     });
 
-    $("#gistHelp").dialog({
-      autoOpen: false,
-      modal: true,
-      width: "50%",
-      buttons: {
-        "Dismiss": function (this: any) { $(this).dialog("close"); }
-      },
-    });
-
-    $("#gistInstructions").on("click", (evt: any) => {
-      evt.preventDefault();
-      this.toggleControls(); // close the menu; the dialog replaces it
-      $("#gistHelp").dialog("open");
-    });
+    this.wireGistTokens();
 
     $("#shapeMap-tabs").tabs({
       activate: async (event: any, ui: any) => {
-        // the Query Map pane's editor is a CodeMirror view built beside the
-        // #queryMap textarea (the tab's panel), so jQuery UI's show/hide of
-        // the textarea doesn't reach it: it would stay visible over the
-        // Editor and Fixed Map tabs.  Keep it in step with the active tab.
-        this.syncShapeMapEditor();
+        // the Query Map editor lives in the #queryMap-tab panel, so jQuery UI
+        // shows and hides it; a pane built while its tab was hidden measured nothing
+        if (ui.newPanel.get(0) === $("#queryMap-tab").get(0)) {
+          const pane = this.editorSupport && this.editorSupport.panes["shapeMap"];
+          if (pane && pane.view)
+            pane.requestMeasure();
+        }
         if (ui.oldPanel.get(0) === $("#editMap-tab").get(0))
           await this.Caches.shapeMap.copyEditMapToQueryMap();
-        else if (ui.oldPanel.get(0) === $("#queryMap").get(0))
+        else if (ui.oldPanel.get(0) === $("#queryMap-tab").get(0))
           await this.Caches.shapeMap.copyQueryMapToEditMap()
       }
     });
-    this.syncShapeMapEditor(); // the initial tab, before any activate fires
     $("#queryMap").on("change", (evt: any) => {
       this.resultsWidget.clear();
       this.track(this.Caches.shapeMap.copyQueryMapToEditMap());
@@ -479,25 +480,8 @@ onDataLoad (): void {
     const active = $('#shapeMap-tabs ul li.ui-tabs-active a').attr('href');
     if (active === "#editMap-tab")
       return await this.Caches.shapeMap.copyEditMapToQueryMap();
-    else // if (active === "#queryMap")
+    else // if (active === "#queryMap-tab")
       return await this.Caches.shapeMap.copyQueryMapToEditMap();
-  }
-
-  /** The Query Map pane's editor stands in for the #queryMap textarea, but
-   * it is a sibling of it rather than a child, so it is outside the panel
-   * jQuery UI's tabs show and hide.  Show the editor only when the Query Map
-   * tab is active, and keep the textarea hidden either way (jQuery UI un-hides
-   * it when its tab activates).  A no-op when the editors are off. */
-  syncShapeMapEditor (): void {
-    const pane = this.editorSupport && this.editorSupport.panes["shapeMap"];
-    if (!pane || !pane.view)
-      return;
-    const active = $("#shapeMap-tabs ul li.ui-tabs-active a").attr("href");
-    const showEditor = active === undefined || active === "#queryMap";
-    pane.view.dom.style.display = showEditor ? "" : "none";
-    $("#queryMap").css("display", "none");
-    if (showEditor)
-      pane.requestMeasure();
   }
 
   /* Keyboard events */

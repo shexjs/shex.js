@@ -65,6 +65,9 @@ interface WorkerTaskHandlers {
 }
 
 class WorkerTask {
+  /** the task the worker is on, if any: a switch to the page's own thread
+   * (setExecutor) aborts it */
+  static current: WorkerTask | null = null;
   button: any;                    // jQuery: the button that started the task, "abort" while it runs
   restoreText: string;            // what the button said before, put back by finish
   onCancel: ((evt: any) => any) | undefined;  // the button's click handler between tasks
@@ -91,6 +94,7 @@ class WorkerTask {
       this.button.addClass("stoppable").text("abort (ctl-enter)");
       this.button.off();
       this.button.on("click", (evt: any) => this.cancel(evt));
+      WorkerTask.current = this;
       ShExWorker.onmessage = (msg: any) => this.receive(msg);
       ShExWorker.postMessage(Object.assign({plugins: pluginWorkerUrls()}, this.request));
     });
@@ -115,7 +119,10 @@ class WorkerTask {
 
   /** the task is over: the worker's next message is nobody's, the button is itself again */
   finish (): void {
-    ShExWorker.onmessage = false;
+    if (WorkerTask.current === this)
+      WorkerTask.current = null;
+    if (ShExWorker)
+      ShExWorker.onmessage = false;
     this.button.removeClass("stoppable").text(this.restoreText);
     this.button.off("click");
     this.button.on("click", this.onCancel);

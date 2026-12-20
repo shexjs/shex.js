@@ -7,17 +7,17 @@
     <link rel="stylesheet" href="../../shex-webapp/doc/shex-app.css" />
     <script src="./redirect-to-plugin.js"></script>
     <script>
-      // as shexmap-simple.html, over the page that validates in a worker
-      redirectToPlugin("../../shex-webapp/doc/shex-simple.html",
+      // as shexmap-simple.html, validating in a worker
+      redirectToPlugin("../../shex-webapp/doc/shex.html",
                        "./ShExMapPlugin.js",
                        "../examples/manifest.json",
-                       {worker: "1"});
+                       {executor: "worker"});
     </script>
   </head>
   <body>
     <p>ShExMap is a plugin of
-      <a href="../../shex-webapp/doc/shex-simple.html?worker=1">shex-simple.html?worker=1</a>.
+      <a href="../../shex-webapp/doc/shex.html?executor=worker">shex.html?executor=worker</a>.
       If your browser did not follow it,
-      <a href="../../shex-webapp/doc/shex-simple.html?worker=1">open it there</a>.</p>
+      <a href="../../shex-webapp/doc/shex.html?executor=worker">open it there</a>.</p>
   </body>
 </html>
