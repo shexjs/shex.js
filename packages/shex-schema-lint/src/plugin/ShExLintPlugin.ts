@@ -27,7 +27,7 @@
  * plugin's, for entity schemas).
  */
 
-const LINT_ID = "http://shex.io/extensions/SchemaLint/";
+const LINT_ID = "https://shex.js.org/plugins/Lint/";
 const LINT_REPORT = "lintReport";
 
 const ShExLint = {

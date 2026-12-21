@@ -10,7 +10,7 @@
  * so the order the three are loaded in doesn't matter, and unloading this
  * one takes the Wikibase rules back out.
  */
-const WIKIBASE_ID = "http://shex.io/extensions/SchemaWikibase/";
+const WIKIBASE_ID = "https://shex.js.org/plugins/Wikibase/";
 const WIKIBASE_PACK = "wikibase";
 const ShExWikibase = {
     id: WIKIBASE_ID,

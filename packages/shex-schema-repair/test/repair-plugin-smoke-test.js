@@ -27,7 +27,7 @@ const PAGE = "packages/shex-webapp/doc/shex.html";
 const PLUGIN = "../../shex-schema-repair/doc/ShExRepairPlugin.js";
 const LINT_PLUGIN = "../../shex-schema-lint/doc/ShExLintPlugin.js";
 const MANIFEST = "../../shex-schema-repair/examples/manifest.yaml";
-const REPAIR_ID = "http://shex.io/extensions/SchemaRepair/";
+const REPAIR_ID = "https://shex.js.org/plugins/Repair/";
 
 if (!TEST_browser) {
   console.warn("Skipping repair-plugin-smoke-tests; to activate these tests, set environment variable TEST_browser=true");

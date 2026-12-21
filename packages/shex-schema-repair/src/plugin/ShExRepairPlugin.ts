@@ -25,7 +25,7 @@
  * plugin's, for entity schemas).
  */
 
-const REPAIR_ID = "http://shex.io/extensions/SchemaRepair/";
+const REPAIR_ID = "https://shex.js.org/plugins/Repair/";
 const REPAIR_REPORT = "repairReport";
 
 const ShExRepair = {

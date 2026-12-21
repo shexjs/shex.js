@@ -133,7 +133,7 @@ triple expression), past which nothing is concluded.
 
 The questions and the terms of the answers -- the kinds, the effects, a
 place as a declaration and a path -- are meant to be a definition, not a
-description of this code: `http://shex.io/extensions/SchemaAnalysis/`
+description of this code: `https://shex.js.org/plugins/Analysis/`
 (`Analysis.iri`; unpublished).  An extension in the sense ShEx has always
 used the word is a semantic-action language, named by an IRI so that two
 implementations can say they run the same thing; this is the same idea for

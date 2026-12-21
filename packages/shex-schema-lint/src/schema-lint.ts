@@ -24,7 +24,7 @@ export {format, FormatOptions, FormatError} from "./format";
 export {SchemaSource, ConstraintParts, Range, cardinalityText} from "./source";
 export {coreRules, walk, localName, nearMatches, distance} from "./core-rules";
 
-export const iri = "http://shex.io/extensions/SchemaLint/";
+export const iri = "https://shex.js.org/plugins/Lint/";
 
 /** a linter with the core rules and these packs */
 export function linter (...packs: RulePack[]): Linter {

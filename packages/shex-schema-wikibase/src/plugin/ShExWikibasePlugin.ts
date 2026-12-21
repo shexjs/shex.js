@@ -11,7 +11,7 @@
  * one takes the Wikibase rules back out.
  */
 
-const WIKIBASE_ID = "http://shex.io/extensions/SchemaWikibase/";
+const WIKIBASE_ID = "https://shex.js.org/plugins/Wikibase/";
 const WIKIBASE_PACK = "wikibase";
 
 const ShExWikibase = {

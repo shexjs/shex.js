@@ -26,7 +26,7 @@ require("../../../tools/testServer")
 const PAGE = "packages/shex-webapp/doc/shex.html";
 const PLUGIN = "../../shex-schema-lint/doc/ShExLintPlugin.js";
 const MANIFEST = "../../shex-schema-lint/examples/manifest.yaml";
-const LINT_ID = "http://shex.io/extensions/SchemaLint/";
+const LINT_ID = "https://shex.js.org/plugins/Lint/";
 
 if (!TEST_browser) {
   console.warn("Skipping lint-plugin-smoke-tests; to activate these tests, set environment variable TEST_browser=true");

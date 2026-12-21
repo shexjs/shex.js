@@ -26,7 +26,7 @@
  * ShExWebApp.SchemaPacks by a bundle loaded beside this one (the Wikibase
  * plugin's, for entity schemas).
  */
-const LINT_ID = "http://shex.io/extensions/SchemaLint/";
+const LINT_ID = "https://shex.js.org/plugins/Lint/";
 const LINT_REPORT = "lintReport";
 const ShExLint = {
     id: LINT_ID,

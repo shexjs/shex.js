@@ -23,7 +23,7 @@ require("../../../tools/testServer")
 const PAGE = "packages/shex-webapp/doc/shex.html";
 const PLUGIN = "../../shex-schema-analysis/doc/ShExAnalysisPlugin.js";
 const MANIFEST = "../../shex-schema-analysis/examples/manifest.yaml";
-const ANALYSIS_ID = "http://shex.io/extensions/SchemaAnalysis/";
+const ANALYSIS_ID = "https://shex.js.org/plugins/Analysis/";
 const B = "http://a.example/";
 
 if (!TEST_browser) {

@@ -22,7 +22,7 @@ import type {IdiomPack, IdiomContext, Term} from "@shexjs/schema-repair";
 
 const {walk} = require("@shexjs/schema-lint");
 
-export const iri = "http://shex.io/extensions/SchemaWikibase/";
+export const iri = "https://shex.js.org/plugins/Wikibase/";
 
 type Found = Omit<Finding, "rule" | "severity">;
 

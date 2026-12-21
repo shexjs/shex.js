@@ -25,7 +25,7 @@ export * from "./types";
  * of conflict (`<iri>#arc-value`, ...) and their effects
  * (`<iri>#alternative`, ...) are terms in it.  See the README.
  */
-export const iri = "http://shex.io/extensions/SchemaAnalysis/";
+export const iri = "https://shex.js.org/plugins/Analysis/";
 export const conflictKinds = ["node-kind", "datatype", "numeric-range", "length", "value-set", "excluded", "cardinality",
                               "arc-value", "required-value", "literal-with-arcs", "contradiction", "not-anything",
                               "abstract", "reference", "no-alternative"];

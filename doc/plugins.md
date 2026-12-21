@@ -72,11 +72,13 @@ plugin, used to deduplicate registrations and to tag what the app builds
 for it.  A plugin that installs exactly one semantic-action extension
 conventionally uses that extension's IRI, since the plugin is already named
 by what it does; one that installs two, or none, names itself some other
-way -- its own URL is a fine choice.  An extension needn't be a
-semantic-action language to have an IRI, though: the analysis plugin
-installs none, and is named `http://shex.io/extensions/SchemaAnalysis/`
-for the defined questions it answers about a schema, so that another
-implementation answering them the same way can say so by the same name.
+way -- its own URL is a fine choice.  shex.js's own plugins that install
+none (lint, repair, the Wikibase rules, analysis) are named under
+`https://shex.js.org/plugins/`, which leaves `http://shex.io/extensions/`
+to semantic-action languages.  Such a name can still be a definition: the
+analysis plugin is `https://shex.js.org/plugins/Analysis/` for the defined
+questions it answers about a schema, so that another implementation
+answering them the same way can say so by the same name.
 
 The register also *writes* to the descriptor, so a plugin can rely on the
 bookkeeping without doing it: `baseUrl` and `applied` below are filled in

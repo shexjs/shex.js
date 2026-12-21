@@ -21,7 +21,7 @@ require("../../../tools/testServer")
 
 const PAGE = "packages/shex-webapp/doc/shex.html";
 const MANIFEST = "../../shex-schema-wikibase/examples/manifest.yaml";
-const WIKIBASE_ID = "http://shex.io/extensions/SchemaWikibase/";
+const WIKIBASE_ID = "https://shex.js.org/plugins/Wikibase/";
 
 if (!TEST_browser) {
   console.warn("Skipping wikibase-plugin-smoke-tests; to activate these tests, set environment variable TEST_browser=true");
@@ -53,7 +53,7 @@ if (!TEST_browser) {
         expect(dom.window.ShExWebApp.SchemaPacks.map(p => p.name)).to.deep.equal(["wikibase"]);
         // it has no screen of its own
         expect($("#screens > .screen[data-plugin]").map((i, s) => $(s).attr("data-plugin")).get())
-          .to.deep.equal(["http://shex.io/extensions/SchemaLint/", "http://shex.io/extensions/SchemaRepair/"]);
+          .to.deep.equal(["https://shex.js.org/plugins/Lint/", "https://shex.js.org/plugins/Repair/"]);
       });
 
       it("should repair with the linter's Wikibase rules vetting the result", async function () {

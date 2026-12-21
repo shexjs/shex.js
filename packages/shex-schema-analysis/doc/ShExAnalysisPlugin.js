@@ -35,7 +35,7 @@ function bottomOf(finding) {
             bottom = c;
     return bottom;
 }
-const ANALYSIS_ID = "http://shex.io/extensions/SchemaAnalysis/";
+const ANALYSIS_ID = "https://shex.js.org/plugins/Analysis/";
 const ANALYSIS_REPORT = "analysisReport";
 const ShExAnalysis = {
     id: ANALYSIS_ID,
