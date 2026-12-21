@@ -161,7 +161,7 @@
         "shex.lint.enable": {
           "type": "boolean",
           "default": true,
-          "markdownDescription": "Show `@shexjs/schema-lint` findings in ShExC schemas -- unsatisfiable expressions, a datatype in a value set, a reference to a shape that is nearly some other shape's name -- with their fixes as quick fixes. Syntax errors are shown either way."
+          "markdownDescription": "Show `@shexjs/plugin-lint` findings in ShExC schemas -- unsatisfiable expressions, a datatype in a value set, a reference to a shape that is nearly some other shape's name -- with their fixes as quick fixes. Syntax errors are shown either way."
         },
         "shex.lint.rules": {
           "type": "object",
@@ -183,7 +183,7 @@
             "type": "string"
           },
           "default": [],
-          "markdownDescription": "Modules that add lint rules, resolved from the workspace's `node_modules` and then the extension's: `[\"@shexjs/schema-wikibase\"]` for Wikidata entity schemas."
+          "markdownDescription": "Modules that add lint rules, resolved from the workspace's `node_modules` and then the extension's: `[\"@shexjs/plugin-wikibase\"]` for Wikidata entity schemas."
         },
         "shex.lint.fetchImports": {
           "type": "boolean",

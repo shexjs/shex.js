@@ -204,7 +204,7 @@ describe("shex language server", function () {
         + "PREFIX p: <http://www.wikidata.org/prop/>\n<S> { p:P31 { ps:P31 . * } }\n";
       expect((await open(uri, text)).params.diagnostics.map(x => x.code)).to.eql(["unused-prefix"]);
       let p = c.diagnostics(uri);
-      c.notify("workspace/didChangeConfiguration", { settings: { shex: { lint: { rules: { "unused-prefix": "off" }, plugins: ["@shexjs/schema-wikibase"] } } } });
+      c.notify("workspace/didChangeConfiguration", { settings: { shex: { lint: { rules: { "unused-prefix": "off" }, plugins: ["@shexjs/plugin-wikibase"] } } } });
       expect((await p).params.diagnostics.map(x => x.code)).to.eql(["wikibase/statement-value-cardinality"]);
       p = c.diagnostics(uri);
       c.notify("workspace/didChangeConfiguration", { settings: { shex: { lint: { enable: false } } } });

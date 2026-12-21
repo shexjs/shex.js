@@ -61,7 +61,7 @@ Framing this by hand means counting `Content-Length` bytes, so use the REPL.
 
 ## Lint, quick fixes and formatting
 
-A ShExC schema is linted by [`@shexjs/schema-lint`](../shex-schema-lint#readme)
+A ShExC schema is linted by [`@shexjs/plugin-lint`](../plugin-lint#readme)
 as you type. Its findings arrive as diagnostics with `source: "shex-lint"` and
 the rule's id as `code` — `unsatisfiable`, `datatype-in-value-set`,
 `undefined-reference`, … — beside the parser's own. A syntax error is
@@ -88,14 +88,14 @@ section of `workspace/didChangeConfiguration`:
 | --- | --- | --- |
 | `enable` | `true` | `false`: syntax errors only |
 | `rules` | `{}` | `{"unused-prefix": "off", "format": "warning"}`: a rule off, or at another severity |
-| `plugins` | `[]` | modules exporting `lintRules`, resolved from the workspace folders and then the server: `["@shexjs/schema-wikibase"]` |
+| `plugins` | `[]` | modules exporting `lintRules`, resolved from the workspace folders and then the server: `["@shexjs/plugin-wikibase"]` |
 | `fetchImports` | `false` | also fetch `http(s)` imports |
 | `printWidth` | `80` | the formatter's line width |
 
 ## Repair command
 
 Loosen a schema until nodes conform, by
-[`@shexjs/schema-repair`](../shex-schema-repair#readme):
+[`@shexjs/plugin-repair`](../plugin-repair#readme):
 
 ```
 command:   "shex.repair"

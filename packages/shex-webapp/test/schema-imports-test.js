@@ -20,7 +20,7 @@ require("../../../tools/testServer")
   );
 
 const PAGE = "packages/shex-webapp/doc/shex.html";
-const MANIFEST = "../../shex-schema-analysis/examples/manifest.yaml";
+const MANIFEST = "../../plugin-analysis/examples/manifest.yaml";
 
 if (!TEST_browser) {
   console.warn("Skipping schema-imports-tests; to activate these tests, set environment variable TEST_browser=true");
@@ -57,7 +57,7 @@ if (!TEST_browser) {
         await open("an order, importing its parties");
         expect(tabs()).to.deep.equal(["schema", "parties.shex"]);
         const [doc] = shared.app.schemaImports.docs;
-        expect(doc.url).to.match(/shex-schema-analysis\/examples\/parties\.shex$/);
+        expect(doc.url).to.match(/plugin-analysis\/examples\/parties\.shex$/);
         expect(doc.error).to.equal(null);
         expect(doc.schema.shapes.map(d => d.id)).to.deep.equal(
           ["http://a.example/Customer", "http://a.example/Supplier", "http://a.example/Address"]);
@@ -79,7 +79,7 @@ if (!TEST_browser) {
       // A copy of the schema (ShExSchemaRevision) is a document beside the
       // schema that the schema doesn't import: a plugin that changes the
       // schema writes there, with a trail that says where each change is
-      // (@shexjs/schema-lint's, which this page has no copy of: a stand-in
+      // (@shexjs/plugin-lint's, which this page has no copy of: a stand-in
       // does here, with one change that puts a comment at the top).
       const NOTE = "# noted\n";
       const noting = by => text => ({
