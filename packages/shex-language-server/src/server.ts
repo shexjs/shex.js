@@ -10,7 +10,7 @@
  *     find-references over shape labels, a document outline, and completion of
  *     shape labels and prefixes.  `lintSchema` auto-detects ShExC / ShExJ /
  *     ShExR / DCTAP, so a schema in any of those four surface languages gets
- *     diagnostics here.  A ShExC schema also gets @shexjs/schema-lint's
+ *     diagnostics here.  A ShExC schema also gets @shexjs/plugin-lint's
  *     findings (see lint.ts) as diagnostics, their fixes as quick fixes, and
  *     its formatter as document formatting.
  *   - turtle / trig (RDF data): diagnostics, and hover that expands a prefixed

@@ -32,6 +32,14 @@ So the words, as this codebase now uses them:
 | **plugin** | a module the web app loads by URL: descriptors, `ShExPlugins`, `?plugin=`, this document.  The ordinary industry word for exactly this |
 | **query-map extension** | unrelated to either: a shape-map term like `SPARQL "SELECT …"`, resolved by a data source.  The shape-map grammar's word, unchanged |
 
+The package names say which is which.  `packages/extension-*`
+(`@shexjs/extension-*`) implements an extension, and its plugin is named by
+that extension's IRI under `http://shex.io/extensions/`.
+`packages/plugin-*` (`@shexjs/plugin-*`) is a plugin that installs none
+(lint, repair, the Wikibase rules, analysis) and is named under
+`https://shex.js.org/plugins/`.  In `packages/`, what the web app loads by
+URL is under one of those two prefixes.
+
 > Why one parameter rather than one per kind: loading and *selecting* are
 > different acts.  A plugin **contributes** an extension, panes, a data
 > source; what *uses* one is unchanged -- a schema dispatches an extension
@@ -72,11 +80,13 @@ plugin, used to deduplicate registrations and to tag what the app builds
 for it.  A plugin that installs exactly one semantic-action extension
 conventionally uses that extension's IRI, since the plugin is already named
 by what it does; one that installs two, or none, names itself some other
-way -- its own URL is a fine choice.  An extension needn't be a
-semantic-action language to have an IRI, though: the analysis plugin
-installs none, and is named `http://shex.io/extensions/SchemaAnalysis/`
-for the defined questions it answers about a schema, so that another
-implementation answering them the same way can say so by the same name.
+way -- its own URL is a fine choice.  shex.js's own plugins that install
+none (lint, repair, the Wikibase rules, analysis) are named under
+`https://shex.js.org/plugins/`, which leaves `http://shex.io/extensions/`
+to semantic-action languages.  Such a name can still be a definition: the
+analysis plugin is `https://shex.js.org/plugins/Analysis/` for the defined
+questions it answers about a schema, so that another implementation
+answering them the same way can say so by the same name.
 
 The register also *writes* to the descriptor, so a plugin can rely on the
 bookkeeping without doing it: `baseUrl` and `applied` below are filled in
@@ -295,7 +305,7 @@ ceremony, and the tooltip is where a reader who knows the app already looks.
 ### Asking about the schema
 
 A plugin that is about the schema rather than about a validation -- the
-analysis plugin (`packages/shex-schema-analysis`) is one, and installs no
+analysis plugin (`packages/plugin-analysis`) is one, and installs no
 extension at all -- has three things to reach for:
 
 | | |
@@ -312,8 +322,8 @@ And a results tab it renders into itself is `app.resultsTabFor(id, label)`,
 handed back with `app.removeResultsTab(id)` in `unload`.
 
 Two more plugins are about the schema, and *change* it: the lint plugin
-(`packages/shex-schema-lint`) and the repair plugin
-(`packages/shex-schema-repair`).  Both read the pane's text rather than its
+(`packages/plugin-lint`) and the repair plugin
+(`packages/plugin-repair`).  Both read the pane's text rather than its
 parse -- a schema that doesn't parse is the first thing a linter is for --
 and neither writes over it.  Each writes a copy, in a tab beside the
 schema's own: the linter's fixes are in *linted*, the repairer's changes
@@ -332,7 +342,7 @@ names a schema declares, which the app then reads off the text
 `app.schemaRevisions` is what a plugin that changes the schema writes
 through.  A copy is `app.schemaRevisions.of(name)` -- its name is its
 tab's label -- and where each change is in it, in a text that later
-changes wrote into, is a trail's to say (`@shexjs/schema-lint`'s `Trail`,
+changes wrote into, is a trail's to say (`@shexjs/plugin-lint`'s `Trail`,
 which the plugin brings: the app has no copy of it, and asks only for
 `text`, `step`, `state`, `where`, `over`, `goesWith` and `revert`):
 
@@ -483,7 +493,7 @@ shex.html?plugin=https://your.example/hello-plugin.js
 ## A plugin for other plugins
 
 A plugin needn't put anything on the page.  The Wikibase plugin
-(`packages/shex-schema-wikibase`) is a rule pack for the linter and an
+(`packages/plugin-wikibase`) is a rule pack for the linter and an
 idiom pack for the repairer, and what it does shows on their screens: its
 descriptor is an `id`, a `label`, the `scripts` it runs on, an `init` and
 an `unload`.

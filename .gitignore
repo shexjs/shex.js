@@ -52,10 +52,10 @@ packages/extension-reduce/doc/webpacks/
 packages/extension-wasi/doc/webpacks/
 packages/extension-shacl-sparql/doc/webpacks/
 packages/extension-path-assert/doc/webpacks/
-packages/shex-schema-analysis/doc/webpacks/
-packages/shex-schema-lint/doc/webpacks/
-packages/shex-schema-repair/doc/webpacks/
-packages/shex-schema-wikibase/doc/webpacks/
+packages/plugin-analysis/doc/webpacks/
+packages/plugin-lint/doc/webpacks/
+packages/plugin-repair/doc/webpacks/
+packages/plugin-wikibase/doc/webpacks/
 
 .coveralls.yml
 

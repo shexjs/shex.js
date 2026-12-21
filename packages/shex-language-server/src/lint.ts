@@ -1,13 +1,13 @@
 /** Lint findings, quick fixes and formatting for ShExC documents.
  *
- * All of it is @shexjs/schema-lint's; this file loads that package (lazily:
+ * All of it is @shexjs/plugin-lint's; this file loads that package (lazily:
  * a session that only edits Turtle never pays for it), keeps one linter
  * configured from the client's settings, and answers in the linter's own
  * terms -- character offsets -- which server.ts turns into LSP ranges.
  *
  * Settings (`initializationOptions.lint`, and the `shex.lint` section):
  *   enable        false turns the findings off (syntax errors stay)
- *   plugins       modules exporting `lintRules`, e.g. "@shexjs/schema-wikibase"
+ *   plugins       modules exporting `lintRules`, e.g. "@shexjs/plugin-wikibase"
  *   rules         {"unused-prefix": "off", "format": "warning", …}
  *   fetchImports  also read http(s) IMPORTs (false: files and open documents only)
  *   printWidth    the formatter's line width (80)
@@ -65,7 +65,7 @@ export interface Host {
 
 let Lint: any = null;
 function lib (): any {
-  return Lint || (Lint = require("@shexjs/schema-lint"));
+  return Lint || (Lint = require("@shexjs/plugin-lint"));
 }
 
 let settings = DefaultSettings;
