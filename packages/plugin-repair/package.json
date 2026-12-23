@@ -50,7 +50,7 @@
     "@shexjs/plugin-lint": "^1.0.0-alpha.33",
     "@shexjs/term": "^1.0.0-alpha.28",
     "@shexjs/validator": "^1.0.0-alpha.33",
-    "n3": "^2.7.12"
+    "n3": "^2.13.12"
   },
   "publishConfig": {
     "access": "public"
