@@ -51,6 +51,7 @@ const extensions = require("./extensions");
 const {n3idQuad2RdfJs, n3idTerm2RdfJs} = require("./stringToRdfJs");
 import {ScopeTree, Scope, ListPath, BindingTreeError, isPrefix, pathKey} from "./scopes";
 import {NODE_KEY} from "./bindingTree";
+import {isCall, parseCall, Callers} from "./calls";
 import {Template, NODE_ARGUMENT, isKeyCode, keyTerms, keyArguments, expandVariable, allMatches} from "./keys";
 
 const MapExt = "http://shex.io/extensions/Map/#";
@@ -167,6 +168,7 @@ class ThreadedMaterializer {
   prefer: ((a: any, b: any) => number) | null;
   requireBindingsInSubshapes: boolean;
   checkValues: boolean;
+  callers: Callers;
   accepts: any; chosen: any; provenance: any; lastReport: any;
   tree: ScopeTree | null = null;
   frames?: any; frameOrigins?: any;
@@ -193,6 +195,7 @@ class ThreadedMaterializer {
     this.prefer = typeof options.prefer === "function" ? options.prefer : null;
     this.requireBindingsInSubshapes = options.requireBindingsInSubshapes === true;
     this.checkValues = options.checkValues !== false;
+    this.callers = new Callers(options.callers || [], schema, this.prefixes);   // ./calls.ts
   }
 
   /** materialize - the quads of the best materialization of shapeLabel (default: start)
@@ -541,13 +544,19 @@ class ThreadedMaterializer {
   }
 
   * _tcStep (tc: any, scope: Scope, subject: any, depth: number, skippable: boolean): any {
-    const mapExts = (tc.semActs || []).filter((ext: any) => ext.name === MapExt);
+    const codes = (tc.semActs || []).filter((ext: any) => ext.name === MapExt);
+    // a call that binds (`… -> v`) is the input direction's half: nothing to emit
+    const mapExts = codes.filter((ext: any) => !(isCall(ext.code) && parseCall(ext.code, this.prefixes).binds !== null));
     const triple = (object: any, src: any) => {
       if (tc.inverse && typeof object === "object")
         return failure({predicate: tc.predicate, tc, error: "literal subject of inverse"});
       return this._triple(tc, subject, object, src);
     };
     const failure = (f: any) => { this._failures.push(f); return null; };
+
+    if (codes.length > 0 && mapExts.length === 0)
+      return failure({predicate: tc.predicate, tc, code: codes[0].code,
+                      error: "the call only binds; the output direction needs a code of its own"}), [];
 
     if (mapExts.some((ext: any) => isKeyCode(ext.code)))
       return yield* this._keyed(tc, mapExts, scope, subject, depth, skippable);
@@ -579,7 +588,24 @@ class ThreadedMaterializer {
         writtenIn = {};
         let value: any;
         let how: any;
-        if (m) {
+        if (isCall(code)) {
+          const call = parseCall(code, this.prefixes);
+          const args: any[] = [];
+          for (const v of call.args) {
+            const arg = get(v);
+            if (arg === undefined)
+              return failure({predicate: tc.predicate, tc, variable: v, scope: scope.path}), [];
+            args.push(arg);
+          }
+          value = this.callers.run(call, args, tc.predicate);
+          if ("failure" in value)
+            return failure({predicate: tc.predicate, tc, code, error: String(value.failure)}), [];
+          // a lexical form where the constraint wants an IRI names one
+          if (this.checkValues && !("type" in value) && !("language" in value) && this._checked(tc, value) === null
+              && this._checked(tc, value.value) !== null)
+            value = value.value;
+          how = {code: code.trim(), calls: call.url, variables: call.args};
+        } else if (m) {
           const varName = m[1] ? m[1] : this._expandPrefix(m[2], m[3]);
           value = get(varName);
           if (value === undefined)
@@ -1019,6 +1045,10 @@ function isNodeConstraintish (se: any, m: ThreadedMaterializer): boolean {
 }
 
 function variablesOf (code: string, prefixes: any): string[] {
+  if (isCall(code)) {
+    const call = parseCall(code, prefixes);
+    return call.binds === null ? call.args : [];
+  }
   const m = code.match(variablePattern);
   if (m)
     return [m[1] ? m[1] : (m[2] in prefixes ? prefixes[m[2]] + m[3] : m[2] + ":" + m[3])];

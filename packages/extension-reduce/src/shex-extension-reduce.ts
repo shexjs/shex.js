@@ -242,6 +242,42 @@ function registerEager (validator: any, options: EagerOptions = {}): any {
   });
 }
 
+/**
+ * This extension as something another one calls.
+ *
+ * ShExMap's `%Map:{ Reduce:(qv:value, qv:unit) { … } %}` hands over a code and
+ * the values of the variables it names, and wants a value back.  To the code
+ * it is an action like any other: `$1` and `$2` are the arguments in order,
+ * `$qv:value` one by name, `$$` and `reject()` do what they do.  There is no
+ * production under it, so `kind` is 'call' and `node`, `subject` and so on are
+ * unset.  `start` runs a schema's start action, so the calls share its `state`.
+ */
+function caller (options: ReduceOptions = {}): any {
+  if (typeof options.evaluate !== 'function')
+    throw Error('caller() needs an `evaluate` option -- (code, scope) => value. '
+                + 'For actions written in JavaScript that is @shexjs/extension-reduce-js.');
+  // one value to a name, so `$qv:value` is it rather than a list of it
+  const foldWith = (prefixes: {[prefix: string]: string}, state: any): Fold => {
+    const f = foldFor(Object.assign({}, options, {prefixes: Object.assign({}, prefixes, options.prefixes)}), 'calling');
+    f.many = () => false;
+    f.runner!.state = state;
+    return f;
+  };
+  const state: {[name: string]: any} = {};
+  return {
+    url: options.url || ReduceExt,
+    start: (code: string, prefixes: {[prefix: string]: string}) => {
+      runAction(foldWith(prefixes, state), code, 'a start action', {kind: 'start', arcs: {}}, []);
+    },
+    call: (code: string, {args, names, prefixes, where}: {args: any[], names: string[],
+                                                         prefixes: {[prefix: string]: string}, where: string}) => {
+      const arcs: {[name: string]: any[]} = {};
+      names.forEach((name, i) => { arcs[name] = [args[i]]; });
+      return runAction(foldWith(prefixes, state), code, where, {kind: 'call', arcs}, args);
+    },
+  };
+}
+
 /** the value an action returns to say "this match is no good" */
 function refused (value: any): boolean {
   return value !== null && typeof value === 'object' && !Array.isArray(value)
@@ -839,6 +875,7 @@ url: ${ReduceExt}`,
   register,
   registerEager,
   done,
+  caller,
   url: ReduceExt,
   reduce,
 }

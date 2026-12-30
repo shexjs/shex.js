@@ -170,6 +170,54 @@ never reads and unread static variables are warnings.
    binds; the returned graph equals *G* up to the identity of nodes no variable carried
    through *T*.
 
+### 2.10 Calling another extension
+
+(§2.9 is call-site parameters, on the `shexmap-conjunct-constraints` branch.)
+
+ShExMap moves values; `regex()` and `hashmap()` take them apart and rename them.  Arithmetic,
+dates and the rest belong to extensions that already have a language, so a `%Map` code may
+CALL one:
+
+```
+PREFIX Reduce: <http://shex.io/extensions/Reduce/>
+PREFIX WASI: <http://shex.io/extensions/WASI/>
+
+:height_in_cm xsd:float  %Map:{ Reduce:(qv:value, qv:unit) { str($2) === "m" ? num($1) * 100 : num($1) } %}
+
+Call ::= extension '(' args ')' '{' code '}' ( '->' variable )?
+```
+
+* `extension` is the IRI the other extension is registered under, prefixed or `<…>`.  `code`
+  is that extension's, verbatim.  The **argument list is Map's**: naming the variables outside
+  the code is what lets iteration scopes (§2.1), the static checks (§2.7) and provenance
+  (§2.5, `src.calls`) work without reading the other language.
+* **Without `->`** the call computes an output value.  Arguments are read like any variable;
+  if one is unbound the constraint fails and the code is not run.  On the input side it binds
+  nothing, like `id()`.
+* **With `-> v`** it binds `v` from what an input constraint matched, `@value`, the only
+  argument it may take: matching gives no other variable a guaranteed value.  On the output
+  side it emits nothing.  A constraint with one code of each kind is a lens.
+* The **answer** is a number, string or boolean, read as a lexical form whose kind of term the
+  constraint's value expression decides (§2.3); a term `{value, type?, language?}`; or
+  `{failure: why}`, which fails the constraint as an unbound variable does: an optional one is
+  left out, a `OneOf` falls through, and on the input side the match fails.  An exception is a
+  fault in the code and is thrown.
+* **Map runs nothing itself.**  The host passes callers, `new ThreadedMaterializer(schema,
+  {callers})` and `register(validator, {ShExTerm, callers})`; each is `{url, call(code,
+  {args, names, prefixes, where}), start?(code, prefixes)}`.  A call to an extension with no
+  caller is an error, not skipped.  `start` gets the schema's start actions for that
+  extension: Reduce's set up `state`, WASI's declare a library.
+
+| | |
+| --- | --- |
+| `require("@shexjs/extension-reduce").caller({evaluate})` | `$1`, `$2` or `$qv:value` are the arguments; `reject(why)` refuses |
+| `require("@shexjs/extension-wasi").caller()` | argv holds `1=<lexical form>`, `2=…`; standard output is the answer; exit 1 refuses, 2 and up is a fault |
+
+Not done: `bin/shexmap-materialize` passes no callers, the plugin and its worker neither; the
+legacy materializers do not know the form; PyShEx has no port; an argument is one value, so
+there is no way yet to hand over a whole list (a sum, a mean).  `test/calls-test.js` has the
+cases.
+
 ## 3. The debugger's events
 
 `run()` yields `{type: "tripleConstraint", tc, thread}` before a constraint, `fail` when

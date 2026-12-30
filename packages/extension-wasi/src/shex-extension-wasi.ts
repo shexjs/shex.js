@@ -103,6 +103,7 @@ interface WasiExtension {
   description: string;
   register: (validator: any, api: any) => string[];
   done: (validator: any) => void;
+  caller: () => {url: string, start: (code: string) => void, call: (code: string, context: {args: any[], where: string}) => any};
   url: string;
   ready: () => Promise<void>;
   configure: (overrides: WasiExtensionOptions) => WasiExtension;
@@ -356,12 +357,44 @@ function makeModule (opts: WasiExtensionOptions): WasiExtension {
       delete validator.semActHandler.results[WasiExt];
   }
 
+  /** This extension as something another one calls: ShExMap's
+   * `%Map:{ WASI:(qv:value, qv:unit) { (func $main …) } %}` hands over a
+   * program and the values of the variables it names.  They arrive as argv
+   * entries "1=<lexical form>", "2=…" (bare lexical forms, so a number is
+   * ready to parse).  What the program writes to fd 1, less one final newline,
+   * is the value; exit 1 refuses, 2 and up is an invocation error, as in
+   * dispatch.  A start action declaring no $main is the calls' library.
+   */
+  function caller () {
+    const run = (opts.impl || "shim") === "wasi" ? runNodeWasi : runShim;
+    let library = "";
+    return {
+      url: WasiExt,
+      start: function (code: string): void {
+        if (!code.trimStart().startsWith("(module") && !/\(func\s+\$main\b/.test(code))
+          library += code + "\n";
+      },
+      call: function (code: string, {args, where}: {args: any[], where: string}): any {
+        const argv = [WasiExt].concat(args.map((a, i) =>
+          (i + 1) + "=" + (typeof a === "object" && a !== null ? a.value : a)));
+        const res = run(compile(code, library), argv);
+        const out = new TextDecoder().decode(res.stdout).replace(/\n$/, "");
+        if (res.exitCode === 0)
+          return out;
+        if (res.exitCode === 1)
+          return {failure: "exit(1)" + (out ? ": " + out : "")};
+        throw Error("Invocation error: " + WasiExt + " module called for " + where + " exited with status " + res.exitCode);
+      },
+    };
+  }
+
   return {
     name: "Wasi",
     description: `generic WASI semantic-action extension: the code is the WAT source of a WASI command run per invocation
 url: ${WasiExt}`,
     register: register,
     done: done,
+    caller: caller,
     url: WasiExt,
     ready: ready,
     /**

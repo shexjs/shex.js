@@ -16,6 +16,7 @@
  */
 "use strict";
 
+import {isCall, parseCall} from "./calls";
 import {isKeyCode, keyArguments, NODE_ARGUMENT, expandVariable, allMatches} from "./keys";
 
 const MapExt = "http://shex.io/extensions/Map/#";
@@ -106,14 +107,21 @@ function label (expr: any): string {
 }
 
 /** (variables bound or read by a constraint's Map codes, id() arguments) */
-function variables (tc: any, prefixes: any): {plain: string[], keys: string[], hasKey: boolean} {
+function variables (tc: any, prefixes: any, side: "input" | "output"): {plain: string[], keys: string[], hasKey: boolean} {
   const plain: string[] = [];
   const keys: string[] = [];
   let hasKey = false;
   for (const act of (tc.semActs || []).filter((a: any) => a.name === MapExt)) {
     const code = act.code || "";
     try {
-      if (isKeyCode(code)) {
+      if (isCall(code)) {
+        // an extension call (./calls.ts): one that binds is the input's, one that computes the output's
+        const call = parseCall(code, prefixes);
+        if (side === "input" && call.binds !== null)
+          plain.push(call.binds);
+        else if (side === "output" && call.binds === null)
+          plain.push(...call.args);
+      } else if (isKeyCode(code)) {
         hasKey = true;
         keys.push(...keyArguments(code, prefixes).filter(a => a !== NODE_ARGUMENT));
       } else if (code.match(variablePattern)) {
@@ -222,7 +230,7 @@ class Input extends Walker {
     if (isRepeated(expr))
       site = site.concat([expr]);
     if (expr.type === "TripleConstraint") {
-      for (const v of variables(expr, this.prefixes).plain) {
+      for (const v of variables(expr, this.prefixes, "input").plain) {
         const at = this.report.bound.get(v);
         if (at === undefined)
           this.report.bound.set(v, site);
@@ -313,7 +321,7 @@ class Output extends Walker {
   }
 
   constraint (tc: any, scope: Site): void {
-    const {plain, keys, hasKey} = variables(tc, this.prefixes);
+    const {plain, keys, hasKey} = variables(tc, this.prefixes, "output");
     const acts = (tc.semActs || []).filter((a: any) => a.name === MapExt);
     if (hasKey) {
       if (acts.length > 1)
@@ -395,7 +403,7 @@ class Output extends Walker {
       return;
     }
     if (expr.type === "TripleConstraint") {
-      const {plain, keys} = variables(expr, this.prefixes);
+      const {plain, keys} = variables(expr, this.prefixes, "output");
       plain.concat(keys).forEach(v => direct.add(v));
       if (expr.valueExpr !== undefined && (typeof expr.valueExpr === "string" || expr.valueExpr.type !== "NodeConstraint"))
         this.collectShape(expr.valueExpr, direct, nested, seen);

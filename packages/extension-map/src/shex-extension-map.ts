@@ -17,6 +17,7 @@ const N3Util = require("n3/lib/N3Util");
 const N3DataFactory = require("n3/lib/N3DataFactory").default;
 const materializer = require("./ShExMaterializer")(config);
 const StringToRdfJs = require("./stringToRdfJs");
+const {isCall, parseCall, Callers} = require("./calls");
 
 const MapExt = "http://shex.io/extensions/Map/#";
 const pattern = /^ *(?:<([^>]*)>|([^:]*):([^ ]*)) *$/;
@@ -59,6 +60,9 @@ function register (validator: any, api: any) {
       validator.schema._prefixes :
       {};
 
+  // the extensions a %Map code may call (./calls.ts): {ShExTerm, callers: [...]}
+  const callers = new Callers(api.callers || [], validator.schema, prefixes);
+
   validator.semActHandler.results[MapExt] = {};
   validator.semActHandler.register(
     MapExt,
@@ -98,6 +102,23 @@ function register (validator: any, api: any) {
             validator.semActHandler.results[MapExt][prefixedName] = quotedValue;
             extensionStorage[prefixedName] = quotedValue;
         };
+
+        // a call to another extension: `-> v` binds what it computes from the matched
+        // value; without, it is the output direction's and binds nothing here
+        if (isCall(code)) {
+          const call = parseCall(code, prefixes);
+          if (call.binds === null)
+            return [];
+          const inverse = ctx.tripleExpr && ctx.tripleExpr.type === 'TripleConstraint' && ctx.tripleExpr.inverse;
+          const matched = ctx.node ? ctx.node : inverse ? ctx.triples[0].subject : ctx.triples[0].object;
+          const value = callers.run(call, call.args.map(() => rdfJsTerm2Ld(matched)),
+                                    ctx.tripleExpr ? ctx.tripleExpr.predicate : "a node");
+          if ("failure" in value)
+            return [{type: "SemActFailure", errors: [`<${call.url}> refused the value: ${value.failure}`]}];
+          validator.semActHandler.results[MapExt][call.binds] = value;
+          extensionStorage[call.binds] = value;
+          return [];
+        }
 
         // Do we have a map extension function?
         const funcArg = code.match(/^\s*[a-zA-Z0-9]+\((.*)\)\s*$/)
@@ -426,6 +447,8 @@ return {
     regex: require("./regex_extension")
   },
   extensions: require("./extensions"),
+  // %Map codes that call another extension (doc/iteration-scopes.md §2.10)
+  calls: require("./calls"),
   utils: require("./extension-utils"),
 };
 
