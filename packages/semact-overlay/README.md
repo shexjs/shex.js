@@ -49,6 +49,8 @@ The idea, the vocabulary shape and the two ways of naming an element come from
 | `sa:path` | an action | the element this [ShapePath](https://github.com/shexSpec/ShapePath.js) selects |
 | `sa:start` | an action | the schema's `startActs` |
 | `sa:code` | an action | the SemAct `code` |
+| `sa:declare` | an overlay | a prefix its codes and paths use |
+| `sa:prefix`, `sa:namespace` | a declaration | the prefix, without its colon, and what it stands for |
 | `sa:order` | an action | where it goes among the actions on the same element |
 
 An action names its element exactly one way: `sa:ref`, `sa:path` or `sa:start`.
@@ -65,6 +67,24 @@ A `sa:ref` to a shape label lands on the shape *expression*, since ShExJ puts
 `semActs` there rather than on the `ShapeDecl` around it. ShExJ has `semActs` on
 `Shape`, `NodeConstraint`, `TripleConstraint`, `EachOf` and `OneOf`; an action
 aimed anywhere else is refused, and the message says so.
+
+## Prefixes
+
+An extension looks up the names in a code among the schema's prefixes, so a code
+may write `:value` the way the schema does. A name that only the actions use
+needn't be declared by the schema, which would be some of the actions left
+behind in it; the overlay can say it:
+
+```turtle
+<#map> a sa:Overlay ;
+  sa:extension <http://shex.io/extensions/Map/#> ;
+  sa:declare [ sa:prefix "bp" ; sa:namespace "http://a.example/bp#" ] ;
+  sa:action  [ sa:path "@<S>~:systolic/valueExpr~:value" ; sa:code "bp:sysVal" ] .
+```
+
+This is in the RDF because the document's own `PREFIX` lines are not: they are
+gone once it is parsed. A prefix that the schema already uses for something else
+is refused, since an extension has one set of prefixes for all the codes it runs.
 
 ## Ordering
 
@@ -101,6 +121,10 @@ mode to use is a question about the schema, not about the actions: index it
 when the schema is shared, on disk, or read again by something else; write on
 it when the overlaid schema is the thing you are going to use.
 
+An indexed overlay leaves the schema's prefixes alone too. If it declares any,
+register the extension with `{...schema._prefixes, ...overlayPrefixes(overlay)}`;
+`applyOverlay` adds them to `schema._prefixes`.
+
 `replace` has nothing to do in index mode: it is for keeping a second run from
 stacking actions onto the schema, and a run of `indexOverlay` builds a new Map.
 
@@ -130,10 +154,12 @@ Fs.writeFileSync('actions.ttl', overlayTurtle(actions, {subject: '<#compile>'}))
 `schema` is a copy with the actions taken out, and `actions` puts them back.
 Each is named the way an overlay can find it again: `sa:start` for the schema's
 own, `sa:ref` for anything with an id, and `@<Shape>~<predicate>` for an
-unlabelled constraint in a labelled shape.
+unlabelled constraint in a labelled shape. One nested in another's value is
+reached through it: `@<Shape>~<predicate>/valueExpr~<inner>`. `overlayTurtle`
+takes `prefixes` to declare.
 
-An element with none of those — a constraint inside a `ShapeAnd`, say — has no
-name an overlay can use, so its actions stay where they are and it is listed in
+An element with none of those — a conjunct of a `ShapeAnd`, say, or one of two
+constraints on the same predicate — has no name this can write, so its actions stay where they are and it is listed in
 `left`. Saying nothing beats guessing wrong.
 
 ## See also
