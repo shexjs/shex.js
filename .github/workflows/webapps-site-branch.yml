@@ -77,8 +77,8 @@ jobs:
           git add -f packages/shex-webapp/doc/webpacks packages/extension-map/doc/webpacks \
             packages/extension-reduce/doc/webpacks packages/extension-wasi/doc/webpacks \
             packages/extension-shacl-sparql/doc/webpacks packages/extension-path-assert/doc/webpacks \
-            packages/shex-schema-analysis/doc/webpacks packages/shex-schema-lint/doc/webpacks \
-            packages/shex-schema-repair/doc/webpacks packages/shex-schema-wikibase/doc/webpacks
+            packages/plugin-analysis/doc/webpacks packages/plugin-lint/doc/webpacks \
+            packages/plugin-repair/doc/webpacks packages/plugin-wikibase/doc/webpacks
           SUBTREE=$(git write-tree)
           # Graft it as <dir>/ onto the current site tree and push, retrying if
           # a concurrent publish (main's root rebuild, or a sibling branch)
