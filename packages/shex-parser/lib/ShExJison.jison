@@ -224,6 +224,24 @@
     delete shapeAtom.nested;
     return shapeAtom;
   }
+
+  // GRAPH before a shape atom (doc/graphs-tterms.md): everything to its
+  // right is looked at in that graph.  "." has no object to hang on, so
+  // `GRAPH TERM .` gets the empty shape it stands for.
+  function shapeGraph (graph, atom, yy) {
+    return { type: "ShapeGraph", graph: graph,
+             shapeExpr: atom === yy.EmptyShape ? { type: "Shape" } : nonest(atom) };
+  }
+
+  // `IN :g` is short for `IN [ :g ]`: a graph name is never a literal, so
+  // the bare IRI that would otherwise read as a datatype is a value set.
+  function graphNameConstraint (expr, cardinality, yy) {
+    if (expr !== yy.EmptyShape && typeof expr === "object"
+        && expr.type === "NodeConstraint" && Object.keys(expr).every(k => k === "type" || k === "datatype"))
+      expr = { type: "NodeConstraint", values: [expr.datatype] };
+    return Object.assign({ type: "GraphNameConstraint" },
+                         expr === yy.EmptyShape ? {} : { shapeExpr: nonest(expr) }, cardinality);
+  }
 %}
 
 /* lexical grammar */
@@ -242,6 +260,17 @@ IT_EXTRA                [Ee][Xx][Tt][Rr][Aa]
 IT_GRAPH                [Gg][Rr][Aa][Pp][Hh]
 IT_TERM                 [Tt][Ee][Rr][Mm]
 IT_FRAGMENT             [Ff][Rr][Aa][Gg][Mm][Ee][Nn][Tt]
+IT_DEFAULT              [Dd][Ee][Ff][Aa][Uu][Ll][Tt]
+IT_CURRENT              [Cc][Uu][Rr][Rr][Ee][Nn][Tt]
+IT_NAMED                [Nn][Aa][Mm][Ee][Dd]
+IT_ALL                  [Aa][Ll][Ll]
+IT_UNION                [Uu][Nn][Ii][Oo][Nn]
+IT_INTERSECT            [Ii][Nn][Tt][Ee][Rr][Ss][Ee][Cc][Tt]
+IT_MINUS                [Mm][Ii][Nn][Uu][Ss]
+IT_IN                   [Ii][Nn]
+IT_CONTAINS             [Cc][Oo][Nn][Tt][Aa][Ii][Nn][Ss]
+IT_NONASSERTED          [Nn][Oo][Nn][Aa][Ss][Ss][Ee][Rr][Tt][Ee][Dd]
+IT_ASSERTED             [Aa][Ss][Ss][Ee][Rr][Tt][Ee][Dd]
 IT_TRIPLE               [Tt][Rr][Ii][Pp][Ll][Ee]
 IT_LITERAL              [Ll][Ii][Tt][Ee][Rr][Aa][Ll]
 IT_BNODE                [Bb][Nn][Oo][Dd][Ee]
@@ -376,6 +405,17 @@ COMMENT                 '#' [^\u000a\u000d]* | "/*" ([^*] | '*' ([^/] | '\\/'))*
 {IT_GRAPH}              return 'IT_GRAPH';
 {IT_TERM}               return 'IT_TERM';
 {IT_FRAGMENT}           return 'IT_FRAGMENT';
+{IT_DEFAULT}            return 'IT_DEFAULT';
+{IT_CURRENT}            return 'IT_CURRENT';
+{IT_NAMED}              return 'IT_NAMED';
+{IT_ALL}                return 'IT_ALL';
+{IT_UNION}              return 'IT_UNION';
+{IT_INTERSECT}          return 'IT_INTERSECT';
+{IT_MINUS}              return 'IT_MINUS';
+{IT_IN}                 return 'IT_IN';
+{IT_CONTAINS}           return 'IT_CONTAINS';
+{IT_NONASSERTED}        return 'IT_NONASSERTED';
+{IT_ASSERTED}           return 'IT_ASSERTED';
 {IT_TRIPLE}             return 'IT_TRIPLE';
 {IT_LITERAL}            return 'IT_LITERAL';
 {IT_BNODE}              return 'IT_BNODE';
@@ -395,6 +435,8 @@ COMMENT                 '#' [^\u000a\u000d]* | "/*" ([^*] | '*' ([^/] | '\\/'))*
 {IT_FRACTIONDIGITS}     return 'IT_FRACTIONDIGITS';
 "="                     return '=';
 "//"                    return '//';
+"{|"                    return 'GT_LBRACEPIPE';
+"|}"                    return 'GT_PIPERBRACE';
 "{"                     return '{';
 "}"                     return '}';
 "&"                     return '&';
@@ -733,6 +775,7 @@ shapeAtom:
         -> $2 ? yy.addShapeExprLocation(shapeJunction("ShapeAnd", $1, [$2]), @1, @$) /* t: 1dotRef1 */ : $1 // t: @@ : 1val1vExprRefAND3
     | '(' shapeExpression ')'	-> Object.assign($2, {nested: true}) // t: NOT1dotOR2dotX3
     | tripleTermAtom
+    | IT_GRAPH graphExpr shapeAtom	-> yy.addShapeExprLocation(shapeGraph($2, $3, yy), @1, @$) // doc/graphs-tterms.md
     | '.'	-> yy.EmptyShape // t: @@
     ;
 
@@ -754,6 +797,7 @@ shapeAtomNoRef:
 	-> $2 ? yy.addShapeExprLocation(shapeJunction("ShapeAnd", $1, [$2]), @1, @$) : $1	 // t: @@ : 0 // 1dotRef1 -- use _QnonLitNodeConstraint_E_Opt like below?
     | '(' shapeExpression ')'	-> Object.assign($2, {nested: true}) // t: NOT1dotOR2dotX3
     | tripleTermAtom
+    | IT_GRAPH graphExpr shapeAtom	-> yy.addShapeExprLocation(shapeGraph($2, $3, yy), @1, @$) // doc/graphs-tterms.md
     | '.'	-> yy.EmptyShape // t: 1NOTNOTdot
     ;
 
@@ -765,6 +809,7 @@ inlineShapeAtom:
         -> $2 ? { type: "ShapeAnd", shapeExprs: [ extend({ type: "NodeConstraint" }, $1), $2 ] } : $1 // t: @@ : 1dotRef1
     | '(' shapeExpression ')'	-> Object.assign($2, {nested: true}) // t: 1NOTNOTIRI
     | tripleTermAtom
+    | IT_GRAPH graphExpr inlineShapeAtom	-> yy.addShapeExprLocation(shapeGraph($2, $3, yy), @1, @$) // doc/graphs-tterms.md
     | '.'	-> yy.EmptyShape // t: 1dot
     ;
 
@@ -978,6 +1023,7 @@ inlineShapeDefinition:
 _O_Qextension_E_Or_QextraPropertySet_E_Or_QIT_CLOSED_E_C:
       extension	-> [ "extends", [$1] ] // t: 1dotExtend1
     | extraPropertySet	-> [ "extra", $1 ] // t: 1dotExtra1, 3groupdot3Extra, 3groupdotExtra3
+    | IT_EXTRA IT_CONTAINS	-> [ "extraContents", true ] // doc/graphs-tterms.md
     | IT_CLOSED	-> [ "closed", true ] // t: 1dotClosed
     ;
 
@@ -988,6 +1034,8 @@ _Q_O_Qextension_E_Or_QextraPropertySet_E_Or_QIT_CLOSED_E_C_E_Star:
           $1 = {};
         if ($2[0] === "closed")
           $1["closed"] = true; // t: 1dotClosed
+        else if ($2[0] === "extraContents")
+          $1["extraContents"] = true;
         else if ($2[0] in $1)
           $1[$2[0]] = unionAll($1[$2[0]], $2[1]); // t: 1dotExtend3, 3groupdot3Extra, 3groupdotExtra3
         else
@@ -1120,37 +1168,104 @@ _Qcardinality_E_Opt:
     | cardinality	// t: 1cardOpt
     ;
 
+// doc/graphs-tterms.md: GRAPH before the property says where the triple
+// is; after it (a shape atom, see shapeAtom) it says where the value's shape
+// is looked for.  CONTAINS takes the triples of the graph as triple terms.
 tripleConstraint:
-      _QsenseFlags_E_Opt predicate _QgraphSpec_E_Opt inlineShapeExpression _Qcardinality_E_Opt _Qannotation_E_Star semanticActions	{
-        // $7: t: 1dotCode1
-        // %8: t: 1inversedotCode1
+      _QgraphSpec_E_Opt _Qassertion_E_Opt _QsenseFlags_E_Opt predicate inlineShapeExpression _Qcardinality_E_Opt _QtripleCompanion_E_Star _Qannotation_E_Star semanticActions	{
+        // $9: t: 1dotCode1
         $$ = Object.assign(
           { type: "TripleConstraint" },
-          $1,
-          { predicate: $2 },
-          $3, // datasets strawman (doc/datasets.md): {graph: ...} or {}
-          ($4 === yy.EmptyShape ? {} : { valueExpr: $4 }), // 1dot : 1iri
-          $5,
-          $7
+          $2, // {asserted: false} for NONASSERTED
+          $3,
+          { predicate: $4 },
+          $1, // {graph: ...} or {}
+          ($5 === yy.EmptyShape ? {} : { valueExpr: $5 }), // 1dot : 1iri
+          $6,
+          $9
         ); // t: 1dot, 1inversedot
-        if ($6.length)
-          $$["annotations"] = $6; // t: 1dotAnnot3, 1inversedotAnnot3 : 1dot
+        const reifiers = $7.filter(c => c.type === "ReifierConstraint");
+        const graphs = $7.filter(c => c.type === "GraphNameConstraint");
+        if (reifiers.length)
+          $$["reifiers"] = reifiers;
+        if (graphs.length)
+          $$["graphs"] = graphs;
+        if ($8.length)
+          $$["annotations"] = $8; // t: 1dotAnnot3, 1inversedotAnnot3 : 1dot
         yy.addExprLocation($$, this._$); // editors anchor validation errors here
+      }
+    | _QgraphSpec_E_Opt IT_CONTAINS inlineShapeExpression _Qcardinality_E_Opt _Qannotation_E_Star semanticActions	{
+        $$ = Object.assign(
+          { type: "TripleConstraint", contents: true },
+          $1,
+          ($3 === yy.EmptyShape ? {} : { valueExpr: $3 }),
+          $4,
+          $6
+        );
+        if ($5.length)
+          $$["annotations"] = $5;
+        yy.addExprLocation($$, this._$);
       }
     ;
 
 _QgraphSpec_E_Opt:
       	-> {  }
-    | graphSpec	-> { graph: $1 }
+    | IT_GRAPH graphExpr	-> { graph: $2 }
     ;
 
-// which graph of the dataset a constraint speaks of (doc/datasets.md):
-// a named one, the one the matched value names, or the one it names once
-// its fragment is stripped (a WebID's profile document)
-graphSpec:
-      IT_GRAPH iri	-> $2
-    | IT_GRAPH IT_TERM	-> { type: "GraphTerm" }
-    | IT_GRAPH IT_FRAGMENT	-> { type: "GraphFragment" }
+_Qassertion_E_Opt:
+      	-> {  }
+    | IT_ASSERTED	-> {  } // the default, said out loud
+    | IT_NONASSERTED	-> { asserted: false }
+    ;
+
+// what one matched triple must also have: reifiers in the current graph,
+// and named graphs that hold it
+_QtripleCompanion_E_Star:
+      	-> []
+    | _QtripleCompanion_E_Star reifierConstraint	-> appendTo($1, $2)
+    | _QtripleCompanion_E_Star graphNameConstraint	-> appendTo($1, $2)
+    ;
+
+reifierConstraint:
+      GT_LBRACEPIPE _QtripleExpression_E_Opt GT_PIPERBRACE _Qcardinality_E_Opt
+        -> Object.assign({ type: "ReifierConstraint", shapeExpr: Object.assign({ type: "Shape" }, $2 ? { expression: $2 } : {}) }, $4)
+    ;
+
+graphNameConstraint:
+      IT_IN inlineShapeExpression _Qcardinality_E_Opt	-> graphNameConstraint($2, $3, yy)
+    ;
+
+// which graph of the dataset (doc/graphs-tterms.md): a name, one of the
+// fixed words, the graph the focus node names (TERM, or FRAGMENT for its
+// document), or a parenthesized combination
+graphExpr:
+      iri
+    | IT_DEFAULT	-> { type: "GraphDefault" }
+    | IT_CURRENT	-> { type: "GraphCurrent" }
+    | IT_TERM	-> { type: "GraphTerm" }
+    | IT_FRAGMENT	-> { type: "GraphFragment" }
+    | IT_NAMED	-> { type: "GraphNamed" }
+    | IT_ALL	-> { type: "GraphAll" }
+    | '(' graphCombination ')'	-> $2
+    ;
+
+// one operator per pair of parentheses: ( ( :a UNION :b ) MINUS :c )
+graphCombination:
+      graphExpr
+    | graphExpr _QgraphUnion_E_Plus	-> { type: "GraphUnion", graphs: [$1].concat($2) }
+    | graphExpr _QgraphIntersect_E_Plus	-> { type: "GraphIntersection", graphs: [$1].concat($2) }
+    | graphExpr IT_MINUS graphExpr	-> { type: "GraphDifference", graphs: [$1, $3] }
+    ;
+
+_QgraphUnion_E_Plus:
+      IT_UNION graphExpr	-> [$2]
+    | _QgraphUnion_E_Plus IT_UNION graphExpr	-> appendTo($1, $3)
+    ;
+
+_QgraphIntersect_E_Plus:
+      IT_INTERSECT graphExpr	-> [$2]
+    | _QgraphIntersect_E_Plus IT_INTERSECT graphExpr	-> appendTo($1, $3)
     ;
 
 _QsenseFlags_E_Opt:

@@ -115,6 +115,7 @@ interface Cmds {
   provenance?: boolean;
   "slurp-all"?: boolean;
   "sort-quads"?: boolean;
+  graph?: string;
   help?: boolean;
   node?: string;
   "node-type"?: string;
@@ -248,6 +249,7 @@ const CommandLineOptions: CliOption[] = [
   { name: "queryMap",  alias: "m", type: String, typeLabel: "string",    multiple: false, defaultValue: undefined, description: "QueryMap" },
   { name: "mapURL",    alias: "M", type: String, typeLabel: "file|URL",  multiple: false, defaultValue: undefined, description: "QueryMap" },
   { name: "shape",     alias: "s", type: String, typeLabel: "IRI|Bnode", multiple: false, defaultValue: undefined, description: "shape to validate" },
+  { name: "graph",     alias: "g", type: String, typeLabel: "graph",     multiple: false, defaultValue: undefined, description: "graph to start in, as a shape map writes it after GRAPH: an IRI, DEFAULT (the default), ALL, NAMED, TERM, FRAGMENT, ( <a> UNION <b> ), or [ … ] for each graph of a set on its own. A query map pair with its own GRAPH keeps it" },
   { name: "schemaURL", alias: "x", type: String, typeLabel: "file|URL",  multiple:  true, defaultValue:        [], description: "ShExC schema" },
   { name: "json",      alias: "j", type: String, typeLabel: "file|URL",  multiple:  true, defaultValue:        [], description: "ShExJ schema" },
   { name: "shexr",     alias: "r", type: String, typeLabel: "file|URL",  multiple:  true, defaultValue:        [], description: "ShExR schema: ShEx written as RDF, in Turtle (a URL's #fragment names the schema node)" },
@@ -489,13 +491,16 @@ async function findNodesAndValidate (loaded: any, parms: any, options: any, sche
     return (resolver.resolve(lexical, loaded.data) as RdfJsTerm[]).map(ShExTerm.rdfJsTerm2Ld);
   }
 
-  function _makeShapeMap (nodeP: any, shapeP: any, nodeTypeP: any, schemaStart: any) {
+  function _makeShapeMap (nodeP: any, shapeP: any, nodeTypeP: any, schemaStart: any, graphP?: any) {
     // resolve relative shape and focus node names against the first schema and data source respectively.
     let nodes = nodeTypeP
         ? allNodesWithType(ShExUtil.parsePassedNode(nodeTypeP, loaded.dataMeta[0],
 						    null, knownType, x =>  x))
         : typeof nodeP === "object" && nodeP.type === "TriplePattern"
-        ? getQuads(nodeP.subject, nodeP.predicate, nodeP.object).map(ShExTerm.rdfJsTerm2Ld)
+        // beside a graph, a pattern is asked of that graph, and only the
+        // validator knows which triples those are (ShExValidator.expandGraphs)
+        ? graphP !== undefined ? [nodeP]
+        : getQuads(nodeP.subject, nodeP.predicate, nodeP.object).map(ShExTerm.rdfJsTerm2Ld)
         : typeof nodeP === "object" && nodeP.type === "Extension"
           ? resolveShapeMapExtension(nodeP.language, nodeP.lexical)
         : [ShExUtil.parsePassedNode(nodeP, loaded.dataMeta[0], someIRInode,
@@ -557,8 +562,18 @@ async function findNodesAndValidate (loaded: any, parms: any, options: any, sche
       }
       abort(msgs.join("\n"), ExitCode.bad_argument);
     }
-    return nodes.map((node: any) => ({ node: node, shape: shape }));
+    return nodes.map((node: any) => graphP === undefined
+                     ? { node: node, shape: shape }
+                     : { node: node, shape: shape, graph: graphP });
   }
+
+  // --graph: where the pairs that name no graph start (doc/graphs-tterms.md).
+  // It is written the way a shape map writes a graph, so the shape map's
+  // parser reads it.
+  const startGraph = parms.graph === undefined ? undefined
+        : ShapeMap.Parser.construct((loaded.dataMeta[0] || loaded.schemaMeta[0] || {}).base,
+                                    loaded.schemaMeta[0] || {}, loaded.dataMeta[0] || {})
+            .parse("GRAPH " + parms.graph + " <x>@START")[0].graph;
 
   const ret: { shape?: any, results?: any } = {};
 
@@ -566,12 +581,14 @@ async function findNodesAndValidate (loaded: any, parms: any, options: any, sche
   // repeated (node, shape) pairs, but keep a node paired with each of its shapes.
   const shapeMap = "queryMap" in parms
       ? parms.queryMap.reduce(
-        (acc: any, pair: any) => acc.concat(_makeShapeMap(pair.node, pair.shape, null, schemaStart)), []
+        (acc: any, pair: any) => acc.concat(_makeShapeMap(pair.node, pair.shape, null, schemaStart,
+                                                          pair.graph === undefined ? startGraph : pair.graph)), []
       ).filter(
         (pair: any, i: number, pairs: any[]) =>
-          pairs.findIndex(p => p.node === pair.node && p.shape === pair.shape) === i
+          pairs.findIndex(p => p.node === pair.node && p.shape === pair.shape
+                          && JSON.stringify(p.graph) === JSON.stringify(pair.graph)) === i
       )
-      : _makeShapeMap(parms.node, parms.shape, parms["node-type"], schemaStart);
+      : _makeShapeMap(parms.node, parms.shape, parms["node-type"], schemaStart, startGraph);
   if (cmds.verbose) {
     let tz = shapeMap.map((p: any) => { return p.node + " AS " + p.shape; });
     tz = tz.length > 1 ? JSON.stringify(tz) : tz[0];

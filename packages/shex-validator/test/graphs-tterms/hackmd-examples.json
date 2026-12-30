@@ -1,0 +1,986 @@
+{
+  "source": "https://hackmd.io/ldmzmnw2TYCgGH6i9-hR2w",
+  "prefixes": {
+    "": "http://a.example/",
+    "rdf": "http://www.w3.org/1999/02/22-rdf-syntax-ns#",
+    "rdfs": "http://www.w3.org/2000/01/rdf-schema#",
+    "xsd": "http://www.w3.org/2001/XMLSchema#"
+  },
+  "examples": [
+    {
+      "section": "Start in the default graph",
+      "schema": "<Person> {\n  :name xsd:string ;\n  :age xsd:integer ?\n}\n",
+      "data": ":good1 :name \"Alice\" .\n:g { :good1 :age \"unknown\" . }\n\n:g { :bad1 :name \"Bob\" . }\n",
+      "rows": [
+        {
+          "node": ":good1",
+          "shape": "<Person>",
+          "result": "pass",
+          "reason": "The age is in another graph, so the shape does not see it."
+        },
+        {
+          "node": ":bad1",
+          "shape": "<Person>",
+          "result": "fail",
+          "reason": "The name is not in the default graph."
+        }
+      ]
+    },
+    {
+      "section": "GRAPH before a shape",
+      "schema": "<Person> GRAPH :people {\n  :name xsd:string\n}\n",
+      "data": ":people { :good1 :name \"Alice\" . }\n\n:bad1 :name \"Bob\" .\n",
+      "rows": [
+        {
+          "node": ":good1",
+          "shape": "<Person>",
+          "result": "pass"
+        },
+        {
+          "node": ":bad1",
+          "shape": "<Person>",
+          "result": "fail",
+          "reason": "The name is in the default graph."
+        }
+      ]
+    },
+    {
+      "section": "GRAPH before a shape",
+      "schema": "<Employee> { :name xsd:string }\n       AND GRAPH :payroll { :salary xsd:integer }\n",
+      "data": ":good1 :name \"Alice\" .\n:payroll { :good1 :salary 3000 . }\n\n:bad1 :name \"Bob\" ; :salary 3000 .\n",
+      "rows": [
+        {
+          "node": ":good1",
+          "shape": "<Employee>",
+          "result": "pass"
+        },
+        {
+          "node": ":bad1",
+          "shape": "<Employee>",
+          "result": "fail",
+          "reason": "The salary is not in the graph `:payroll`."
+        }
+      ]
+    },
+    {
+      "section": "GRAPH before a property",
+      "schema": "<Employee> {\n  :name xsd:string ;\n  GRAPH :payroll :salary xsd:integer\n}\n",
+      "data": ":good1 :name \"Alice\" .\n:payroll { :good1 :salary 3000 . }\n\n:bad1 :name \"Bob\" ; :salary 3000 .\n",
+      "rows": [
+        {
+          "node": ":good1",
+          "shape": "<Employee>",
+          "result": "pass"
+        },
+        {
+          "node": ":bad1",
+          "shape": "<Employee>",
+          "result": "fail",
+          "reason": "The salary is not in the graph `:payroll`."
+        }
+      ]
+    },
+    {
+      "section": "GRAPH after a property",
+      "schema": "<Person> {\n  :livesIn GRAPH :countries @<Country>\n}\n<Country> {\n  a [ :Country ]\n}\n",
+      "data": ":countries { :spain a :Country . }\n\n:good1 :livesIn :spain .\n\n:bad1 :livesIn :atlantis .\n:atlantis a :Country .\n",
+      "rows": [
+        {
+          "node": ":good1",
+          "shape": "<Person>",
+          "result": "pass"
+        },
+        {
+          "node": ":bad1",
+          "shape": "<Person>",
+          "result": "fail",
+          "reason": "`:atlantis` is a country only in the default graph."
+        }
+      ]
+    },
+    {
+      "section": "The two positions",
+      "schema": "<Before> { GRAPH :g :knows { :name . } }\n<After>  { :knows GRAPH :g { :name . } }\n",
+      "data": "# <Before>\n:g { :good1 :knows :ana . }\n:bad1 :knows :ana .\n\n# <After>\n:good2 :knows :ana .\n:g { :bad2 :knows :ana . }\n\n# for all\n:g { :ana :name \"Ana\" . }\n",
+      "rows": [
+        {
+          "node": ":good1",
+          "shape": "<Before>",
+          "result": "pass",
+          "reason": "The two triples are in `:g`."
+        },
+        {
+          "node": ":bad1",
+          "shape": "<Before>",
+          "result": "fail",
+          "reason": "The triple `:knows` is not in `:g`."
+        },
+        {
+          "node": ":good2",
+          "shape": "<After>",
+          "result": "pass",
+          "reason": "Only the name must be in `:g`."
+        },
+        {
+          "node": ":bad2",
+          "shape": "<After>",
+          "result": "fail",
+          "reason": "The triple `:knows` is not in the current graph."
+        }
+      ]
+    },
+    {
+      "section": "References keep the current graph",
+      "schema": "<Team>   { :member GRAPH :people @<Person> + }\n<Person> { :name xsd:string ; :knows @<Person> * }\n",
+      "data": ":good1 :member :ana .\n:bad1  :member :carl .\n\n:people {\n  :ana  :name \"Ana\" ; :knows :bob .\n  :bob  :name \"Bob\" .\n  :carl :name \"Carl\" ; :knows :dan .\n}\n:dan :name \"Dan\" .\n",
+      "rows": [
+        {
+          "node": ":good1",
+          "shape": "<Team>",
+          "result": "pass"
+        },
+        {
+          "node": ":bad1",
+          "shape": "<Team>",
+          "result": "fail",
+          "reason": "`:dan` has no name in the graph `:people`."
+        }
+      ]
+    },
+    {
+      "section": "A graph that does not exist",
+      "schema": "<NotBanned> GRAPH :banned { :reason . {0} }\n<Banned>    GRAPH :banned { :reason . }\n",
+      "data": "# There is no graph :banned\n# <NotBanned>\n:good1 :name \"Alice\" .\n\n# <Banned>\n:bad1 :name \"Bob\" .\n",
+      "rows": [
+        {
+          "node": ":good1",
+          "shape": "<NotBanned>",
+          "result": "pass"
+        },
+        {
+          "node": ":bad1",
+          "shape": "<Banned>",
+          "result": "fail"
+        }
+      ]
+    },
+    {
+      "section": "GRAPH TERM",
+      "schema": "<Gene> {\n  :chromosome GRAPH TERM @<Chromosome>\n}\n<Chromosome> {\n  :assembly xsd:string\n}\n",
+      "data": ":good1 :chromosome :chr17 .\n:chr17 { :chr17 :assembly \"hg38\" . }\n\n:bad1 :chromosome :chr18 .\n:chr18 :assembly \"hg38\" .\n",
+      "rows": [
+        {
+          "node": ":good1",
+          "shape": "<Gene>",
+          "result": "pass"
+        },
+        {
+          "node": ":bad1",
+          "shape": "<Gene>",
+          "result": "fail",
+          "reason": "The data of `:chr18` is not in the graph `:chr18`."
+        }
+      ]
+    },
+    {
+      "section": "A node with its own graph",
+      "schema": "<Interaction> GRAPH TERM {\n  :participant IRI {2}\n}\n",
+      "data": ":good1 { :good1 :participant :p1 , :p2 . }\n\n:other { :bad1 :participant :p1 , :p2 . }\n",
+      "rows": [
+        {
+          "node": ":good1",
+          "shape": "<Interaction>",
+          "result": "pass"
+        },
+        {
+          "node": ":bad1",
+          "shape": "<Interaction>",
+          "result": "fail",
+          "reason": "Its triples are in the graph `:other`."
+        }
+      ]
+    },
+    {
+      "section": "GRAPH FRAGMENT",
+      "schema": "<Person> GRAPH FRAGMENT {\n  :name xsd:string ;\n  :knows @<Person> *\n}\n",
+      "data": "PREFIX ana: <https://ana.example/card#>\nPREFIX bob: <https://bob.example/card#>\nPREFIX eve: <https://eve.example/card#>\n\n<https://ana.example/card> { ana:good1 :name \"Ana\" ; :knows bob:good2 . }\n<https://bob.example/card> { bob:good2 :name \"Bob\" ; :knows ana:good1 . }\n<https://eve.example/card> { eve:bad1  :name \"Eve\" ; :knows <https://zoe.example/card#me> . }\n",
+      "rows": [
+        {
+          "node": "<https://ana.example/card#good1>",
+          "shape": "<Person>",
+          "result": "pass"
+        },
+        {
+          "node": "<https://bob.example/card#good2>",
+          "shape": "<Person>",
+          "result": "pass"
+        },
+        {
+          "node": "<https://eve.example/card#bad1>",
+          "shape": "<Person>",
+          "result": "fail",
+          "reason": "There is no card for the person that she knows."
+        }
+      ]
+    },
+    {
+      "section": "A blank node as the name of a graph",
+      "schema": "<Credential> {\n  :issuer IRI ;\n  :proof GRAPH TERM EXTRA CONTAINS {\n    CONTAINS <<( @<Proof> a [ :Proof ] )>>\n  }\n}\n<Proof> { a [ :Proof ] ; :created xsd:date }\n",
+      "data": ":good1 :issuer :uni ; :proof _:g .\n_:g { [] a :Proof ; :created \"2026-12-30\"^^xsd:date . }\n\n:bad1 :issuer :uni ; :proof _:h .\n_:h { [] a :Proof . }\n",
+      "rows": [
+        {
+          "node": ":good1",
+          "shape": "<Credential>",
+          "result": "pass"
+        },
+        {
+          "node": ":bad1",
+          "shape": "<Credential>",
+          "result": "fail",
+          "reason": "The proof has no date."
+        }
+      ]
+    },
+    {
+      "section": "UNION",
+      "schema": "<Person> GRAPH ( :names UNION :ages ) {\n  :name xsd:string ;\n  :age xsd:integer\n}\n",
+      "data": ":names { :good1 :name \"Alice\" . :bad1 :name \"Bob\" . }\n:ages  { :good1 :age 23 . }\n:other { :bad1 :age 34 . }\n",
+      "rows": [
+        {
+          "node": ":good1",
+          "shape": "<Person>",
+          "result": "pass"
+        },
+        {
+          "node": ":bad1",
+          "shape": "<Person>",
+          "result": "fail",
+          "reason": "The graph `:other` is not in the union."
+        }
+      ]
+    },
+    {
+      "section": "ALL and NAMED",
+      "schema": "<Merged> GRAPH ALL   { :name xsd:string ; :age xsd:integer }\n<Named>  GRAPH NAMED { :name xsd:string ; :age xsd:integer }\n",
+      "data": "# <Merged>\n:good1 :name \"Alice\" .\n:g1 { :good1 :age 23 . }\n\n# <Named>\n:g1 { :good2 :name \"Bob\" . }\n:g2 { :good2 :age 34 . }\n:bad1 :name \"Carl\" .\n:g1 { :bad1 :age 45 . }\n",
+      "rows": [
+        {
+          "node": ":good1",
+          "shape": "<Merged>",
+          "result": "pass"
+        },
+        {
+          "node": ":good2",
+          "shape": "<Named>",
+          "result": "pass"
+        },
+        {
+          "node": ":bad1",
+          "shape": "<Named>",
+          "result": "fail",
+          "reason": "The name is in the default graph."
+        }
+      ]
+    },
+    {
+      "section": "INTERSECT",
+      "schema": "<Patient> GRAPH ( :doctor1 INTERSECT :doctor2 ) {\n  :diagnosis IRI\n}\n",
+      "data": ":doctor1 { :good1 :diagnosis :flu . :bad1 :diagnosis :flu . }\n:doctor2 { :good1 :diagnosis :flu . :bad1 :diagnosis :cold . }\n",
+      "rows": [
+        {
+          "node": ":good1",
+          "shape": "<Patient>",
+          "result": "pass"
+        },
+        {
+          "node": ":bad1",
+          "shape": "<Patient>",
+          "result": "fail",
+          "reason": "No diagnosis is in the two graphs."
+        }
+      ]
+    },
+    {
+      "section": "MINUS",
+      "schema": "<Product> GRAPH ( :old MINUS :new ) {\n  :price . {0}\n}\n",
+      "data": ":old { :good1 :price 10 . :bad1 :price 10 . }\n:new { :good1 :price 10 , 12 . :bad1 :price 12 . }\n",
+      "rows": [
+        {
+          "node": ":good1",
+          "shape": "<Product>",
+          "result": "pass"
+        },
+        {
+          "node": ":bad1",
+          "shape": "<Product>",
+          "result": "fail",
+          "reason": "The triple `:bad1 :price 10` was removed."
+        }
+      ]
+    },
+    {
+      "section": "Add a graph to the current one",
+      "schema": "<Station> GRAPH ( CURRENT UNION :shared ) {\n  :country @<Country>\n}\n<Country> { a [ :Country ] }\n",
+      "data": ":shared { :spain a :Country . }\n:operator1 { :good1 :country :spain . }\n:operator2 { :bad1 :country :atlantis . }\n",
+      "rows": [
+        {
+          "node": ":good1",
+          "graph": ":operator1",
+          "shape": "<Station>",
+          "result": "pass"
+        },
+        {
+          "node": ":bad1",
+          "graph": ":operator2",
+          "shape": "<Station>",
+          "result": "fail",
+          "reason": "No graph of the union says that `:atlantis` is a country."
+        }
+      ]
+    },
+    {
+      "section": "The graph must have a source",
+      "schema": "<Person> GRAPH ALL {\n  :birthDate xsd:date IN { :source IRI }\n}\n",
+      "data": ":g1 :source :registry .\n\n:g1 { :good1 :birthDate \"2001-05-03\"^^xsd:date . }\n\n:g2 { :bad1 :birthDate \"2001-05-03\"^^xsd:date . }\n:bad2 :birthDate \"2001-05-03\"^^xsd:date .\n",
+      "rows": [
+        {
+          "node": ":good1",
+          "shape": "<Person>",
+          "result": "pass"
+        },
+        {
+          "node": ":bad1",
+          "shape": "<Person>",
+          "result": "fail",
+          "reason": "The graph `:g2` has no source."
+        },
+        {
+          "node": ":bad2",
+          "shape": "<Person>",
+          "result": "fail",
+          "reason": "The triple is in no named graph."
+        }
+      ]
+    },
+    {
+      "section": "A set of graphs",
+      "schema": "<Person> GRAPH ALL {\n  :name xsd:string IN [ :official~ ] + ;\n  :nick xsd:string * IN :forum\n}\n",
+      "data": ":officialSpain { :good1 :name \"Alice\" . }\n:officialItaly { :good1 :name \"Alice\" . }\n:forum { :good1 :nick \"ali\" . }\n\n:blog { :bad1 :name \"Bob\" . }\n\n:officialSpain { :bad2 :name \"Carl\" ; :nick \"charly\" . }\n",
+      "rows": [
+        {
+          "node": ":good1",
+          "shape": "<Person>",
+          "result": "pass"
+        },
+        {
+          "node": ":bad1",
+          "shape": "<Person>",
+          "result": "fail",
+          "reason": "The name is in `:blog`."
+        },
+        {
+          "node": ":bad2",
+          "shape": "<Person>",
+          "result": "fail",
+          "reason": "The nick is not in `:forum`."
+        }
+      ]
+    },
+    {
+      "section": "At least two sources",
+      "schema": "<Person> GRAPH ALL {\n  :birthDate xsd:date IN IRI {2,}\n}\n",
+      "data": ":g1 { :good1 :birthDate \"2001-05-03\"^^xsd:date . }\n:g2 { :good1 :birthDate \"2001-05-03\"^^xsd:date . }\n\n:g1 { :bad1 :birthDate \"1999-01-20\"^^xsd:date . }\n",
+      "rows": [
+        {
+          "node": ":good1",
+          "shape": "<Person>",
+          "result": "pass"
+        },
+        {
+          "node": ":bad1",
+          "shape": "<Person>",
+          "result": "fail",
+          "reason": "Only one graph has the date."
+        }
+      ]
+    },
+    {
+      "section": "Not in a graph",
+      "schema": "<Product> GRAPH :shop {\n  :price xsd:integer IN NOT [ :retracted ] *\n}\n",
+      "data": ":shop { :good1 :price 10 . :bad1 :price 20 . }\n:retracted { :good1 :price 5 . :bad1 :price 20 . }\n",
+      "rows": [
+        {
+          "node": ":good1",
+          "shape": "<Product>",
+          "result": "pass",
+          "reason": "The price 10 is only in `:shop`."
+        },
+        {
+          "node": ":bad1",
+          "shape": "<Product>",
+          "result": "fail",
+          "reason": "The price 20 is also in `:retracted`."
+        }
+      ]
+    },
+    {
+      "section": "A first example",
+      "schema": "<Claim> GRAPH TERM {\n  CONTAINS <<( IRI :treats IRI )>> +\n}\n",
+      "data": ":good1 { :aspirin :treats :headache . :ibuprofen :treats :fever . }\n\n:bad1 { :aspirin :treats \"headache\" . }\n:bad2 { :aspirin :treats :headache ; :price 3 . }\n",
+      "rows": [
+        {
+          "node": ":good1",
+          "shape": "<Claim>",
+          "result": "pass"
+        },
+        {
+          "node": ":bad1",
+          "shape": "<Claim>",
+          "result": "fail",
+          "reason": "The object is a literal."
+        },
+        {
+          "node": ":bad2",
+          "shape": "<Claim>",
+          "result": "fail",
+          "reason": "The triple with `:price` does not match."
+        },
+        {
+          "node": ":bad3",
+          "shape": "<Claim>",
+          "result": "fail",
+          "reason": "The graph `:bad3` does not exist, so it has no triple."
+        }
+      ]
+    },
+    {
+      "section": "EXTRA CONTAINS",
+      "schema": "<Strict> GRAPH TERM { CONTAINS <<( . :createdOn xsd:date )>> }\n<Open>   GRAPH TERM EXTRA CONTAINS { CONTAINS <<( . :createdOn xsd:date )>> }\n",
+      "data": "# <Strict>\n:good1 { :doc :createdOn \"2026-12-30\"^^xsd:date . }\n:bad1  { :doc :createdOn \"2026-12-30\"^^xsd:date ; :title \"Report\" . }\n\n# <Open>\n:good2 { :doc :createdOn \"2026-12-30\"^^xsd:date ; :title \"Report\" . }\n:bad2  { :doc :title \"Report\" . }\n",
+      "rows": [
+        {
+          "node": ":good1",
+          "shape": "<Strict>",
+          "result": "pass"
+        },
+        {
+          "node": ":bad1",
+          "shape": "<Strict>",
+          "result": "fail",
+          "reason": "It has another triple."
+        },
+        {
+          "node": ":good2",
+          "shape": "<Open>",
+          "result": "pass",
+          "reason": "`EXTRA CONTAINS` permits the title."
+        },
+        {
+          "node": ":bad2",
+          "shape": "<Open>",
+          "result": "fail",
+          "reason": "There is no date."
+        }
+      ]
+    },
+    {
+      "section": "One description for reifiers and for graphs",
+      "schema": "<Treatment> <<( IRI :treats IRI )>>\n\n<Reifier> { :source IRI ; rdf:reifies @<Treatment> + }\n<Graph>   { :source IRI } AND GRAPH TERM { CONTAINS @<Treatment> + }\n",
+      "data": "# <Reifier>\n:good1 :source :journal ;\n  rdf:reifies <<( :aspirin :treats :headache )>> , <<( :ibuprofen :treats :fever )>> .\n:bad1 :source :journal ;\n  rdf:reifies <<( :aspirin :price 3 )>> .\n\n# <Graph>\n:good2 :source :journal .\n:good2 { :aspirin :treats :headache . :ibuprofen :treats :fever . }\n:bad2 :source :journal .\n:bad2 { :aspirin :price 3 . }\n",
+      "rows": [
+        {
+          "node": ":good1",
+          "shape": "<Reifier>",
+          "result": "pass"
+        },
+        {
+          "node": ":bad1",
+          "shape": "<Reifier>",
+          "result": "fail"
+        },
+        {
+          "node": ":good2",
+          "shape": "<Graph>",
+          "result": "pass"
+        },
+        {
+          "node": ":bad2",
+          "shape": "<Graph>",
+          "result": "fail"
+        }
+      ]
+    },
+    {
+      "section": "Shapes inside CONTAINS",
+      "schema": "<PeopleGraph> GRAPH TERM {\n  CONTAINS <<( @<Person> a [ :Person ] )>> * ;\n  CONTAINS NOT <<( . a [ :Person ] )>> *\n}\n<Person> { :name xsd:string }\n",
+      "data": ":good1 {\n  :ana a :Person ; :name \"Ana\" .\n  :bob a :Person ; :name \"Bob\" .\n  :rex a :Dog .\n}\n\n:bad1 {\n  :ana a :Person ; :name \"Ana\" .\n  :bob a :Person .\n}\n",
+      "rows": [
+        {
+          "node": ":good1",
+          "shape": "<PeopleGraph>",
+          "result": "pass"
+        },
+        {
+          "node": ":bad1",
+          "shape": "<PeopleGraph>",
+          "result": "fail",
+          "reason": "`:bob` has no name."
+        }
+      ]
+    },
+    {
+      "section": "A graph that is not empty",
+      "schema": "<Report> {\n  :data GRAPH TERM { CONTAINS . + }\n}\n",
+      "data": ":good1 :data :g1 .\n:g1 { :a :b :c . }\n\n:bad1 :data :g2 .\n",
+      "rows": [
+        {
+          "node": ":good1",
+          "shape": "<Report>",
+          "result": "pass"
+        },
+        {
+          "node": ":bad1",
+          "shape": "<Report>",
+          "result": "fail",
+          "reason": "There is no graph `:g2`."
+        }
+      ]
+    },
+    {
+      "section": "Triples that a graph cannot have",
+      "schema": "<Public> GRAPH TERM {\n  CONTAINS NOT <<( . :phone . )>> *\n}\n",
+      "data": ":good1 { :ana :name \"Ana\" . }\n:bad1  { :ana :name \"Ana\" ; :phone \"555-1234\" . }\n",
+      "rows": [
+        {
+          "node": ":good1",
+          "shape": "<Public>",
+          "result": "pass"
+        },
+        {
+          "node": ":bad1",
+          "shape": "<Public>",
+          "result": "fail"
+        }
+      ]
+    },
+    {
+      "section": "CLOSED",
+      "schema": "<Person> CLOSED { :name xsd:string }\n",
+      "data": ":good1 :name \"Alice\" .\n:g { :good1 :age 23 . }\n\n:bad1 :name \"Bob\" ; :age 34 .\n",
+      "rows": [
+        {
+          "node": ":good1",
+          "shape": "<Person>",
+          "result": "pass",
+          "reason": "The age is in another graph."
+        },
+        {
+          "node": ":bad1",
+          "shape": "<Person>",
+          "result": "fail",
+          "reason": "The age is in the current graph."
+        }
+      ]
+    },
+    {
+      "section": "EXTRA",
+      "schema": "<Strict>                { GRAPH :g :phone [ \"555\" ] }\n<Open>   EXTRA :phone { GRAPH :g :phone [ \"555\" ] }\n",
+      "data": "# <Strict>\n:g { :good1 :phone \"555\" . }\n:good1 :phone \"777\" .\n:g { :bad1 :phone \"555\" , \"777\" . }\n\n# <Open>\n:g { :good2 :phone \"555\" , \"777\" . }\n:g { :bad2 :phone \"777\" . }\n",
+      "rows": [
+        {
+          "node": ":good1",
+          "shape": "<Strict>",
+          "result": "pass",
+          "reason": "The shape does not mention `:phone` in the default graph."
+        },
+        {
+          "node": ":bad1",
+          "shape": "<Strict>",
+          "result": "fail",
+          "reason": "`\"777\"` does not match."
+        },
+        {
+          "node": ":good2",
+          "shape": "<Open>",
+          "result": "pass"
+        },
+        {
+          "node": ":bad2",
+          "shape": "<Open>",
+          "result": "fail",
+          "reason": "`\"555\"` is missing."
+        }
+      ]
+    },
+    {
+      "section": "Choice between graphs",
+      "schema": "<Person> {\n  ( :email xsd:string | GRAPH :private :email xsd:string )\n}\n",
+      "data": ":good1 :email \"alice@a.example\" .\n:private { :good2 :email \"bob@a.example\" . }\n\n:bad1 :email \"carl@a.example\" .\n:private { :bad1 :email \"carl@a.example\" . }\n",
+      "rows": [
+        {
+          "node": ":good1",
+          "shape": "<Person>",
+          "result": "pass"
+        },
+        {
+          "node": ":good2",
+          "shape": "<Person>",
+          "result": "pass"
+        },
+        {
+          "node": ":bad1",
+          "shape": "<Person>",
+          "result": "fail",
+          "reason": "The email is in the two graphs."
+        }
+      ]
+    },
+    {
+      "section": "Inverse properties",
+      "schema": "<Dataset> {\n  :title xsd:string ;\n  GRAPH :catalog ^:manages @<Entry>\n}\n<Entry> { :manages IRI ; :refresh xsd:date }\n",
+      "data": ":good1 :title \"Genes\" .\n:bad1  :title \"Proteins\" .\n:catalog { :e1 :manages :good1 ; :refresh \"2027-01-01\"^^xsd:date . }\n:e2 :manages :bad1 ; :refresh \"2027-01-01\"^^xsd:date .\n",
+      "rows": [
+        {
+          "node": ":good1",
+          "shape": "<Dataset>",
+          "result": "pass"
+        },
+        {
+          "node": ":bad1",
+          "shape": "<Dataset>",
+          "result": "fail",
+          "reason": "Its entry is not in the graph `:catalog`."
+        }
+      ]
+    },
+    {
+      "section": "EXTENDS",
+      "schema": "<Person> { :name xsd:string }\n<Employee> EXTENDS @<Person> {\n  GRAPH :payroll :salary xsd:integer\n}\n",
+      "data": ":good1 :name \"Alice\" .\n:payroll { :good1 :salary 3000 . }\n\n:bad1 :name \"Bob\" .\n:payroll { :bad2 :salary 3000 . }\n",
+      "rows": [
+        {
+          "node": ":good1",
+          "shape": "<Employee>",
+          "result": "pass"
+        },
+        {
+          "node": ":bad1",
+          "shape": "<Employee>",
+          "result": "fail",
+          "reason": "It has no salary."
+        },
+        {
+          "node": ":bad2",
+          "shape": "<Employee>",
+          "result": "fail",
+          "reason": "It has no name."
+        }
+      ]
+    },
+    {
+      "section": "Reifiers and annotations",
+      "schema": "<Person> {\n  GRAPH :people :knows IRI {| :since xsd:integer |}\n}\n",
+      "data": ":people { :good1 :knows :bob {| :since 2020 |} . }\n\n:people { :bad1 :knows :bob . }\n<< :bad1 :knows :bob >> :since 2020 .\n",
+      "rows": [
+        {
+          "node": ":good1",
+          "shape": "<Person>",
+          "result": "pass"
+        },
+        {
+          "node": ":bad1",
+          "shape": "<Person>",
+          "result": "fail",
+          "reason": "The reifier is in the default graph."
+        }
+      ]
+    },
+    {
+      "section": "Asserted and non-asserted triples",
+      "schema": "<InDefault> { NONASSERTED :knows IRI {| :reportedBy IRI |} }\n<InAll>     GRAPH ALL { :knows IRI {| :reportedBy IRI |} }\n",
+      "data": ":facts { :good1 :knows :bob . :good2 :knows :bob . }\n\n# <InDefault>\n<< :good1 :knows :bob >> :reportedBy :eve .\n:bad1 :knows :bob {| :reportedBy :eve |} .\n\n# <InAll>\n<< :good2 :knows :bob >> :reportedBy :eve .\n<< :bad2 :knows :bob >> :reportedBy :eve .\n",
+      "rows": [
+        {
+          "node": ":good1",
+          "shape": "<InDefault>",
+          "result": "pass",
+          "reason": "The default graph does not assert the triple."
+        },
+        {
+          "node": ":bad1",
+          "shape": "<InDefault>",
+          "result": "fail",
+          "reason": "The default graph asserts the triple."
+        },
+        {
+          "node": ":good2",
+          "shape": "<InAll>",
+          "result": "pass",
+          "reason": "The graph `:facts` asserts it, and `ALL` has the two graphs."
+        },
+        {
+          "node": ":bad2",
+          "shape": "<InAll>",
+          "result": "fail",
+          "reason": "No graph asserts the triple."
+        }
+      ]
+    },
+    {
+      "section": "One result for each graph",
+      "schema": "<Person> { :name xsd:string }\n",
+      "data": ":good1 { :alice :name \"Alice\" . }\n:good2 { :alice :name \"Alicia\" . }\n:bad1  { :alice :age 23 . }\n",
+      "shapeMap": "GRAPH [ . ] :alice@<Person>",
+      "rows": [
+        {
+          "node": ":alice",
+          "graph": ":good1",
+          "shape": "<Person>",
+          "result": "pass"
+        },
+        {
+          "node": ":alice",
+          "graph": ":good2",
+          "shape": "<Person>",
+          "result": "pass"
+        },
+        {
+          "node": ":alice",
+          "graph": ":bad1",
+          "shape": "<Person>",
+          "result": "fail"
+        }
+      ]
+    },
+    {
+      "section": "SHACL-DS: a person in each named graph",
+      "schema": "<Person> { a [ :Person ] }\n",
+      "data": ":good1 { :alice a :Person . }\n:bad1  { :bob a :Person . }\n",
+      "shapeMap": "GRAPH [ . ] :alice@<Person>",
+      "rows": [
+        {
+          "node": ":alice",
+          "graph": ":good1",
+          "shape": "<Person>",
+          "result": "pass"
+        },
+        {
+          "node": ":alice",
+          "graph": ":bad1",
+          "shape": "<Person>",
+          "result": "fail"
+        }
+      ]
+    },
+    {
+      "section": "SHACL-DS: a union without one graph",
+      "schema": "<Person> { a [ :Person ] ; :knows . + }\n",
+      "data": ":good1 a :Person .\n:g2 { :good1 :knows :ana . }\n\n:bad1 a :Person .\n:g1 { :bad1 :knows :ana . }\n",
+      "shapeMap": "GRAPH ( ALL MINUS :g1 ) {FOCUS a :Person}@<Person>",
+      "rows": [
+        {
+          "node": ":good1",
+          "graph": "( ALL MINUS :g1 )",
+          "shape": "<Person>",
+          "result": "pass"
+        },
+        {
+          "node": ":bad1",
+          "graph": "( ALL MINUS :g1 )",
+          "shape": "<Person>",
+          "result": "fail",
+          "reason": "The triple `:knows` is only in `:g1`."
+        }
+      ]
+    },
+    {
+      "section": "SHACL-DS: a connection across graphs",
+      "schema": "<Connected> {\n  :knows ( GRAPH :famous { a [ :Person ] } OR @<Connected> ) + ;\n  :knows . *\n}\n",
+      "data": ":famous { :zach a :Person . }\n\n:good1 :knows :zach , :yara .\n:bad1  :knows :yara .\n\n:city {\n  :good2 :knows :yara .\n  :yara  :knows :zach .\n  :bad2  :knows :sarah .\n}\n",
+      "rows": [
+        {
+          "node": ":good1",
+          "graph": "DEFAULT",
+          "shape": "<Connected>",
+          "result": "pass",
+          "reason": "It knows `:zach`."
+        },
+        {
+          "node": ":bad1",
+          "graph": "DEFAULT",
+          "shape": "<Connected>",
+          "result": "fail",
+          "reason": "In this graph, `:yara` knows nobody."
+        },
+        {
+          "node": ":good2",
+          "graph": ":city",
+          "shape": "<Connected>",
+          "result": "pass",
+          "reason": "It reaches `:zach` through `:yara`."
+        },
+        {
+          "node": ":bad2",
+          "graph": ":city",
+          "shape": "<Connected>",
+          "result": "fail",
+          "reason": "`:sarah` knows nobody."
+        }
+      ]
+    },
+    {
+      "section": "SHACL-DS: a connection across graphs",
+      "schema": "<Connected> {\n  :knows ( GRAPH :famous { a [ :Person ] } OR @<Connected> ) + ;\n  :knows . *\n}\n",
+      "data": ":famous { :zach a :Person . }\n\n:good1 :knows :yara .\n:city {\n  :yara :knows :zach .\n  :bad1 :knows :sarah .\n}\n",
+      "rows": [
+        {
+          "node": ":good1",
+          "graph": "( DEFAULT UNION :city )",
+          "shape": "<Connected>",
+          "result": "pass"
+        },
+        {
+          "node": ":bad1",
+          "graph": "( DEFAULT UNION :city )",
+          "shape": "<Connected>",
+          "result": "fail"
+        }
+      ]
+    },
+    {
+      "section": "SHACL-DS: a connection across graphs",
+      "schema": "<Connected> {\n  :knows ( GRAPH :famous { a [ :Person ] } OR @<Connected> ) + ;\n  :knows . *\n}\n",
+      "data": ":famous { :zach a :Person . }\n:good1 :knows :good2 .\n:good2 :knows :good1 .\n",
+      "rows": [
+        {
+          "node": ":good1",
+          "graph": "DEFAULT",
+          "shape": "<Connected>",
+          "result": "pass"
+        }
+      ]
+    },
+    {
+      "section": "Data from many operators",
+      "schema": "<Station> {\n  a [ :Station ] ;\n  :country GRAPH :countries { a [ :Country ] }\n}\n",
+      "data": ":countries { :spain a :Country . }\n\n:operator1 { :good1 a :Station ; :country :spain . }\n:operator2 {\n  :bad1 a :Station ; :country :atlantis .\n  :atlantis a :Country .\n}\n",
+      "shapeMap": "GRAPH [ :operator~ ] {FOCUS a :Station}@<Station>",
+      "rows": [
+        {
+          "node": ":good1",
+          "graph": ":operator1",
+          "shape": "<Station>",
+          "result": "pass"
+        },
+        {
+          "node": ":bad1",
+          "graph": ":operator2",
+          "shape": "<Station>",
+          "result": "fail",
+          "reason": "`:atlantis` is not in the graph `:countries`."
+        }
+      ]
+    },
+    {
+      "section": "Nanopublications",
+      "schema": "<Nanopub> {\n  a [ :Nanopublication ] ;\n  :hasAssertion       GRAPH TERM { CONTAINS . + } ;\n  :hasProvenance      GRAPH TERM { CONTAINS . + } ;\n  :hasPublicationInfo GRAPH TERM @<Info>\n}\n<Info> EXTRA CONTAINS {\n  CONTAINS <<( . :created xsd:date )>>\n}\n",
+      "data": ":head1 {\n  :good1 a :Nanopublication ; :hasAssertion :a1 ; :hasProvenance :p1 ; :hasPublicationInfo :i1 .\n}\n:a1 { :aspirin :treats :headache . }\n:p1 { :a1 :derivedFrom :study7 . }\n:i1 { :good1 :created \"2026-12-30\"^^xsd:date ; :creator :ana . }\n\n:head2 {\n  :bad1 a :Nanopublication ; :hasAssertion :a2 ; :hasProvenance :p2 ; :hasPublicationInfo :i2 .\n}\n:a2 { :ibuprofen :treats :fever . }\n:i2 { :bad1 :created \"2026-12-30\"^^xsd:date . }\n",
+      "rows": [
+        {
+          "node": ":good1",
+          "graph": ":head1",
+          "shape": "<Nanopub>",
+          "result": "pass"
+        },
+        {
+          "node": ":bad1",
+          "graph": ":head2",
+          "shape": "<Nanopub>",
+          "result": "fail",
+          "reason": "The provenance graph `:p2` is empty."
+        }
+      ]
+    }
+  ],
+  "shexj": [
+    {
+      "section": "Changes to ShExJ",
+      "shexc": "GRAPH :payroll :salary xsd:integer",
+      "shexj": {
+        "type": "TripleConstraint",
+        "predicate": "http://a.example/salary",
+        "valueExpr": {
+          "type": "NodeConstraint",
+          "datatype": "http://www.w3.org/2001/XMLSchema#integer"
+        },
+        "graph": "http://a.example/payroll"
+      }
+    },
+    {
+      "section": "Changes to ShExJ",
+      "shexc": ":chromosome GRAPH TERM @<Chromosome>",
+      "shexj": {
+        "type": "TripleConstraint",
+        "predicate": "http://a.example/chromosome",
+        "valueExpr": {
+          "type": "ShapeGraph",
+          "graph": {
+            "type": "GraphTerm"
+          },
+          "shapeExpr": "http://a.example/Chromosome"
+        }
+      }
+    },
+    {
+      "section": "Changes to ShExJ",
+      "shexc": ":birthDate xsd:date IN IRI {2,}",
+      "shexj": {
+        "type": "TripleConstraint",
+        "predicate": "http://a.example/birthDate",
+        "valueExpr": {
+          "type": "NodeConstraint",
+          "datatype": "http://www.w3.org/2001/XMLSchema#date"
+        },
+        "graphs": [
+          {
+            "type": "GraphNameConstraint",
+            "shapeExpr": {
+              "type": "NodeConstraint",
+              "nodeKind": "iri"
+            },
+            "min": 2,
+            "max": -1
+          }
+        ]
+      }
+    },
+    {
+      "section": "Changes to ShExJ",
+      "shexc": "GRAPH ( CURRENT UNION :shared ) { CONTAINS TRIPLE + }",
+      "shexj": {
+        "type": "ShapeGraph",
+        "graph": {
+          "type": "GraphUnion",
+          "graphs": [
+            {
+              "type": "GraphCurrent"
+            },
+            "http://a.example/shared"
+          ]
+        },
+        "shapeExpr": {
+          "type": "Shape",
+          "expression": {
+            "type": "TripleConstraint",
+            "contents": true,
+            "valueExpr": {
+              "type": "TripleTermConstraint"
+            },
+            "min": 1,
+            "max": -1
+          }
+        }
+      }
+    }
+  ]
+}

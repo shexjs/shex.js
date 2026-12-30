@@ -226,9 +226,31 @@ class ShExCWriter {
       pieces.push(ttc.predicate === undefined ? "." : _ShExCWriter._encodePredicate(ttc.predicate), " ");
       component(ttc.object);
       pieces.push(")>>");
+    } else if ((shapeExpr as any).type === "ShapeGraph") { // doc/graphs-tterms.md
+      // GRAPH binds as tightly as NOT and takes an atom: anything looser,
+      // a NOT included, goes in parentheses (precedence 4 asks for them)
+      pieces.push("GRAPH ", _ShExCWriter._writeGraphExpr((shapeExpr as any).graph), " ");
+      [].push.apply(pieces, _ShExCWriter._writeShapeExpr((shapeExpr as any).shapeExpr, done, true, 4) as never[]);
     } else
       throw Error("expected Shape{,And,Or,Ref} or NodeConstraint in " + JSON.stringify(shapeExpr));
     return pieces;
+  }
+
+  // a graph expression (doc/graphs-tterms.md): a name, a fixed word, or a
+  // parenthesized combination
+  _writeGraphExpr (graph: any): string {
+    if (typeof graph === "string")
+      return this._encodeShapeName(graph, false);
+    const words: { [type: string]: string } = {
+      GraphDefault: "DEFAULT", GraphCurrent: "CURRENT", GraphTerm: "TERM",
+      GraphFragment: "FRAGMENT", GraphNamed: "NAMED", GraphAll: "ALL" };
+    if (graph.type in words)
+      return words[graph.type];
+    const operators: { [type: string]: string } = {
+      GraphUnion: " UNION ", GraphIntersection: " INTERSECT ", GraphDifference: " MINUS " };
+    if (!(graph.type in operators))
+      throw Error("unexpected graph expression: " + JSON.stringify(graph));
+    return "( " + graph.graphs.map((g: any) => this._writeGraphExpr(g)).join(operators[graph.type]) + " )";
   }
 
   // ### `_writeShape` writes the shape to the output stream
@@ -261,6 +283,8 @@ class ShExCWriter {
         });
         pieces.push(" ");
       }
+      if ((shape as any).extraContents)
+        pieces.push("EXTRA CONTAINS ");
       pieces.push("{\n");
 
       function _writeShapeActions (semActs: ShExJ.SemAct[] | undefined) {
@@ -326,21 +350,20 @@ class ShExCWriter {
         }
 
         if (expr.type === "TripleConstraint") {
+          // doc/graphs-tterms.md: GRAPH before the property says where the
+          // triple is, so it leads; CONTAINS stands where a property would
+          const graph = (expr as any).graph;
+          if (graph !== undefined)
+            pieces.push(indent, "GRAPH ", _ShExCWriter._writeGraphExpr(graph), " ");
+          if ((expr as any).asserted === false)
+            pieces.push("NONASSERTED ");
           if (expr.inverse)
             pieces.push("^");
           if ((expr as any).negated)
             pieces.push("!");
-          pieces.push(indent,
-                      _ShExCWriter._encodePredicate(expr.predicate),
+          pieces.push(graph !== undefined ? "" : indent,
+                      (expr as any).contents ? "CONTAINS" : _ShExCWriter._encodePredicate(expr.predicate),
                       " ");
-
-          const graph = (expr as any).graph; // datasets strawman (doc/datasets.md)
-          if (graph !== undefined)
-            pieces.push("GRAPH ",
-                        typeof graph === "string" ? _ShExCWriter._encodeShapeName(graph, false)
-                        : graph.type === "GraphTerm" ? "TERM"
-                        : "FRAGMENT",
-                        " ");
 
           if ("valueExpr" in expr)
             [].push.apply(pieces, _ShExCWriter._writeShapeExpr(expr.valueExpr!, done, true, 0) as never[]);
@@ -348,6 +371,23 @@ class ShExCWriter {
             pieces.push(". ");
 
           _writeCardinality(expr.min, expr.max);
+
+          // what each matched triple must also have: reifiers, graph names
+          ((expr as any).reifiers || []).forEach((reifier: any) => {
+            pieces.push(" {| ");
+            if (reifier.shapeExpr && reifier.shapeExpr.expression)
+              _writeExpression(reifier.shapeExpr.expression, indent + "  ", 0);
+            pieces.push(" |}");
+            _writeCardinality(reifier.min, reifier.max);
+          });
+          ((expr as any).graphs || []).forEach((inGraph: any) => {
+            pieces.push(" IN ");
+            if ("shapeExpr" in inGraph)
+              [].push.apply(pieces, _ShExCWriter._writeShapeExpr(inGraph.shapeExpr, done, true, 0) as never[]);
+            else
+              pieces.push(". ");
+            _writeCardinality(inGraph.min, inGraph.max);
+          });
           _ShExCWriter._annotations(pieces, expr.annotations, indent);
           _writeExpressionActions(expr.semActs);
         }

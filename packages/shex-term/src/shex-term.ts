@@ -35,7 +35,7 @@
 */
 
 import * as ShExJ from 'shexj';
-import {Term as RdfJsTerm} from '@rdfjs/types';
+import {Term as RdfJsTerm, Quad as RdfJsQuad} from '@rdfjs/types';
 const RelativizeIri = require("relativize-url").relativize;
 // import {relativize as RelativizeIri} from "relativize-url"; // someone should lecture the maintainer
 import {DataFactory} from 'rdf-data-factory';
@@ -181,6 +181,18 @@ function characterReplacer (character: string): string {
     }
   }
   return result;
+}
+
+/** A quad -- or, with no graph, an RDF 1.2 triple term (doc/triple-terms.md)
+ * -- from terms already in hand.  The validator makes these for the arcs it
+ * reads out of a combination of graphs and for the triples CONTAINS takes
+ * (doc/graphs-tterms.md). */
+export function rdfJsQuad (subject: RdfJsTerm, predicate: RdfJsTerm, object: RdfJsTerm, graph?: RdfJsTerm): RdfJsQuad {
+  return RdfJsFactory.quad(subject as any, predicate as any, object as any, graph as any) as RdfJsQuad;
+}
+
+export function rdfJsNamedNode (iri: string): RdfJsTerm {
+  return RdfJsFactory.namedNode(iri);
 }
 
 export function ld2RdfJsTerm (ld: objectValue): RdfJsTerm {

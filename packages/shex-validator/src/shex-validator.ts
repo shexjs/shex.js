@@ -63,6 +63,12 @@ import {
 import {getNumericDatatype, testFacets, testKnownTypes} from "./shex-xsd";
 import {TripleExprFeasibility, TcCounts} from "./feasibility";
 import {NearestAcceptedBag, Repair, RepairArc} from "./repairs";
+import {
+  arcIn, arcTag, assignCompanions, CONTAINS, DatasetIndex, DefaultGraph, evalGraphExpr, GraphExpr,
+  GraphValue, graphValueToExpr, groupTriples, inGraph, isGraphError, nameKey, RDF_REIFIES, tagArc,
+  TripleGroup, tripleTermOf,
+} from "./graphs";
+export {GraphExpr, GraphValue} from "./graphs";
 import * as RdfJs from "@rdfjs/types/data-model";
 import {Literal as RdfJsLiteral} from "@rdfjs/types/data-model";
 import {ShExVisitor, ShExIndexVisitor} from "@shexjs/visitor";
@@ -91,14 +97,27 @@ const minOf = (tc: TripleConstraint) => tc.min === undefined ? 1 : tc.min || 1;
 
 const EvalThreadedNErr = require("@shexjs/eval-threaded-nerr").RegexpModule;
 
-/** which graph(s) of the dataset a validation is looking at
- * (doc/datasets.md): null is the union -- every graph, the graph-blind
- * behavior schemas without GRAPH have always had. */
-export type GraphView = { termType: string, value: string } | null;
+/** the property a constraint matches arcs by: CONTAINS has none, and
+ * takes the graph's triples through a pseudo-property instead
+ * (doc/graphs-tterms.md) */
+const predicateOf = (tc: TripleConstraint): string => (tc as any).contents ? CONTAINS : tc.predicate;
+
+/** which graph each of a shape's triple constraints speaks of, for one
+ * focus node in one current graph: null where the constraint's GRAPH has
+ * no value for this node (TERM on a literal), so it matches nothing */
+interface ConstraintGraphs {
+  /** no constraint of the shape says anything about graphs, reifiers or
+   * assertion: every arc is an ordinary arc of the current graph */
+  plain: boolean;
+  of (tc: TripleConstraint): GraphValue | null;
+}
 
 interface ValidatorOptions {
-  /** the view the shape map's own pairs validate in (default: the union) */
-  startGraph?: GraphView;
+  /** The graph a shape map's pairs start in when they don't say (a ShExJ
+   * graph expression; doc/graphs-tterms.md).  The default graph unless
+   * given: `{type: "GraphAll"}` is the merged dataset graph-blind tools
+   * validate. */
+  startGraph?: GraphExpr;
   regexModule?: ValidatorRegexModule; // a module (e.g. eval-threaded-nerr's RegexpModule); the validator calls .compile() on it
   coverage?: {
     exhaustive: string;
@@ -363,23 +382,30 @@ export class ShapeExprValidationContext {
       // extension: every triple in it must be consumed, as any left over would be
       // unmatched in the extending shape's closed neighborhood.
       public partitionClosed: boolean = false,
-      // Which graph(s) this branch of the validation is looking at
-      // (doc/datasets.md): null is the union; a GRAPH-modified triple
-      // constraint narrows it for the value's subtree.
-      public graphView: GraphView = null) {
+      // The current graph (doc/graphs-tterms.md): the graph this branch
+      // of the validation is looking at.  GRAPH changes it for everything
+      // on its right; a reference keeps it.
+      public graph: GraphValue = DefaultGraph) {
+  }
+
+  /** the same node, looked at in another graph: GRAPH before a shape.  The
+   * partition an EXTENDS allocated is triples of the graph it was read
+   * in, so it doesn't follow. */
+  public inGraph(graph: GraphValue): ShapeExprValidationContext {
+    return new ShapeExprValidationContext(this, this.label, this.depth + 1, this.tracker, this.seen, this.matchTarget, null, false, graph);
   }
 
   public checkShapeLabel(label: LabelOrStart): ShapeExprValidationContext {
-    return new ShapeExprValidationContext(this, label, this.depth + 1, this.tracker, this.seen, this.matchTarget, this.subGraph, this.partitionClosed, this.graphView);
+    return new ShapeExprValidationContext(this, label, this.depth + 1, this.tracker, this.seen, this.matchTarget, this.subGraph, this.partitionClosed, this.graph);
   }
 
-  public followTripleConstraint(graphView: GraphView = this.graphView): ShapeExprValidationContext {
+  public followTripleConstraint(graph: GraphValue = this.graph): ShapeExprValidationContext {
     // A triple constraint's value is a different focus node validated against
     // its own shape: the matchTarget (which tracks whether the PARENT node was
     // validated through the abstract ancestor it is standing in for) is not
     // about this node, so it must not gate a value's ShapeOr (see the ShapeOr
     // case in resumeShapeExpr).  Clear it, as subGraph is cleared.
-    return new ShapeExprValidationContext(this, this.label, this.depth + 1, this.tracker, this.seen, null, null, false, graphView);
+    return new ShapeExprValidationContext(this, this.label, this.depth + 1, this.tracker, this.seen, null, null, false, graph);
   }
 
   /**
@@ -392,19 +418,19 @@ export class ShapeExprValidationContext {
    * first's in-progress mark and calls it recursion, which is a different
    * answer.  Siblings are different paths, so each takes its own copy.
    */
-  public forkTripleConstraint(graphView: GraphView = this.graphView): ShapeExprValidationContext {
+  public forkTripleConstraint(graph: GraphValue = this.graph): ShapeExprValidationContext {
     // See followTripleConstraint: the matchTarget belongs to the parent node,
     // not to this value, so it is cleared here too.
     return new ShapeExprValidationContext(this, this.label, this.depth + 1, this.tracker,
-                                          Object.assign({}, this.seen), null, null, false, graphView);
+                                          Object.assign({}, this.seen), null, null, false, graph);
   }
 
   public checkExtendsPartition(subGraph: NeighborhoodDb, partitionClosed: boolean): ShapeExprValidationContext {
-    return new ShapeExprValidationContext(this, this.label, this.depth + 1, this.tracker, this.seen, this.matchTarget, subGraph, partitionClosed, this.graphView);
+    return new ShapeExprValidationContext(this, this.label, this.depth + 1, this.tracker, this.seen, this.matchTarget, subGraph, partitionClosed, this.graph);
   }
 
   public checkExtendingClass(label: LabelOrStart, matchTarget: MatchTarget | null): ShapeExprValidationContext {
-    return new ShapeExprValidationContext(this, label, this.depth + 1, this.tracker, this.seen, matchTarget, this.subGraph, this.partitionClosed, this.graphView);
+    return new ShapeExprValidationContext(this, label, this.depth + 1, this.tracker, this.seen, matchTarget, this.subGraph, this.partitionClosed, this.graph);
   }
 }
 
@@ -743,12 +769,16 @@ export class ShExValidator {
   /** the same, as a validation that can stop for data: see Resumable */
   * resumeShapeMap (shapeMap: ShapeMap, tracker: QueryTracker = new EmptyTracker(),
                     seen: SeenIndex = {}): Resumable<ShExJsResultMap> {
-    const entry = (pair: ShapeMap[number], res: shapeExprTest) => ({
+    // doc/graphs-tterms.md: a pair may say which graph it starts in, and
+    // the result says it back -- "you know who is responsible for an error"
+    const entry = (pair: ShapeMap[number], res: shapeExprTest) => Object.assign({
       node: pair.node,
       shape: pair.shape,
+    }, (pair as any).graph === undefined ? {} : {graph: (pair as any).graph}, {
       status: ("errors" in res ? "nonconformant" : "conformant") as "nonconformant" | "conformant",
       appinfo: res,
     });
+    shapeMap = this.expandGraphs(shapeMap);
 
     // The pairs of a shape map are as independent of each other as the
     // triples of a repeated constraint are, and over a db that fetches they
@@ -761,17 +791,78 @@ export class ShExValidator {
     if (this.canFork() && shapeMap.length > 1) {
       const subs = (yield {fork: shapeMap.map(pair =>
         this.resumeNodeShapePair(ShExTerm.ld2RdfJsTerm(pair.node), pair.shape,
-                                 tracker, Object.assign({}, seen)))}) as shapeExprTest[];
+                                 tracker, Object.assign({}, seen), (pair as any).graph))}) as shapeExprTest[];
       return shapeMap.map((pair, i) => entry(pair, subs[i]));
     }
 
     const acc: ShExJsResultMap = [];
     for (const pair of shapeMap) {
       const res = yield* this.resumeNodeShapePair(
-        ShExTerm.ld2RdfJsTerm(pair.node), pair.shape, tracker, seen);
+        ShExTerm.ld2RdfJsTerm(pair.node), pair.shape, tracker, seen, (pair as any).graph);
       acc.push(entry(pair, res));
     }
     return acc;
+  }
+
+  /** what only the whole dataset can answer (see DatasetIndex) */
+  private datasetIndex: DatasetIndex | null = null;
+  protected dataset (): DatasetIndex {
+    if (this.datasetIndex === null)
+      this.datasetIndex = new DatasetIndex(this.db.getQuads() as Quad[]);
+    return this.datasetIndex;
+  }
+
+  /**
+   * The pairs a shape map with graphs stands for (doc/graphs-tterms.md).
+   *
+   * `GRAPH [ … ]` validates each graph alone, so a pair with a graph set
+   * becomes one pair per graph the set selects from the dataset -- the
+   * named graphs its values match (IRIs, stems, `.` and exclusions), and
+   * the default graph if it says DEFAULT.  And a triple pattern beside a
+   * graph is asked *of that graph*: `GRAPH [ . ] {FOCUS a :Station}@<S>`
+   * is each graph's own stations, not every station in every graph.
+   */
+  expandGraphs (shapeMap: ShapeMap): ShapeMap {
+    if (!shapeMap.some(pair => (pair as any).graph !== undefined))
+      return shapeMap;
+    const selects = (name: string, value: any): boolean =>
+      typeof value === "string" ? value === name
+      : (value.stem === undefined || value.stem.type === "Wildcard" || name.startsWith(value.stem))
+        && !(value.exclusions || []).some((x: any) => selects(name, x));
+    return shapeMap.flatMap(pair => {
+      const graph = (pair as any).graph;
+      if (graph === undefined)
+        return [pair];
+      const graphs: GraphExpr[] = typeof graph !== "object" || graph.type !== "GraphSet" ? [graph]
+        : (graph.default ? [{type: "GraphDefault"} as GraphExpr] : []).concat(
+            this.dataset().graphNames
+              .filter(name => name.termType === "BlankNode"
+                      ? graph.values.some((v: any) => typeof v === "object" && v.stem && v.stem.type === "Wildcard" && !v.exclusions)
+                      : graph.values.some((v: any) => selects(name.value, v)))
+              .map(name => name.termType === "BlankNode" ? "_:" + name.value : name.value));
+      return graphs.flatMap(g => {
+        const node: any = pair.node;
+        if (node === null || typeof node !== "object" || node.type !== "TriplePattern")
+          return [Object.assign({}, pair, {graph: g})];
+        // {FOCUS p o} or {s p FOCUS}, over the triples of this graph
+        const value = evalGraphExpr(g, DefaultGraph, ShExTerm.rdfJsNamedNode(""));
+        if (isGraphError(value))
+          return [];
+        const isFocus = (x: any) => x !== null && typeof x === "object" && x.term === "FOCUS";
+        const same = (pattern: any, term: RdfJsTerm) => pattern === null || pattern === undefined || isFocus(pattern)
+              || ShExTerm.rdfJsTerm2Turtle(ShExTerm.ld2RdfJsTerm(pattern)) === ShExTerm.rdfJsTerm2Turtle(term);
+        const found = new Map<string, any>();
+        for (const group of this.dataset().contents(value)) {
+          const q = group.quads[0];
+          if (same(node.subject, q.subject) && same(node.object, q.object)
+              && (typeof node.predicate !== "string" || node.predicate === q.predicate.value)) {
+            const focus = isFocus(node.subject) ? q.subject : q.object;
+            found.set(ShExTerm.rdfJsTerm2Turtle(focus), rdfJsTerm2Ld(focus));
+          }
+        }
+        return [...found.values()].map(focus => Object.assign({}, pair, {node: focus, graph: g}));
+      });
+    });
   }
 
   /**
@@ -802,7 +893,7 @@ export class ShExValidator {
     this.asyncStats = stats;
 
     const keyOf = (r: NeighborhoodRequest) =>
-      r.point.termType + " " + r.point.value + " @ "
+      r.point.termType + " " + (r.point.termType === "Quad" ? ShExTerm.rdfJsTerm2Turtle(r.point) : r.point.value) + " @ "
         + (typeof r.shapeLabel === "string" ? r.shapeLabel : "START");
 
     const demand = (r: NeighborhoodRequest): Neighborhood | Promise<Neighborhood> => {
@@ -868,8 +959,15 @@ export class ShExValidator {
     return driveSync(this.resumeNodeShapePair(focus, labelOrStart, tracker, seen), this.db);
   }
 
-  * resumeNodeShapePair (focus: RdfJsTerm, labelOrStart: LabelOrStart, tracker: QueryTracker = new EmptyTracker(), seen: SeenIndex = {}): Resumable<shapeExprTest> {
-    const ctx = new ShapeExprValidationContext(null, labelOrStart, 0, tracker, seen, null, null, false, this.options.startGraph || null)
+  * resumeNodeShapePair (focus: RdfJsTerm, labelOrStart: LabelOrStart, tracker: QueryTracker = new EmptyTracker(), seen: SeenIndex = {},
+                         graph?: GraphExpr): Resumable<shapeExprTest> {
+    // doc/graphs-tterms.md: the validation starts in the default graph, or
+    // in the graph the shape map (or, for all its pairs, startGraph) names
+    const startExpr = graph !== undefined ? graph : this.options.startGraph;
+    const start = startExpr === undefined ? DefaultGraph : evalGraphExpr(startExpr, DefaultGraph, focus);
+    if (isGraphError(start))
+      return {type: "Failure", node: rdfJsTerm2Ld(focus), shape: labelOrStart, errors: [start]} as any as Failure;
+    const ctx = new ShapeExprValidationContext(null, labelOrStart, 0, tracker, seen, null, null, false, start)
     const startActs = this.semActHandler.semActsFor(this.schema, this.schema.startActs);
     if (startActs !== undefined && startActs.length > 0) {
       const startActionStorage = {}; // !!! need test to see this write to results structure.
@@ -917,8 +1015,10 @@ export class ShExValidator {
       return yield* this.resumeShapeExpr(focus, this.schema.start, ctx);
     }
 
+    // a typing is (node, graph, shape): one node may have a shape in one
+    // graph and not in another (doc/graphs-tterms.md)
     const seenKey = ShExTerm.rdfJsTerm2Turtle(focus) + "@" + ctx.label
-          + (ctx.graphView ? "@@" + ctx.graphView.termType + ":" + ctx.graphView.value : "");
+          + (ctx.graph === DefaultGraph ? "" : "@@" + ctx.graph.key);
     if (!ctx.subGraph) { // Don't cache base shape validations as they aren't testing the full neighborhood.
       if (seenKey in ctx.seen)
         {
@@ -1202,6 +1302,13 @@ export class ShExValidator {
           ? {type: "ShapeAndFailure", errors: andErrors} as ShapeAndFailure
           : {type: "ShapeAndResults", solutions: andPasses} as ShapeAndResults;
 
+      case "ShapeGraph" as any: { // doc/graphs-tterms.md: satisfies(n, se, graph(e, G, n))
+        const sg = shapeExpr as any;
+        const graph = evalGraphExpr(sg.graph, ctx.graph, focus);
+        if (isGraphError(graph)) // the node names no graph: no match, not a failed validation
+          return {type: "Failure", node: rdfJsTerm2Ld(focus), shape: ctx.label, errors: [graph]} as any as Failure;
+        return yield* this.resumeShapeExpr(focus, sg.shapeExpr, ctx.inGraph(graph));
+      }
       case "TripleTermConstraint" as any: { // doc/triple-terms.md
         const ttc = shapeExpr as any;
         if (focus.termType !== "Quad")
@@ -1213,7 +1320,7 @@ export class ShExValidator {
         if (ttc.predicate !== undefined && tt.predicate.value !== ttc.predicate)
           ttErrors.push({type: "TripleTermPredicateMismatch", expected: ttc.predicate, actual: tt.predicate.value});
         // components are ordinary checks of the component *term* against
-        // asserted data, under the ambient graph view (doc/datasets.md)
+        // asserted data, in the current graph (doc/graphs-tterms.md)
         for (const [member, expr] of [["subject", ttc.subject], ["object", ttc.object]] as [string, any][]) {
           if (expr === undefined)
             continue;
@@ -1285,14 +1392,14 @@ export class ShExValidator {
     const { extendsTCs, tc2exts, localTCs } = this.TripleConstraintsVisitor(this.index.labelToTcs).getAllTripleConstraints(shape);
     const tripleConstraints = extendsTCs.concat(localTCs);
 
-    // datasets strawman (doc/datasets.md): under a graph view, the shape's
-    // neighborhood -- what CLOSED closes over, what EXTRA excuses -- is the
-    // view's arcs, plus the graphs its own GRAPH <g> constraints reach into
-    const fromDB = applyGraphView(wholeDB, tripleConstraints, ctx);
-    const neighborhood = fromDB.outgoing.concat(fromDB.incoming);
+    // doc/graphs-tterms.md: the node's arcs in the current graph, and in
+    // each graph a constraint of the shape names.  A partition's arcs were
+    // read (and marked with their graphs) by the shape that allocated it.
+    const graphs = this.constraintGraphs(tripleConstraints, focus, ctx);
+    const fromDB = ctx.subGraph ? wholeDB : this.arcsOf(wholeDB, focus, tripleConstraints, graphs, ctx);
 
     // neighborhood already integrates subGraph so don't pass to _errorsMatchingShapeExpr
-    const {t2tcs, t2tcErrors, tc2TResults} = yield* this.matchByPredicate(tripleConstraints, fromDB, ctx);
+    const {t2tcs, t2tcErrors, tc2TResults} = yield* this.matchByPredicate(tripleConstraints, fromDB, ctx, graphs);
     // The bag the node has, counted before the feasibility layer prunes
     // candidates out of t2tcs -- it is what the node holds, not what is left
     // of the search.  One count per triple, against the first constraint
@@ -1324,7 +1431,10 @@ export class ShExValidator {
         homeless.push(triple);
       return null;
     }, null);
-    const {missErrors, matchedExtras} = this.whatsMissing(t2tcs, t2tcErrors, shape.extra || [])
+    // EXTRA CONTAINS permits the graph's other triples as EXTRA :p permits a
+    // property's other values
+    const {missErrors, matchedExtras} = this.whatsMissing(
+      t2tcs, t2tcErrors, (shape as any).extraContents ? (shape.extra || []).concat([CONTAINS]) : shape.extra || [])
 
     // Feasibility layer: refute assignments to the *local* triple expression that cannot
     // appear in any accepted bag, before and during partition enumeration.
@@ -1559,8 +1669,8 @@ export class ShExValidator {
               // has nowhere to go" does.
               const missing = feasibility.unattainableMandatory(asAbsent);
               missing.forEach(mtc => {
-                if (!errors.some(e => (e as any).type === "MissingProperty" && (e as any).property === mtc.predicate))
-                  errors.push({type: "MissingProperty", property: mtc.predicate} as any as error);
+                if (!errors.some(e => (e as any).type === "MissingProperty" && (e as any).property === predicateOf(mtc)))
+                  errors.push({type: "MissingProperty", property: predicateOf(mtc)} as any as error);
               });
               // But it explains this triple only if supplying it would give the
               // triple somewhere to go.  Asked of the node as it stands (hi0,
@@ -1647,7 +1757,7 @@ export class ShExValidator {
   protected arcsThatWouldSeat(feasibility: TripleExprFeasibility, granted: TcCounts,
                               seats: TripleConstraint[]): FeasibilityRepair[] {
     const arcOf = (tc: TripleConstraint) => Object.assign(
-      {property: tc.predicate},
+      {property: predicateOf(tc)},
       tc.valueExpr === undefined ? {} : {valueExpr: tc.valueExpr});
 
     // One arc at a time, over every constraint the triple could have gone
@@ -1811,12 +1921,158 @@ export class ShExValidator {
   }
 
   /**
+   * Which graph each constraint of a shape speaks of (doc/graphs-tterms.md):
+   * the current graph, unless GRAPH stands before its property -- then
+   * graph(e, G, n) for this focus node, or nothing where the node names no
+   * graph ("the triple constraint does not match").
+   */
+  protected constraintGraphs (tripleConstraints: TripleConstraint[], focus: RdfJsTerm | null, ctx: ShapeExprValidationContext): ConstraintGraphs {
+    const plainTC = (tc: any) => tc.graph === undefined && tc.contents === undefined && tc.asserted !== false
+          && tc.reifiers === undefined && tc.graphs === undefined;
+    // a partition's arcs may carry the marks of the shape that allocated it
+    const plain = !ctx.subGraph && tripleConstraints.every(plainTC);
+    if (plain || focus === null)
+      return {plain, of: () => ctx.graph};
+    const evaluated = new Map<TripleConstraint, GraphValue | null>();
+    return {plain, of: (tc: TripleConstraint) => {
+      if ((tc as any).graph === undefined)
+        return ctx.graph;
+      let value = evaluated.get(tc);
+      if (value === undefined) {
+        const graph = evalGraphExpr((tc as any).graph, ctx.graph, focus);
+        evaluated.set(tc, value = isGraphError(graph) ? null : graph);
+      }
+      return value;
+    }};
+  }
+
+  /**
+   * The arcs a shape sees (doc/graphs-tterms.md, "Shapes"): every triple of
+   * the node in the current graph -- these are what CLOSED closes over --
+   * and, for each other graph a constraint names, the node's triples there
+   * that a constraint of that graph *mentions* (has the property of, in
+   * its direction).  The rest of what other graphs say about the node is
+   * not this shape's business.  Beside them, the graph's own triples for
+   * CONTAINS and the triples it mentions without holding for NONASSERTED.
+   *
+   * A triple that is in two graphs counts once in their union, and twice
+   * -- once per graph -- when the shape speaks of the two separately.
+   */
+  protected arcsOf (whole: Neighborhood, focus: RdfJsTerm, tripleConstraints: TripleConstraint[],
+                    graphs: ConstraintGraphs, ctx: ShapeExprValidationContext): Neighborhood {
+    const current = ctx.graph;
+    if (graphs.plain && (current.kind === "default" || current.kind === "named")) {
+      // the common case, and all of it for data with no named graphs
+      const name = current.kind === "default" ? "" : current.key;
+      const here = (q: Quad) => nameKey(q.graph) === name;
+      return {outgoing: whole.outgoing.filter(here), incoming: whole.incoming.filter(here)};
+    }
+
+    interface Mentions { graph: GraphValue, out: Set<string>, in: Set<string>, contents: boolean, nonAsserted: {out: Set<string>, in: Set<string>} }
+    const mentions = new Map<string, Mentions>();
+    for (const tc of tripleConstraints) {
+      const graph = graphs.of(tc);
+      if (graph === null)
+        continue;
+      let m = mentions.get(graph.key);
+      if (m === undefined)
+        mentions.set(graph.key, m = {graph, out: new Set(), in: new Set(), contents: false,
+                                     nonAsserted: {out: new Set(), in: new Set()}});
+      if ((tc as any).contents)
+        m.contents = true;
+      else
+        ((tc as any).asserted === false ? m.nonAsserted : m)[tc.inverse ? "in" : "out"].add(tc.predicate);
+    }
+
+    const ret: Neighborhood = {outgoing: [], incoming: []};
+    const read = (groups: Map<string, TripleGroup>, graph: GraphValue, properties: Set<string> | null, into: Quad[]) => {
+      for (const group of groups.values())
+        if ((properties === null || properties.has(group.quads[0].predicate.value)) && inGraph(graph, group.names))
+          into.push(arcIn(group, graph));
+    };
+    const outgoing = groupTriples(whole.outgoing), incoming = groupTriples(whole.incoming);
+    read(outgoing, current, null, ret.outgoing);
+    read(incoming, current, null, ret.incoming);
+    for (const m of mentions.values()) {
+      if (m.graph.key !== current.key) {
+        read(outgoing, m.graph, m.out, ret.outgoing);
+        read(incoming, m.graph, m.in, ret.incoming);
+      }
+      if (m.contents)
+        // "read CONTAINS as a property of the graph": its values are the
+        // graph's triples, as triple terms
+        for (const group of this.dataset().contents(m.graph))
+          ret.outgoing.push(tagArc(
+            ShExTerm.rdfJsQuad(focus, ShExTerm.rdfJsNamedNode(CONTAINS), tripleTermOf(group.quads[0])),
+            {key: m.graph.key, kind: "content", graphNames: []}));
+      if (m.nonAsserted.out.size > 0)
+        this.dataset().nonAsserted(focus, false, m.graph)
+          .filter(arc => m.nonAsserted.out.has(arc.predicate.value)).forEach(arc => ret.outgoing.push(arc));
+      if (m.nonAsserted.in.size > 0)
+        this.dataset().nonAsserted(focus, true, m.graph)
+          .filter(arc => m.nonAsserted.in.has(arc.predicate.value)).forEach(arc => ret.incoming.push(arc));
+    }
+    return ret;
+  }
+
+  /**
+   * What a matched triple must also have (doc/graphs-tterms.md, "IN"): the
+   * reifiers its `{| … |}` blocks describe and the named graphs its IN
+   * constraints describe.  One rule for both -- see assignCompanions.
+   *
+   * @param ctx already in the constraint's graph
+   * @returns the reason the triple doesn't match the constraint, or null
+   */
+  protected * checkCompanions (triple: Quad, constraint: TripleConstraint, ctx: ShapeExprValidationContext): Resumable<object | null> {
+    const tc = constraint as any;
+    const _ShExValidator = this;
+    function * unassignable (companions: RdfJsTerm[], slots: any[]): Resumable<any[] | null> {
+      const fits: boolean[][] = [];
+      const errors: any[] = [];
+      for (const companion of companions) {
+        const row: boolean[] = [];
+        for (const slot of slots) {
+          const sub = slot.shapeExpr === undefined ? null
+                : yield* _ShExValidator.resumeShapeExpr(companion, slot.shapeExpr, ctx.followTripleConstraint());
+          row.push(sub === null || !("errors" in sub));
+          if (sub !== null && "errors" in sub)
+            errors.push(sub);
+        }
+        fits.push(row);
+      }
+      return assignCompanions(fits, slots) === null ? errors : null;
+    }
+
+    if (tc.graphs !== undefined) {
+      // the named graphs of the dataset that hold the triple
+      const tag = arcTag(triple);
+      const names = tag !== undefined ? tag.graphNames
+            : triple.graph.termType === "DefaultGraph" ? [] : [triple.graph];
+      const errors = yield* unassignable(names, tc.graphs);
+      if (errors !== null)
+        return {type: "GraphNameConstraintViolation", graphs: names.map(rdfJsTerm2Ld), constraints: tc.graphs, errors};
+    }
+    if (tc.reifiers !== undefined) {
+      // the reifiers of the triple in the current graph: what is said of
+      // its triple term there, one rdf:reifies away
+      const about: Neighborhood = yield {point: tripleTermOf(triple), shapeLabel: ctx.label, shape: {type: "Shape"} as Shape};
+      const reifiers = [...groupTriples(about.incoming.filter(q => q.predicate.value === RDF_REIFIES)).values()]
+            .filter(group => inGraph(ctx.graph, group.names)).map(group => group.quads[0].subject);
+      const errors = yield* unassignable(reifiers, tc.reifiers);
+      if (errors !== null)
+        return {type: "ReifierConstraintViolation", reifiers: reifiers.map(rdfJsTerm2Ld), constraints: tc.reifiers, errors};
+    }
+    return null;
+  }
+
+  /**
    * For each TripleConstraint TC, for each triple T | T.p === TC.p, get the result of testing the value constraint.
    * @param constraintList - list of TripleConstraint
    * @param neighborhood - list of Quad
    * @param ctx - evaluation context
    */
-  protected * matchByPredicate(constraintList: TripleConstraint[], neighborhood: Neighborhood, ctx: ShapeExprValidationContext): Resumable<ByPredicateResult> {
+  protected * matchByPredicate(constraintList: TripleConstraint[], neighborhood: Neighborhood, ctx: ShapeExprValidationContext,
+                               graphs: ConstraintGraphs = this.constraintGraphs(constraintList, null, ctx)): Resumable<ByPredicateResult> {
     const _ShExValidator = this;
     const outgoing = indexNeighborhood(neighborhood.outgoing);
     const incoming = indexNeighborhood(neighborhood.incoming);
@@ -1836,19 +2092,26 @@ export class ShExValidator {
       const index = constraint.inverse ? incoming : outgoing;
 
       // get triples matching predicate
-      const matchPredicate = index.byPredicate.get(constraint.predicate) ||
+      const matchPredicate = index.byPredicate.get(predicateOf(constraint)) ||
             []; // empty list when no triple matches that constraint
 
-      // datasets strawman: a GRAPH <g> constraint speaks of g's arcs; the
-      // rest (GRAPH TERM/FRAGMENT included) match in the ambient view
-      const arcView: GraphView = typeof (constraint as any).graph === "string"
-            ? { termType: "NamedNode", value: (constraint as any).graph }
-            : ctx.graphView;
-      const inView = arcView === null ? matchPredicate
-            : matchPredicate.filter(q => sameGraphTerm(q.graph, arcView));
+      // doc/graphs-tterms.md: a constraint matches only the arcs of its
+      // graph, and only its kind of arc -- a graph's triples for CONTAINS,
+      // mentioned-but-not-held triples for NONASSERTED.  An arc with no tag
+      // is an ordinary arc of the current graph.
+      const graph = graphs.of(constraint);
+      const kind = (constraint as any).contents ? "content"
+            : (constraint as any).asserted === false ? "nonasserted" : undefined;
+      const inGraph = graph === null ? []
+            : graphs.plain ? matchPredicate
+            : matchPredicate.filter(q => {
+              const tag = arcTag(q);
+              return (tag === undefined ? ctx.graph.key : tag.key) === graph.key
+                && (tag === undefined ? undefined : tag.kind) === kind;
+            });
 
       // strip to triples matching value constraints (apart from @<someShape>)
-      const matchConstraints = yield* _ShExValidator.triplesMatchingShapeExpr(inView, constraint, ctx);
+      const matchConstraints = yield* _ShExValidator.triplesMatchingShapeExpr(inGraph, constraint, ctx, graph || ctx.graph);
 
       matchConstraints.hits.forEach(function (evidence) {
         ret.t2tcs.add(evidence.triple, constraint);
@@ -1990,6 +2253,16 @@ export class ShExValidator {
           : emptyShapeExpr();
       return [{ type: "Ref", ref: decl.id }];
     }
+    // doc/graphs-tterms.md: "A shape with GRAPH before it cannot be a
+    // base": the base and the extension share one node's arcs, and GRAPH
+    // would hand the base another graph's
+    const graphless = visitor as any;
+    graphless.visitShapeGraph = function (_shapeExpr: any, _min: number, _max: number) {
+      throw Error("a shape with GRAPH before it cannot be extended (EXTENDS shares the arcs of one graph)");
+    };
+    graphless.visitTripleTermConstraint = function (_shapeExpr: any, _min: number, _max: number) {
+      return emptyShapeExpr();
+    };
     visitor.visitShapeOr = function (shapeExpr: ShapeOr, _min: number, max: number) {
       return shapeExpr.shapeExprs.reduce(
         (acc, disjunct) => acc.concat(this.visitShapeExpr(disjunct, 0, max))
@@ -2131,10 +2404,14 @@ export class ShExValidator {
     return {getAllTripleConstraints};
   }
 
-  * triplesMatchingShapeExpr(triples: Quad[], constraint: TripleConstraint, ctx: ShapeExprValidationContext): Resumable<TriplesMatching> {
+  * triplesMatchingShapeExpr(triples: Quad[], constraint: TripleConstraint, ctx: ShapeExprValidationContext,
+                             graph: GraphValue = ctx.graph): Resumable<TriplesMatching> {
     const _ShExValidator = this;
     const misses: TriplesMatchingMiss[] = [];
     const hits: TriplesMatchingHit[] = [];
+    // doc/graphs-tterms.md: the value, the reifiers and IN are checked with
+    // the constraint's graph as the current graph
+    const companions = (constraint as any).reifiers !== undefined || (constraint as any).graphs !== undefined;
 
     // Every triple here is checked against the same value expression, and
     // nothing one of them does is visible to another -- *unless* a semantic
@@ -2145,11 +2422,11 @@ export class ShExValidator {
     // the only place a validation reaches sideways rather than downwards,
     // so it is the only place worth forking.
     if (this.canFork() && triples.length > 1 && constraint.valueExpr !== undefined
-        && (constraint as any).graph === undefined // datasets: graph switches take the sequential path
+        && !companions // each triple's reifiers and graphs are looked at in turn
         && !(typeof constraint.valueExpr === "object" && constraint.valueExpr.type === "NodeConstraint")) {
       const subs = (yield {fork: triples.map(triple =>
         this.resumeShapeExpr(constraint.inverse ? triple.subject : triple.object,
-                             constraint.valueExpr!, ctx.forkTripleConstraint()))}) as shapeExprTest[];
+                             constraint.valueExpr!, ctx.forkTripleConstraint(graph)))}) as shapeExprTest[];
       subs.forEach((sub, i) => {
         if ((sub as NestedFailure).errors === undefined)
           hits.push(new TriplesMatchingHit(triples[i], sub));
@@ -2162,17 +2439,18 @@ export class ShExValidator {
     for (const triple of triples) {
       const value = constraint.inverse ? triple.subject : triple.object;
       const oldBindings = JSON.parse(JSON.stringify(_ShExValidator.semActHandler.results));
-      if (constraint.valueExpr === undefined)
+      // what this triple must also have: reifiers, graphs that hold it
+      const unaccompanied = companions
+            ? yield* _ShExValidator.checkCompanions(triple, constraint, ctx.followTripleConstraint(graph))
+            : null;
+      if (unaccompanied !== null)
+        misses.push(new TriplesMatchingMiss(triple, {
+          type: "Failure", node: rdfJsTerm2Ld(value), shape: ctx.label, errors: [unaccompanied],
+        } as any));
+      else if (constraint.valueExpr === undefined)
         hits.push(new TriplesMatchingNoValueConstraint(triple));
       else {
-        const gv = childGraphView(constraint, value, ctx);
-        if ("error" in gv) {
-          misses.push(new TriplesMatchingMiss(triple, {
-            type: "Failure", node: rdfJsTerm2Ld(value), shape: "GRAPH", errors: [gv.error],
-          } as any));
-          continue;
-        }
-        ctx = ctx.followTripleConstraint(gv.view);
+        ctx = ctx.followTripleConstraint(graph);
         // A NodeConstraint is a leaf: it looks at the value and nothing else,
         // so it can never reach a fetch and needs no generator -- unless it
         // carries a semantic action, which might have to be waited for.  This is the
@@ -2536,44 +2814,6 @@ function CrossProduct<KEY, LISTELT, EMPTY_VALUE>(sets: MapArray<KEY, LISTELT>, e
  *     misses: list to receive value constraint failures.
  *   }
  */
-/** the same graph name: termType and value agree (a DefaultGraph's value is "") */
-function sameGraphTerm (a: { termType: string, value: string } | undefined, b: NonNullable<GraphView>): boolean {
-  return a !== undefined && a.termType === b.termType && a.value === b.value;
-}
-
-/** the view a GRAPH-modified constraint's *value* validates in
- * (doc/datasets.md): GRAPH <g> pins it, GRAPH TERM follows the value term's
- * graph, GRAPH FRAGMENT follows the value's document (its fragment
- * stripped); an unmodified constraint inherits the ambient view. */
-function childGraphView (constraint: TripleConstraint, value: RdfJsTerm, ctx: ShapeExprValidationContext):
-{ view: GraphView } | { error: object } {
-  const graph = (constraint as any).graph;
-  if (graph === undefined)
-    return { view: ctx.graphView };
-  if (typeof graph === "string")
-    return { view: { termType: "NamedNode", value: graph } };
-  if (graph.type === "GraphTerm")
-    return value.termType === "NamedNode" || value.termType === "BlankNode"
-      ? { view: { termType: value.termType, value: value.value } }
-      : { error: { type: "GraphNameViolation", graphSpec: "TERM", node: rdfJsTerm2Ld(value) } };
-  // GraphFragment: the value names a thing *in* a document; the document is the graph
-  return value.termType === "NamedNode"
-    ? { view: { termType: "NamedNode", value: value.value.replace(/#.*$/, "") } }
-    : { error: { type: "GraphNameViolation", graphSpec: "FRAGMENT", node: rdfJsTerm2Ld(value) } };
-}
-
-/** the neighborhood a shape sees under a view: its arcs, plus those in any
- * graph a GRAPH <g> constraint of the shape names */
-function applyGraphView (fromDB: Neighborhood, tripleConstraints: TripleConstraint[], ctx: ShapeExprValidationContext): Neighborhood {
-  if (ctx.graphView === null || ctx.subGraph) // no view, or a partition already chosen
-    return fromDB;
-  const view = ctx.graphView;
-  const fixed = new Set(tripleConstraints.map(tc => (tc as any).graph)
-                        .filter(g => typeof g === "string"));
-  const keep = (q: Quad) => sameGraphTerm(q.graph, view) || fixed.has(q.graph.value);
-  return { outgoing: fromDB.outgoing.filter(keep), incoming: fromDB.incoming.filter(keep) };
-}
-
 function indexNeighborhood (triples: Quad[]): NeighborhoodIndex {
   return {
     byPredicate: triples.reduce(function (ret, t) {

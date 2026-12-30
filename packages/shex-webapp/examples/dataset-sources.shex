@@ -1,0 +1,20 @@
+PREFIX ex:  <http://ex.example/ns#>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+
+# Provenance by graph.  `IN` describes the graphs a matched triple is in,
+# by name: every such graph has to fit an IN, exactly one unless a
+# cardinality says otherwise (doc/graphs-tterms.md).  A graph's name is a
+# node like any other, so the shape after IN can ask what the dataset says
+# about it -- here, that the default graph records where it came from.
+#
+# `GRAPH ALL` before the shape looks for the birth date anywhere in the
+# dataset; `GRAPH DEFAULT` after IN goes back to the default graph for the
+# record about the graph.
+<#Person> GRAPH ALL {
+  ex:birthDate xsd:date IN GRAPH DEFAULT @<#SourcedGraph>
+}
+
+<#SourcedGraph> {
+  ex:source IRI ;
+  ex:retrieved xsd:date ?
+}

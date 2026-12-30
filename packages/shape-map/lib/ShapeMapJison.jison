@@ -117,6 +117,19 @@ START                   [Ss][Tt][Aa][Rr][Tt]
 ATSTART                 "@"[Ss][Tt][Aa][Rr][Tt]
 IT_SPARQL               [Ss][Pp][Aa][Rr][Qq][Ll]
 EXTENSION_NAME          [A-Z][A-Z0-9_]+
+// graphs in shape maps (shex.js doc/graphs-tterms.md): words, only where
+// they stand alone, so that `graph:x` is still a prefixed name
+WORD_END                [^A-Za-z0-9_:-]
+IT_GRAPH                [Gg][Rr][Aa][Pp][Hh]
+IT_DEFAULT              [Dd][Ee][Ff][Aa][Uu][Ll][Tt]
+IT_CURRENT              [Cc][Uu][Rr][Rr][Ee][Nn][Tt]
+IT_TERM                 [Tt][Ee][Rr][Mm]
+IT_FRAGMENT             [Ff][Rr][Aa][Gg][Mm][Ee][Nn][Tt]
+IT_NAMED                [Nn][Aa][Mm][Ee][Dd]
+IT_ALL                  [Aa][Ll][Ll]
+IT_UNION                [Uu][Nn][Ii][Oo][Nn]
+IT_INTERSECT            [Ii][Nn][Tt][Ee][Rr][Ss][Ee][Cc][Tt]
+IT_MINUS                [Mm][Ii][Nn][Uu][Ss]
 LANGTAG                 "@"([A-Za-z])+(("-"([0-9A-Za-z])+))*
 INTEGER                 ([+-])?([0-9])+
 DECIMAL                 ([+-])?([0-9])*"."([0-9])+
@@ -159,6 +172,16 @@ COMMENT                 '#' [^\u000a\u000d]* | "/*" ([^*] | '*' ([^/] | '\\/'))*
 {START}                 return 'START';
 {ATSTART}               return 'ATSTART';
 {IT_SPARQL}             return 'IT_SPARQL';
+{IT_GRAPH}/{WORD_END}       return 'IT_GRAPH';
+{IT_DEFAULT}/{WORD_END}     return 'IT_DEFAULT';
+{IT_CURRENT}/{WORD_END}     return 'IT_CURRENT';
+{IT_TERM}/{WORD_END}        return 'IT_TERM';
+{IT_FRAGMENT}/{WORD_END}    return 'IT_FRAGMENT';
+{IT_NAMED}/{WORD_END}       return 'IT_NAMED';
+{IT_ALL}/{WORD_END}         return 'IT_ALL';
+{IT_UNION}/{WORD_END}       return 'IT_UNION';
+{IT_INTERSECT}/{WORD_END}   return 'IT_INTERSECT';
+{IT_MINUS}/{WORD_END}       return 'IT_MINUS';
 {EXTENSION_NAME}        return 'EXTENSION_NAME';
 
 {ATPNAME_LN}            return 'ATPNAME_LN';
@@ -190,6 +213,11 @@ COMMENT                 '#' [^\u000a\u000d]* | "/*" ([^*] | '*' ([^/] | '\\/'))*
 "["                     return 'GT_LBRACKET';
 "]"                     return 'GT_RBRACKET';
 "^^"                    return 'GT_DTYPE';
+"("                     return 'GT_LPAREN';
+")"                     return 'GT_RPAREN';
+"."                     return 'GT_DOT';
+"~"                     return 'GT_TILDE';
+"-"                     return 'GT_MINUS';
 "_"                     return 'IT__';
 "true"                  return 'IT_true';
 "false"                 return 'IT_false';
@@ -234,10 +262,80 @@ _QGT_COMMA_E_Opt:
 // located by its parts rather than by its own @$, which ts-jison stretches
 // to the lookahead when the trailing optionals are empty.
 pair:
-      nodeSelector statusAndShape _Qreason_E_Opt _QjsonAttributes_E_Opt	{
-        $$ = extend({ node: $1 }, $2, $3, $4);
+      _QgraphSelector_E_Opt nodeSelector statusAndShape _Qreason_E_Opt _QjsonAttributes_E_Opt	{
+        $$ = extend($1, { node: $2 }, $3, $4, $5);
         yy.addLocation();
       }
+    ;
+
+// Which graph(s) of the dataset to validate the pair in (shex.js
+// doc/graphs-tterms.md): ( ... ) makes one graph from several, [ ... ]
+// validates each graph alone.
+_QgraphSelector_E_Opt:
+      	-> {  }
+    | IT_GRAPH graphExpr	-> { graph: $2 }
+    | IT_GRAPH graphSet	-> { graph: $2 }
+    ;
+
+graphExpr:
+      nodeIri
+    | BLANK_NODE_LABEL
+    | IT_DEFAULT	-> { type: "GraphDefault" }
+    | IT_CURRENT	-> { type: "GraphCurrent" }
+    | IT_TERM	-> { type: "GraphTerm" }
+    | IT_FRAGMENT	-> { type: "GraphFragment" }
+    | IT_NAMED	-> { type: "GraphNamed" }
+    | IT_ALL	-> { type: "GraphAll" }
+    | GT_LPAREN graphCombination GT_RPAREN	-> $2
+    ;
+
+graphCombination:
+      graphExpr
+    | graphExpr _QgraphUnion_E_Plus	-> { type: "GraphUnion", graphs: [$1].concat($2) }
+    | graphExpr _QgraphIntersect_E_Plus	-> { type: "GraphIntersection", graphs: [$1].concat($2) }
+    | graphExpr IT_MINUS graphExpr	-> { type: "GraphDifference", graphs: [$1, $3] }
+    ;
+
+_QgraphUnion_E_Plus:
+      IT_UNION graphExpr	-> [$2]
+    | _QgraphUnion_E_Plus IT_UNION graphExpr	-> $1.concat([$3])
+    ;
+
+_QgraphIntersect_E_Plus:
+      IT_INTERSECT graphExpr	-> [$2]
+    | _QgraphIntersect_E_Plus IT_INTERSECT graphExpr	-> $1.concat([$3])
+    ;
+
+// a value set of graph names, in ShExC's notation: IRIs, stems, "." for
+// every named graph, "-" exclusions, and DEFAULT for the default graph
+graphSet:
+      GT_LBRACKET _QgraphSetValue_E_Star GT_RBRACKET	{
+        $$ = { type: "GraphSet", values: $2.filter(v => v !== "DEFAULT") };
+        if ($2.indexOf("DEFAULT") !== -1)
+          $$["default"] = true;
+      }
+    ;
+
+_QgraphSetValue_E_Star:
+      	-> [  ]
+    | _QgraphSetValue_E_Star graphSetValue	-> $1.concat([$2])
+    ;
+
+graphSetValue:
+      IT_DEFAULT	-> "DEFAULT"
+    | nodeIri
+    | nodeIri GT_TILDE _QgraphExclusion_E_Star	-> extend({ type: $3.length ? "IriStemRange" : "IriStem", stem: $1 }, $3.length ? { exclusions: $3 } : {})
+    | GT_DOT _QgraphExclusion_E_Star	-> extend({ type: "IriStemRange", stem: { type: "Wildcard" } }, $2.length ? { exclusions: $2 } : {})
+    ;
+
+_QgraphExclusion_E_Star:
+      	-> [  ]
+    | _QgraphExclusion_E_Star graphExclusion	-> $1.concat([$2])
+    ;
+
+graphExclusion:
+      GT_MINUS nodeIri	-> $2
+    | GT_MINUS nodeIri GT_TILDE	-> { type: "IriStem", stem: $2 }
     ;
 
 _Qreason_E_Opt:

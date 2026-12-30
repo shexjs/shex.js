@@ -107,6 +107,18 @@ class ShapeMapCache extends InterfaceCache {
                 e.inputError = true;
                 throw e;
             }
+            // The validator, the validate CLI and the manifest runner read a
+            // pair's GRAPH (doc/graphs-tterms.md); this page's edit map, fixed
+            // map, worker and results all know a pair as node@shape, and until
+            // they learn otherwise, dropping the graph would validate something
+            // other than what was asked.  Refuse instead.
+            if (sm.some((pair) => pair.graph !== undefined)) {
+                const e = Error("GRAPH in a query map is not wired into this page yet: every pair here starts in the default graph. "
+                    + "Say where a shape's data is in the schema instead (`<S> GRAPH <g> { … }`, `GRAPH ALL`, …), "
+                    + "or use `validate -m` on the command line (doc/graphs-tterms.md).");
+                e.inputError = true;
+                throw e;
+            }
             this.removeEditMapPair(null);
             this.addEditMapPairs(sm.length ? sm : null);
             const ret = await this.copyEditMapToFixedMap();

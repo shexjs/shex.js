@@ -175,6 +175,7 @@ export class ShExVisitor {
     case "ShapeNot": return this.visitShapeNot(expr, ...args);
     case "ShapeExternal": return this.visitShapeExternal(expr, ...args);
     case "TripleTermConstraint" as any: return this.visitTripleTermConstraint(expr, ...args);
+    case "ShapeGraph" as any: return this.visitShapeGraph(expr, ...args);
     default:
       throw Error("unexpected shapeExpr type: " + (expr as any).type + JSON.stringify(expr));
     }
@@ -185,6 +186,13 @@ export class ShExVisitor {
   visitTripleTermConstraint (expr: any, ...args: any[]): any {
     return this._maybeSet(expr, { type: "TripleTermConstraint" }, "TripleTermConstraint",
                           ["subject", "predicate", "object"], null, ...args);
+  }
+
+  // doc/graphs-tterms.md: GRAPH before a shape atom -- the nested expression
+  // is looked at in the graph the graph expression gives
+  visitShapeGraph (expr: any, ...args: any[]): any {
+    return this._maybeSet(expr, { type: "ShapeGraph" }, "ShapeGraph",
+                          ["graph", "shapeExpr"], null, ...args);
   }
 
   visitSubject (expr: any, ...args: any[]): any { return this.visitShapeExpr(expr, ...args); }
@@ -224,7 +232,7 @@ export class ShExVisitor {
     this._maybeSet(shape, ret, "Shape",
                    [ "abstract", "extends",
                      "closed",
-                     "expression", "extra", "semActs", "annotations"], null, ...args);
+                     "expression", "extra", "extraContents", "semActs", "annotations"], null, ...args);
     return ret;
   }
 
@@ -283,14 +291,28 @@ export class ShExVisitor {
                             { type: "TripleConstraint" }
                           ),
                           "TripleConstraint",
-                          ["id", "inverse", "predicate", "graph", "valueExpr",
-                           "min", "max", "annotations", "semActs"], null, ...args)
+                          ["id", "asserted", "inverse", "contents", "predicate", "graph", "valueExpr",
+                           "min", "max", "reifiers", "graphs", "annotations", "semActs"], null, ...args)
   }
 
-  // datasets strawman (doc/datasets.md): a named graph, or {type:
-  // "GraphTerm"} / {type: "GraphFragment"} for one the matched value names
-  visitGraph (graph: any, ..._args: any[]): any {
-    return typeof graph === "string" ? graph : Object.assign({}, graph);
+  // doc/graphs-tterms.md: a graph expression -- a named graph, one of the
+  // fixed words ({type: "GraphDefault"}, ...), or a combination of others
+  visitGraph (graph: any, ...args: any[]): any {
+    if (typeof graph === "string")
+      return graph;
+    return "graphs" in graph
+      ? { type: graph.type, graphs: graph.graphs.map((g: any) => this.visitGraph(g, ...args)) }
+      : Object.assign({}, graph);
+  }
+
+  // what a matched triple must also have: {| ... |} reifier blocks and IN
+  // graph-name constraints, each a shape expression with a cardinality
+  _visitCompanions (list: any[], ...args: any[]): any {
+    return list.map(c => Object.assign(
+      { type: c.type },
+      "shapeExpr" in c ? { shapeExpr: this.visitShapeExpr(c.shapeExpr, ...args) } : {},
+      "min" in c ? { min: c.min } : {},
+      "max" in c ? { max: c.max } : {}));
   }
 
   visitTripleExpr (expr: tripleExprOrRef, ...args: any[]): any {
@@ -423,6 +445,8 @@ ShExVisitor.prototype.visitType = ShExVisitor.prototype.visitNodeKind = ShExVisi
 ShExVisitor.prototype.visitOneOf = ShExVisitor.prototype.visitEachOf = ShExVisitor.prototype._visitGroup;
 ShExVisitor.prototype.visitShapeAnd = ShExVisitor.prototype.visitShapeOr = ShExVisitor.prototype._visitShapeGroup;
 ShExVisitor.prototype.visitInclude = ShExVisitor.prototype._visitValue;
+(ShExVisitor.prototype as any).visitAsserted = (ShExVisitor.prototype as any).visitContents = (ShExVisitor.prototype as any).visitExtraContents = ShExVisitor.prototype._visitValue;
+(ShExVisitor.prototype as any).visitReifiers = (ShExVisitor.prototype as any).visitGraphs = ShExVisitor.prototype._visitCompanions;
 
 
 /** create indexes for schema

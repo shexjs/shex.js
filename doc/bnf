@@ -84,6 +84,8 @@
 # ~ align with current EXTENDS/RESTRICTS consensus
 # + STRAWMAN datasets (doc/datasets.md): graphSpec on tripleConstraint (20260902)
 # + STRAWMAN triple terms (doc/triple-terms.md): tripleTermAtom, TRIPLE nodeKind (20260903)
+# ~ STRAWMAN datasets + triple terms (doc/graphs-tterms.md): graphSpec gone; GRAPH graphExpr before a
+#   shapeAtom and before a property, IN, CONTAINS, reifier blocks, NONASSERTED (20261230)
 
 # Notation:
 #   in-line terminals in ""s are case-insensitive
@@ -120,11 +122,19 @@
                                 | shapeDefinition nonLitNodeConstraint?
                                 | '(' shapeExpression ')'
                                 | '.'
+                                | "GRAPH" graphExpr shapeAtom /* STRAWMAN doc/graphs-tterms.md; in shapeAtom too */
 [20]    inlineShapeAtom       ::= nonLitNodeConstraint inlineShapeOrRef?
                                 | litNodeConstraint
                                 | inlineShapeOrRef nonLitNodeConstraint?
                                 | '(' shapeExpression ')'
                                 | '.'
+                                | "GRAPH" graphExpr inlineShapeAtom /* STRAWMAN doc/graphs-tterms.md */
+[20a]   graphExpr             ::= iri | "DEFAULT" | "CURRENT" | "TERM" | "FRAGMENT" | "NAMED" | "ALL"
+                                | '(' graphCombination ')' /* STRAWMAN doc/graphs-tterms.md */
+[20b]   graphCombination      ::= graphExpr
+                                | graphExpr ("UNION" graphExpr)+
+                                | graphExpr ("INTERSECT" graphExpr)+
+                                | graphExpr "MINUS" graphExpr
 [21]    shapeOrRef            ::= shapeDefinition | shapeRef
 [22]    inlineShapeOrRef      ::= inlineShapeDefinition | shapeRef
 [23]    shapeRef              ::= ATPNAME_LN | ATPNAME_NS | '@' shapeExprLabel
@@ -146,7 +156,7 @@
 [32]    numericLength         ::= "TOTALDIGITS" | "FRACTIONDIGITS"
 [33]    shapeDefinition       ::= (extensions | extraPropertySet | "CLOSED")* '{' tripleExpression? '}' annotation* semanticActions
 [34]    inlineShapeDefinition ::= (extensions | extraPropertySet | "CLOSED")* '{' tripleExpression? '}'
-[35]    extraPropertySet      ::= "EXTRA" predicate+
+[35]    extraPropertySet      ::= "EXTRA" (predicate+ | "CONTAINS") /* CONTAINS: STRAWMAN doc/graphs-tterms.md */
 [36]    tripleExpression      ::= oneOfTripleExpr
 [37]    oneOfTripleExpr       ::= groupTripleExpr | multiElementOneOf
 [38]    multiElementOneOf     ::= groupTripleExpr ('|' groupTripleExpr)+
@@ -157,8 +167,14 @@
 [43]    unaryTripleExpr       ::= ('$' tripleExprLabel)? (tripleConstraint | bracketedTripleExpr)
                                 | include
 [44]    bracketedTripleExpr   ::= '(' innerTripleExpr ')' cardinality? annotation* semanticActions
-[45]    tripleConstraint      ::= senseFlags? predicate graphSpec? inlineShapeExpression cardinality? annotation* semanticActions
-[45a]   graphSpec             ::= "GRAPH" (iri | "TERM" | "FRAGMENT") /* STRAWMAN doc/datasets.md */
+[45]    tripleConstraint      ::= ("GRAPH" graphExpr)?
+                                  ( assertion? senseFlags? predicate inlineShapeExpression cardinality?
+                                    (reifierConstraint | graphNameConstraint)* annotation* semanticActions
+                                  | "CONTAINS" inlineShapeExpression cardinality? annotation* semanticActions )
+                                  /* STRAWMAN doc/graphs-tterms.md; `predicate "GRAPH" …` is the value's [20] now */
+[45a]   assertion             ::= "ASSERTED" | "NONASSERTED"
+[45d]   reifierConstraint     ::= "{|" tripleExpression? "|}" cardinality?
+[45e]   graphNameConstraint   ::= "IN" inlineShapeExpression cardinality? /* a bare iri is a one-value value set */
 [45b]   tripleTermAtom        ::= "<<(" ttComponent (predicate | '.') ttComponent ")>>" /* STRAWMAN doc/triple-terms.md; a shapeAtom */
 [45c]   ttComponent           ::= inlineShapeExpression
 [46]    cardinality           ::= '*' | '+' | '?' | REPEAT_RANGE

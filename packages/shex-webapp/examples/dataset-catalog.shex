@@ -3,10 +3,11 @@ PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
 
 # The <CardCatalog> graph holds metadata about the dataset's other
 # contents: which graph came from where, and when to fetch it again.
-# `GRAPH <CardCatalog>` says both the ^ex:manages arc and the entry it
-# reaches live there (doc/datasets.md).
+# `GRAPH <CardCatalog>` before the property says the ^ex:manages triple is
+# there, and so is everything to its right: the entry it reaches
+# (doc/graphs-tterms.md).
 <#S1> {
-  ^ex:manages GRAPH <CardCatalog> @<#catalogEntry> ;
+  GRAPH <CardCatalog> ^ex:manages @<#catalogEntry> ;
   ex:foo xsd:string
 }
 

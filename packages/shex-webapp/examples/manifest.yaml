@@ -300,7 +300,7 @@
   queryMap: |
     <s1>@<#S1>
   status: conformant
-  comment: 'A dataset with a housekeeping graph: `GRAPH <CardCatalog>` scopes the ^ex:manages arc and the whole catalog entry into it, the way a SPARQL `GRAPH <CardCatalog> { ... }` block would (doc/datasets.md).'
+  comment: 'A dataset with a housekeeping graph: `GRAPH <CardCatalog>` before the property changes the current graph for everything on its right -- the ^ex:manages triple and the whole catalog entry it reaches -- the way a SPARQL `GRAPH <CardCatalog> { ... }` block would (doc/graphs-tterms.md).'
 - schemaLabel: fixed metadata graph
   schemaURL: dataset-catalog.shex
   dataLabel: metadata gone astray
@@ -314,7 +314,7 @@
   queryMap: |
     <s1>@<#S1>
   status: nonconformant
-  comment: 'The same entry written into the default graph: the constraint speaks only of <CardCatalog>, so the arc is missing where the schema looks.'
+  comment: 'The same entry written into the default graph: the constraint looks only in <CardCatalog>, so the triple is missing where the schema looks.'
 - schemaLabel: genes by graph
   schemaURL: dataset-gene.shex
   dataLabel: BRCA1 and its records
@@ -367,7 +367,7 @@
   queryMap: |
     gene:BRCA1@<#human-gene>
   status: conformant
-  comment: '`GRAPH TERM` follows each matched value into the graph of the same name: the chromosome record in GRAPH gene:BRCA1-chr17, each UniProt reference in the graph named for it.  The gene''s own arcs stay in the default graph.'
+  comment: '`GRAPH TERM` after a property looks for the value''s shape in the graph the value names: the chromosome record in GRAPH gene:BRCA1-chr17, each UniProt reference in the graph named for it.  The gene''s own triples stay in the default graph, where a validation starts.'
 - schemaLabel: genes by graph
   schemaURL: dataset-gene.shex
   dataLabel: a reference outside its graph
@@ -392,7 +392,7 @@
   queryMap: |
     gene:BRCA1@<#human-gene>
   status: nonconformant
-  comment: 'The reference''s record must live in the graph named after it; written into the default graph it is outside the view `GRAPH TERM` switches to, so ex:id and ex:when are missing there.'
+  comment: 'The reference''s record must live in the graph named after it; written into the default graph it is outside the graph `GRAPH TERM` changes to, so ex:id and ex:when are missing there.'
 - schemaLabel: WebID profiles
   schemaURL: dataset-profile.shex
   dataLabel: two cards, mutual friends
@@ -419,7 +419,7 @@
   queryMap: |
     <https://alice.example/card>@<#ProfileDoc>
   status: conformant
-  comment: 'Each profile document is a graph; `GRAPH FRAGMENT` follows <https://bob.example/card#me> into <https://bob.example/card>.  Alice and Bob know each other, and the cycle terminates the way recursive shapes always have.'
+  comment: 'Each profile document is a graph, and the schema says so once per shape: `<#ProfileDoc> GRAPH TERM { … }` is described in the graph the document names, `<#Person> GRAPH FRAGMENT { … }` in the graph the person''s IRI names without its fragment -- <https://bob.example/card#me> in <https://bob.example/card>.  Alice and Bob know each other, and the cycle terminates the way recursive shapes always have.'
 - schemaLabel: WebID profiles
   schemaURL: dataset-profile.shex
   dataLabel: an acquaintance with no card
@@ -437,7 +437,75 @@
   queryMap: |
     <https://bob.example/card>@<#ProfileDoc>
   status: nonconformant
-  comment: 'Bob claims to know Carol, but no graph <https://carol.example/card> describes her: the foaf:knows arc matches the constraint''s predicate and its value fails in the graph the schema says to look in.'
+  comment: 'Bob claims to know Carol, but no graph <https://carol.example/card> describes her: a graph that does not exist is an empty graph, so her foaf:name is missing there.'
+- schemaLabel: sourced graphs (IN)
+  schemaURL: dataset-sources.shex
+  dataLabel: a birth date from a registry
+  data: |
+    PREFIX ex: <http://ex.example/ns#>
+    PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+
+    # what the dataset knows about its graphs
+    <registry-2026> ex:source <https://registry.example/> ;
+      ex:retrieved "2026-11-02"^^xsd:date .
+
+    GRAPH <registry-2026> {
+      <ana> ex:birthDate "2001-05-03"^^xsd:date .
+    }
+  queryMap: |
+    <ana>@<#Person>
+  status: conformant
+  comment: '`IN` describes the graph a matched triple is in.  The birth date is in <registry-2026>, and the default graph says where that graph came from.'
+- schemaLabel: sourced graphs (IN)
+  schemaURL: dataset-sources.shex
+  dataLabel: one copy too many
+  data: |
+    PREFIX ex: <http://ex.example/ns#>
+    PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+
+    <registry-2026> ex:source <https://registry.example/> .
+
+    GRAPH <registry-2026> {
+      <ana> ex:birthDate "2001-05-03"^^xsd:date .
+    }
+
+    # the same triple, in a graph nobody vouches for
+    GRAPH <scraped> {
+      <ana> ex:birthDate "2001-05-03"^^xsd:date .
+    }
+  queryMap: |
+    <ana>@<#Person>
+  status: nonconformant
+  comment: 'Every graph that holds the triple has to fit an IN, and by default exactly one does: here two graphs hold it, and <scraped> has no source besides.  `IN … +` would allow several sourced graphs; nothing allows an unsourced one.'
+- schemaLabel: graph contents (CONTAINS)
+  schemaURL: dataset-contents.shex
+  dataLabel: a graph of claims
+  data: |
+    PREFIX ex: <http://ex.example/ns#>
+
+    GRAPH <claims> {
+      <aspirin> ex:treats <headache> .
+      <ibuprofen> ex:treats <fever> .
+    }
+  queryMap: |
+    <claims>@<#Claim>
+  status: conformant
+  comment: '`CONTAINS` has the triples of the current graph for its values -- here the graph the focus node names (`GRAPH TERM`) -- and describes each with a triple-term atom, <<( IRI ex:treats IRI )>>.'
+- schemaLabel: graph contents (CONTAINS)
+  schemaURL: dataset-contents.shex
+  dataLabel: a graph with something else in it
+  data: |
+    PREFIX ex: <http://ex.example/ns#>
+
+    GRAPH <claims> {
+      <aspirin> ex:treats <headache> ;
+        ex:price 3 .
+    }
+  queryMap: |
+    <claims>@<#Claim>,
+    <claims>@<#LooseClaim>
+  status: nonconformant
+  comment: 'The ex:price triple matches no CONTAINS, and a shape answers for every value of the constraints it has: <#Claim> fails.  <#LooseClaim>, the same shape with `EXTRA CONTAINS`, lets it through -- so this entry reports one failure of its two pairs.'
 - schemaLabel: triple terms
   schemaURL: triple-terms.shex
   dataLabel: an assertion, with provenance

@@ -1,4 +1,4 @@
-/** The datasets strawman (doc/datasets.md) through the app pages: the data
+/** ShEx over datasets (doc/graphs-tterms.md) through the app pages: the data
  * pane reads TriG, and GRAPH TERM validation follows values into their
  * named graphs, in both the direct and worker flavours.
  */
@@ -39,7 +39,7 @@ if (!TEST_browser) {
     this.timeout(20000);
     const CAT_SCHEMA = `PREFIX ex: <http://ex.example/ns#>
 <#S1> {
-  ^ex:manages GRAPH <CardCatalog> @<#catalogEntry> ;
+  GRAPH <CardCatalog> ^ex:manages @<#catalogEntry> ;
   ex:foo LITERAL
 }
 <#catalogEntry> { ex:manages IRI ; ex:source LITERAL }
@@ -122,6 +122,22 @@ GRAPH <CardCatalog> {
 
       it("should miss the record when it sits in the default graph", async function () {
         expect(await validate(BAD), "the pair's mark").to.equal("✗");
+      });
+
+      it("should refuse GRAPH in the query map rather than drop it", async function () {
+        // the page knows a pair as node@shape; until it carries the graph
+        // too, validating without it would answer another question
+        const asked = search(GOOD).replace(/&shape-map=.*/, "&shape-map=" + encodeURIComponent("GRAPH ALL <BRCA1>@<#gene>"));
+        const {dom, $, shared} = await Harness.boot(PAGE, asked + extra, options);
+        try {
+          Harness.expectConsole(/GRAPH in a query map/);
+          $("#validate").trigger("click");
+          await shared.promise;
+          expect($("#results").text()).to.include("GRAPH in a query map is not wired into this page yet");
+          expect($("#fixedMap .pair a").first().text(), "nothing was validated").to.equal("");
+        } finally {
+          dom.window.close();
+        }
       });
     }));
 }

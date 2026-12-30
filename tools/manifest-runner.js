@@ -106,7 +106,9 @@ function fixedMapOf (entry, {schema, store, dataPrefixes, base}) {
     base, {base: schema._base || base, prefixes: schema._prefixes || {}},
     {base, prefixes: dataPrefixes}).parse(entry.queryMap);
   return asked.flatMap(pair => {
-    if (typeof pair.node === "string")
+    // beside a GRAPH, a pattern is asked of that graph: the validator's to
+    // answer (ShExValidator.expandGraphs)
+    if (typeof pair.node === "string" || pair.graph !== undefined)
       return [pair];
     const pattern = pair.node;
     if (pattern.type !== "TriplePattern" || !pattern.subject || pattern.subject.term !== "FOCUS")
@@ -127,13 +129,16 @@ function validateEntry (entry, dir, options = {}) {
   const {ShExValidator} = require("@shexjs/validator");
   const {ctor: RdfJsDb} = require("@shexjs/neighborhood-rdfjs");
   const loaded = loadEntry(entry, dir, options);
-  const fixed = fixedMapOf(entry, loaded);
+  const validator = new ShExValidator(loaded.schema, RdfJsDb(loaded.store), options.validatorOptions || {});
+  // `GRAPH [ … ]` stands for a pair per graph; expand it here so each
+  // result lines up with the pair, and the status, it answers
+  const fixed = validator.expandGraphs(fixedMapOf(entry, loaded));
   if (fixed.length === 0)
     throw Error("nothing to validate: " + entry.queryMap);
-  const validator = new ShExValidator(loaded.schema, RdfJsDb(loaded.store), options.validatorOptions || {});
   if (options.prepare)
     options.prepare(validator, loaded.schema);
-  const results = [].concat(validator.validateShapeMap(fixed.map(p => ({node: p.node, shape: p.shape}))));
+  const results = [].concat(validator.validateShapeMap(fixed.map(p => Object.assign(
+    {node: p.node, shape: p.shape}, p.graph === undefined ? {} : {graph: p.graph}))));
   const surprises = results.filter((r, i) =>
     r.status !== (fixed[i].status === "nonconformant" ? "nonconformant" : "conformant"));
   return Object.assign({fixed, results, surprises, verdict: surprises.length ? "nonconformant" : "conformant"}, loaded);

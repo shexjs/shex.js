@@ -7,8 +7,9 @@ PREFIX genebank: <http://ncbi.nlm.nih.gov/genebank/>
 PREFIX ensembl:  <http://www.ensembl.org/>
 
 # Each chromosome and each UniProt reference lives in its own graph,
-# named by the node it describes: `GRAPH TERM` follows the matched value
-# into the graph of the same name (doc/datasets.md).
+# named by the node it describes: `GRAPH TERM` after the property looks
+# for the value's shape in the graph the value names
+# (doc/graphs-tterms.md).  The triple itself stays in the current graph.
 <#human-gene> {
   gene:product @<#encodes>* ;
   gene:chromosome GRAPH TERM @<#chromosome>*
