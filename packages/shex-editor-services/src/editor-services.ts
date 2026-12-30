@@ -787,6 +787,16 @@ function nestedConstraintExtent (tc: any, locations: Map<object, Yylloc>, starts
       }
       if (expr.valueExpr && typeof expr.valueExpr === "object")
         walk(expr.valueExpr);
+    } else if (expr.type === "TripleTermConstraint") { // doc/triple-terms.md
+      // the atom's *contents* are the nested extent, so highlightParts keeps
+      // <<( in the head and )>> in the tail -- the delimiters belong to the
+      // referring triple (region 1), the contents to the term (region 2)
+      const range = yyllocToRange(locations.get(expr), starts);
+      if (range) {
+        const inner = {from: range.from + 3, to: range.to - 3};
+        if (min === null || inner.from < min) min = inner.from;
+        if (max === null || inner.to > max) max = inner.to;
+      }
     } else if (expr.expressions)
       expr.expressions.forEach(walk);
     else if (expr.expression)
@@ -1104,11 +1114,68 @@ export function synthesizeLocations (text: string, schema: SchemaWithMeta, base?
  * an RDF/JS term (for canonical-key provenance lookups and store matches). */
 function ldTermToRdfJs (ld: LdTerm): any {
   const F = RdfJs.DataFactory;
-  if (typeof ld === "object")
-    return F.literal(ld.value, ld.language || (ld.type ? F.namedNode(ld.type) : undefined));
-  return ld.startsWith("_:")
-    ? F.blankNode(ld.substr(2))
-    : F.namedNode(ld);
+  if (typeof ld === "object") {
+    if ((ld as any).type === "TripleTerm") // doc/triple-terms.md
+      return F.quad(ldTermToRdfJs((ld as any).subject),
+                    F.namedNode((ld as any).predicate),
+                    ldTermToRdfJs((ld as any).object));
+    return F.literal(ld.value, (ld as any).language || ((ld as any).type ? F.namedNode((ld as any).type) : undefined));
+  }
+  return (ld as string).startsWith("_:")
+    ? F.blankNode((ld as string).substr(2))
+    : F.namedNode(ld as string);
+}
+
+/** the range between an atom's delimiters, whitespace trimmed:
+ * `<<( X )>>` (delim 3) or `<< X >>` (delim 2) -> X.  The delimiters stay
+ * with the container, as `{ }` do with their shape (doc/triple-terms.md). */
+function innerRange (range: Range, delim: number, text: string): Range | null {
+  let from = range.from + delim, to = range.to - delim;
+  while (from < to && /\s/.test(text[from])) ++from;
+  while (to > from && /\s/.test(text[to - 1])) --to;
+  return to > from ? {from, to} : null;
+}
+
+/** the parsed quad that first refers to a triple term (as its object) */
+function tripleTermQuad (parsed: ParsedTurtle, ttLd: any): any {
+  const term = ldTermToRdfJs(ttLd);
+  return parsed.quads.find((q: any) => q.object.termType === "Quad" && q.object.equals(term)) || null;
+}
+
+/** how the triple term a quad refers to is written (doc/triple-terms.md):
+ * the delimiters, which stay with the referring triple the way { } stay
+ * with a shape, and the contents `s p o` between them.  RDF 1.2 Turtle has
+ * three spellings:
+ *   `<a1> rdf:reifies <<( s p o )>>`  the term itself;
+ *   `<< s p o >>`, `<< s p o ~ <a1> >>`  a reifier of it, the reifier (when
+ *                                      named) written inside the delimiters;
+ *   `s p o {| … |}`, `s p o ~ <a1> {| … |}`  an asserted triple, annotated:
+ *                                      the contents are that triple, and
+ *                                      there are no delimiters. */
+function tripleTermLayout (parsed: ParsedTurtle, quad: any, text: string):
+    {delims: Range[] | undefined, contents: Range | null} | null {
+  const a = quadAnchors(parsed, quad, text);
+  if (!a || !a.object)
+    return null;
+  const o = a.object;
+  const ends = (n: number): Range[] => [{from: o.from, to: o.from + n}, {from: o.to - n, to: o.to}];
+  if (text.startsWith("<<(", o.from))
+    return {delims: ends(3), contents: innerRange(o, 3, text)};
+  if (text.startsWith("<<", o.from)) {
+    const inner = innerRange(o, 2, text);
+    // `~ <a1>` is the reifier quad's subject; the term's contents precede it
+    const r = a.subject;
+    const contents = inner && r && r.from > inner.from && r.to <= inner.to
+      ? trimRange({from: inner.from, to: r.from}, text)
+      : inner;
+    return {delims: ends(2), contents};
+  }
+  const t = quad.object;
+  const asserted = parsed.quads.find((q: any) => q !== quad &&
+    q.subject.equals(t.subject) && q.predicate.equals(t.predicate) && q.object.equals(t.object));
+  const aa = asserted && quadAnchors(parsed, asserted, text);
+  return {delims: undefined,
+          contents: aa && aa.subject && aa.object ? {from: aa.subject.from, to: aa.object.to} : null};
 }
 
 function uttRange (spans: {start: number, end: number}[] | undefined): Range | null {
@@ -1271,6 +1338,10 @@ interface ErrorLeaf {
   schemaObj?: object;
   predicate?: string;
   triple?: TestedTriple;
+  /** doc/triple-terms.md: the term this pair anchors (region 2), and a flag
+   * that this pair's triple points onto a term so it stays region 1 */
+  tripleTerm?: any;
+  reifiesOuter?: boolean;
   triples?: TestedTriple[];
   constraintOrdinal?: number;
   constraintPath?: string[];
@@ -1280,6 +1351,9 @@ interface ErrorLeaf {
 interface WalkContext {
   node?: LdTerm;
   shape?: string;
+  /** the enclosing TripleTermConstraint, so a TripleTermTest can anchor its
+   * <<( ... )>> atom in the schema (doc/triple-terms.md) */
+  ttConstraint?: object;
   /** nearest enclosing error's constraint (e.g. a NodeConstraintViolation
    * nested in a TypeMismatch anchors on the TypeMismatch's constraint) */
   constraint?: object;
@@ -1546,7 +1620,11 @@ export function mapValidationErrors (valResult: unknown,
              // a shape result boundary: an inline shape continues its
              // enclosing constraint chain, a referenced one starts fresh
              constraintPath: node.shape !== undefined ? (ctx.pendingInlinePath || []) : ctx.constraintPath,
-             pendingInlinePath: node.shape !== undefined ? undefined : ctx.pendingInlinePath};
+             pendingInlinePath: node.shape !== undefined ? undefined : ctx.pendingInlinePath,
+             // doc/triple-terms.md: a TripleTermTest has a .node, which
+             // triggers this reset; keep the enclosing <<( ... )>> atom, but
+             // drop it at a shape boundary so components don't inherit it
+             ttConstraint: node.shape !== undefined ? undefined : ctx.ttConstraint};
 
     if (node.type in ErrorLeaves)
       emit("nonconformant", ErrorLeaves[node.type](node, ctx), node, ctx);
@@ -1566,12 +1644,32 @@ export function mapValidationErrors (valResult: unknown,
             constraintOrdinal: ordinal,
             constraintPath: ctx.constraintPath,
             triple: sol,
+            // an arc onto a triple term is region 1 (the referring triple);
+            // the term itself is region 2, anchored by its TripleTermTest
+            reifiesOuter: !!(sol.object && sol.object.type === "TripleTerm"),
           }, node, ctx);
       });
       // an inline-shape valueExpr's referenced results anchor under this
       // constraint: extend the chain for the descent into the solutions
-      if (node.valueExpr && typeof node.valueExpr === "object")
+      if (node.valueExpr && typeof node.valueExpr === "object") {
         ctx = {...ctx, pendingInlinePath: (ctx.constraintPath || []).concat(node.predicate)};
+        if ((node.valueExpr as any).type === "TripleTermConstraint") // doc/triple-terms.md
+          ctx = {...ctx, ttConstraint: node.valueExpr};
+      }
+    }
+
+    // a triple term's result (doc/triple-terms.md): region 2 pairs the
+    // <<( ... )>> atom with the << ... >> term in the data; its components
+    // are ordinary shape results, walked here since subject/object are not
+    // among the generic recurse keys (they name terms elsewhere)
+    if (node.type === "TripleTermTest") {
+      emit("conformant", {
+        message: `${termStr(node.node)} matched the triple term`,
+        schemaObj: ctx.ttConstraint,
+        tripleTerm: node.node,
+      }, node, ctx);
+      walk(node.subject, ctx);
+      walk(node.object, ctx);
     }
 
     for (const key of ["errors", "appinfo", "solutions", "solution",
@@ -1585,13 +1683,16 @@ export function mapValidationErrors (valResult: unknown,
           ? shexcParsed.locate.constraintAnchors(ctx.shape, leaf.predicate, leaf.constraintOrdinal || 0,
                                                  leaf.constraintPath)
           : null;
-    const schemaRange =
+    let schemaRange =
           (leaf.schemaObj && shexcParsed.locate.expr(leaf.schemaObj)) ||
           (ca && ca.parts[0]) ||
           // last resort: just the shape's label token -- never the whole
           // declaration, which would paint innocent constraints red
           (ctx.shape && shexcParsed.locate.shapeLabel(ctx.shape)) ||
           null;
+    // region 2's schema is the atom's contents, delimiters left to region 1
+    if (leaf.tripleTerm && leaf.schemaObj && schemaRange)
+      schemaRange = innerRange(schemaRange, 3, shexcParsed.text) || schemaRange;
     // parts/path describe the constraint; only attach them when the
     // constraint anchor is what schemaRange resolved to
     const viaConstraint = ca && schemaRange === ca.parts[0] ? ca : null;
@@ -1616,6 +1717,21 @@ export function mapValidationErrors (valResult: unknown,
       }
       if (!dataRange && leaf.node !== undefined && leaf.node !== null)
         dataRange = rangeOfNode(turtleParsed, leaf.node, bnodes);
+      // region 2: the term's contents, delimiters aside (doc/triple-terms.md)
+      if (leaf.tripleTerm) {
+        const q = tripleTermQuad(turtleParsed, leaf.tripleTerm);
+        const layout = q && tripleTermLayout(turtleParsed, q, turtleParsed.text);
+        if (layout && layout.contents) { anchors.object = layout.contents; dataRange = layout.contents; }
+      }
+      // region 1: the referring triple keeps the delimiters, the way a shape
+      // keeps its { } -- so the term's contents stay region 2's alone
+      if (leaf.reifiesOuter && triple && anchors.object) {
+        const q = alignQuad(turtleParsed, ldTermToRdfJs(triple.subject), ldTermToRdfJs(triple.predicate),
+                            ldTermToRdfJs(triple.object), bnodes);
+        const layout = q && tripleTermLayout(turtleParsed, q, turtleParsed.text);
+        (anchors as any).objectParts = layout ? layout.delims : undefined;
+        dataRange = anchors.subject || anchors.object;
+      }
     }
     pairs.push({
       id: pairs.length,
