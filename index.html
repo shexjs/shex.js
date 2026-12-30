@@ -101,11 +101,13 @@
       <h1>ShEx.js WebApps</h1>
     </header>
     <p class="blurb">
-      <strong>This is the <a href="https://github.com/shexjs/shex.js/blob/triple-terms/doc/triple-terms.md">triple-terms
-      experiment</a></strong> (the <code>triple-terms</code> branch, atop graphs): data panes
-      read RDF 1.2 TriG (<code>&lt;&lt;( )&gt;&gt;</code>, <code>&lt;&lt; ~ &gt;&gt;</code>, <code>{| |}</code>), and a schema may constrain an RDF 1.2 triple term &mdash;
-      <code>rdf:reifies &lt;&lt;( @&lt;#Person&gt; foaf:knows @&lt;#Person&gt; )&gt;&gt;</code>,
-      or just <code>TRIPLE</code>.  Comments welcome on the strawman.
+      <strong>This is the <a href="https://github.com/shexjs/shex.js/blob/graphs-tterms/doc/graphs-tterms.md">graphs-tterms
+      experiment</a></strong> (the <code>graphs-tterms</code> branch: graphs and triple-terms together), an implementation of the draft
+      <a href="https://hackmd.io/ldmzmnw2TYCgGH6i9-hR2w">ShEx for RDF datasets (named graphs)</a>.
+      Data panes read RDF 1.2 TriG; in a schema, <code>GRAPH</code> changes the current graph for everything on its right &mdash;
+      <code>GRAPH &lt;CardCatalog&gt; ^ex:manages @&lt;#entry&gt;</code>, <code>&lt;#Person&gt; GRAPH FRAGMENT { &hellip; }</code> &mdash;
+      <code>IN</code> describes the graphs a triple is in and <code>CONTAINS &lt;&lt;( IRI ex:treats IRI )&gt;&gt; +</code> the triples a graph holds.
+      A validation starts in the default graph; this page's query map does not take <code>GRAPH</code> yet.  Comments welcome on the strawman.
     </p>
     <p class="blurb">
       In-browser demos of the <a href="https://github.com/shexjs/shex.js">shex.js</a>
@@ -158,6 +160,10 @@
        "description": "RDF 1.2 triple terms: <<( … )>> value atoms and the TRIPLE node kind",
        "example": "<#Assertion> {\n  rdf:reifies <<( @<#Person> foaf:knows @<#Person> )>> ;\n  ex:assertedBy @<#Person> ;\n  ex:confidence xsd:decimal ?\n}",
        "examples": ["triple terms"]},
+      {"dir": "graphs-tterms", "branch": "graphs-tterms",
+       "description": "datasets, in step with triple terms: GRAPH changes the current graph for everything on its right; IN and CONTAINS describe the graphs a triple is in and the triples a graph holds",
+       "example": "<#S1> {\n  GRAPH <CardCatalog> ^ex:manages @<#catalogEntry> ;\n  ex:foo xsd:string\n}\n<#Person> GRAPH ALL {\n  ex:birthDate xsd:date IN GRAPH DEFAULT @<#SourcedGraph>\n}\n<#Claim> GRAPH TERM {\n  CONTAINS <<( IRI ex:treats IRI )>> +\n}",
+       "examples": ["fixed metadata graph", "genes by graph", "WebID profiles", "sourced graphs (IN)", "graph contents (CONTAINS)"]},
       {"dir": "shexmap-params", "branch": "shexmap-conjunct-constraints",
        "description": "ShExMap call-site parameters: one shape, bound under the variable names each call site gives it",
        "example": "<component> {\n  fhir:coding { fhir:code . } ;\n  fhir:valueQuantity {\n    fhir:value xsd:float  %Map:{ bp:{bp:compRole}Val %} ;\n    fhir:units xsd:string %Map:{ bp:{bp:compRole}Units %}\n  }\n}\n<BPfhir> {\n  fhir:component @<component> AND { fhir:coding { fhir:code [sct:Systolic_Blood_Pressure] } }\n    %Map:{ bp:compRole = \"sys\" %} ;\n  fhir:component @<component> AND { fhir:coding { fhir:code [sct:Diastolic_Blood_Pressure] } }\n    %Map:{ bp:compRole = \"dia\" %}\n}",
@@ -450,7 +456,7 @@
           [/<<\(|\)>>|<<|>>/y, "k"],
           [/<[^>\s]*>/y, "i"],
           [/[?$][A-Za-z_]\w*/y, "v"],
-          [/\b(?:PREFIX|BASE|IMPORT|START|CLOSED|EXTRA|EXTENDS|ABSTRACT|OR|AND|NOT|IRI|BNODE|LITERAL|NONLITERAL|GRAPH|TERM|FRAGMENT|TRIPLE|true|false)\b/y, "k"],
+          [/\b(?:PREFIX|BASE|IMPORT|START|CLOSED|EXTRA|EXTENDS|ABSTRACT|OR|AND|NOT|IRI|BNODE|LITERAL|NONLITERAL|GRAPH|TERM|FRAGMENT|DEFAULT|ALL|IN|CONTAINS|TRIPLE|true|false)\b/y, "k"],
           [/\ba(?=\s)/y, "k"],
           [/[A-Za-z_][\w.-]*:[\w.-]*|:[\w.-]+/y, "p"],
           [/@(?=[<:A-Za-z])/y, "k"],
