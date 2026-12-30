@@ -34,8 +34,8 @@
   "dependencies": {
     "@shexjs/editor-services": "^1.0.0-alpha.33",
     "@shexjs/neighborhood-rdfjs": "^1.0.0-alpha.33",
-    "@shexjs/schema-lint": "^1.0.0-alpha.33",
-    "@shexjs/schema-repair": "^1.0.0-alpha.33",
+    "@shexjs/plugin-lint": "^1.0.0-alpha.33",
+    "@shexjs/plugin-repair": "^1.0.0-alpha.33",
     "@shexjs/util": "^1.0.0-alpha.33",
     "@shexjs/validator": "^1.0.0-alpha.33",
     "js-yaml": "^5.4.2",
@@ -59,6 +59,6 @@
     "url": "https://github.com/shexjs/shex.js/issues"
   },
   "devDependencies": {
-    "@shexjs/schema-wikibase": "^1.0.0-alpha.33"
+    "@shexjs/plugin-wikibase": "^1.0.0-alpha.33"
   }
 }

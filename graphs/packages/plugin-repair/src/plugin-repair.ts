@@ -1,0 +1,13 @@
+/** @shexjs/plugin-repair: loosen a schema until reference data conforms.
+ *
+ *   const {repair} = require("@shexjs/plugin-repair");
+ *   const result = repair(schemaText, db, [{node: "http://a.example/n1", shape: "http://a.example/S"}]);
+ *   result.text      // the schema, repaired
+ *   result.applied   // what was changed, each with the nodes it rests on
+ *   result.trail     // where each change is in result.text, what it replaced, and a way to take it back
+ */
+
+export const iri = "https://shex.js.org/plugins/Repair/";
+export {repair, conformance, RepairOptions, RepairResult, RepairError, ReferenceNode, Proposal, NodeStatus, FLAG} from "./repair";
+export {IdiomPack, IdiomContext, generalize, render, renderTripleConstraint, enumerable, namespaceOf, keyOf, kindOf, Term} from "./generalize";
+export {Observer, Deficit, Evaluation, constraintsOf} from "./observe";

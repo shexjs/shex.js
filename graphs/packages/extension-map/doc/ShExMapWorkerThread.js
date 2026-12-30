@@ -45,7 +45,10 @@ registerWorkerPlugin({
             predicate: p.predicate,
             src: p.src,
           }));
+          // frameOrigins: where in the bindings each (frame, variable) that
+          // provenance names was written
           self.postMessage({ response: "update", provenance,
+                             frameOrigins: materializer.frameOrigins,
                              quads: quads.map(q => WorkerMarshalling.rdfjsTripleToJsonTriple(q)) });
         } catch (e) {
           console.dir(e);

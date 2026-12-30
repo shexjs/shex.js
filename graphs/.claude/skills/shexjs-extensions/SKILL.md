@@ -149,6 +149,16 @@ function done (validator) { /* e.g. delete results[URL] if empty */ }
      a box of its own for an extension worth showing off (see the
      SHACL-SPARQL one). Add its bundle to the STRIP-FOR-PUBLICATION
      local-dev notice too.
+   - **A spec page: suggest it to the user.** `http://shex.io/extensions/<X>/`
+     resolves to `<X>/index.html` in shexSpec/extensions (default branch
+     `gh-pages`), and that repo's `index.html` lists the known extensions.
+     When you add a semantic-action extension, tell the user it needs both
+     (a page modelled on `PathAssert/` or `SHACL-SPARQL/`, and a line in
+     the list) and offer to write them. It is another repository, so
+     don't do it unasked. Check every statement the page makes about the
+     language against the implementation. Until the page is published,
+     the extension's `spec` link in `/index.html` carries
+     `<span class="pending">(unpublished)</span>`.
    - `doc/tests-manifest.yaml`, regenerated as above.
    - **A manifest vocabulary, if the extension's entries need attributes
      of their own** (ShExMap's outputSchemaURL, say): a scope-only
