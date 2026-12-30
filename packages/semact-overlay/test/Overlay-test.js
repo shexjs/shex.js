@@ -12,7 +12,7 @@
 const {expect} = require("chai");
 const N3 = require("n3");
 const ShExParser = require("@shexjs/parser");
-const {applyOverlay, indexOverlay, evalShapePath, NS} = require("..");
+const {applyOverlay, indexOverlay, overlayPrefixes, evalShapePath, NS} = require("..");
 
 const B = "http://a.example/";
 const EXT = "http://shex.io/extensions/Reduce/";
@@ -329,6 +329,52 @@ describe("semact overlay", function () {
     });
   });
 
+  describe("declaring prefixes", function () {
+    const V = "http://a.example/vars#";
+    const declaring = (more = "") => overlayOf(`
+      <#o> a sa:Overlay ; sa:extension <${EXT}> ;
+        sa:declare [ sa:prefix "v" ; sa:namespace "${V}" ] ${more} ;
+        sa:action [ sa:ref :S1 ; sa:code "v:x" ] .`);
+
+    it("should add them to the schema's, where extensions look", function () {
+      const schema = applyOverlay(parse(), declaring());
+      expect(schema._prefixes).to.deep.equal({"": B, v: V});
+    });
+    it("should do so for a schema that came without any", function () {
+      const schema = parse();
+      delete schema._prefixes;
+      expect(applyOverlay(schema, declaring())._prefixes).to.deep.equal({v: V});
+    });
+    it("should take the namespace as an IRI too, and a prefix the schema agrees about", function () {
+      const schema = applyOverlay(parse(), declaring(`, [ sa:prefix "" ; sa:namespace : ]`));
+      expect(schema._prefixes).to.deep.equal({"": B, v: V});
+    });
+    it("should use them in the overlay's own paths", function () {
+      const schema = applyOverlay(parse(), overlayOf(`
+        <#o> a sa:Overlay ; sa:extension <${EXT}> ;
+          sa:declare [ sa:prefix "e" ; sa:namespace "${B}" ] ;
+          sa:action [ sa:path "@e:S1~e:p2" ; sa:code "p2!" ] .`));
+      expect(actsOf(schema.shapes[0].shapeExpr.expression.expressions[1])).to.deep.equal([EXT + " p2!"]);
+    });
+    it("should refuse one that means something else to the schema, and change nothing", function () {
+      const schema = parse(), before = JSON.stringify(schema);
+      expect(() => applyOverlay(schema, declaring(`, [ sa:prefix "" ; sa:namespace "${V}" ]`)))
+        .to.throw(/declares : as <http:\/\/a.example\/vars#>, but it is already the schema's <http:\/\/a.example\/>/);
+      expect(JSON.stringify(schema)).to.equal(before);
+    });
+    it("should refuse one declared twice, two ways, or by halves", function () {
+      expect(() => applyOverlay(parse(), declaring(`, [ sa:prefix "v" ; sa:namespace "${B}" ]`))).to.throw(/declares v:/);
+      expect(() => applyOverlay(parse(), declaring(`, [ sa:prefix "w" ]`))).to.throw(/wants an sa:prefix and an sa:namespace/);
+    });
+    it("should leave the schema's alone when indexing, and hand them over", function () {
+      const schema = parse(), overlay = declaring();
+      indexOverlay(schema, overlay);
+      expect(schema._prefixes).to.deep.equal({"": B});
+      expect(overlayPrefixes(overlay)).to.deep.equal({v: V});
+      expect(overlayPrefixes(overlay, {only: B + "#other"})).to.deep.equal({});
+    });
+  });
+
   it("should expose the ShapePath evaluator it uses", function () {
     const found = evalShapePath("@<http://a.example/S1>~<http://a.example/p1>", parse());
     expect(found.length).to.equal(1);
@@ -383,6 +429,53 @@ describe("extracting an overlay", function () {
     expect(actsOf(nowShape)).to.deep.equal(actsOf(wasShape));
     expect(nowShape.expression.expressions.map(actsOf))
       .to.deep.equal(wasShape.expression.expressions.map(actsOf));
+  });
+
+  describe("from nested constraints", function () {
+    const nested = text => ShExParser.construct(B, null, {index: true})
+          .parse(`PREFIX : <${B}>\n` + text, B, undefined, "overlay-test");
+    const bare = s => JSON.stringify(s, (k, v) => k[0] === "_" ? undefined : v);
+    const back = ({schema, actions}) => applyOverlay(schema, overlayOf(overlayTurtle(actions).replace(/^PREFIX sa:.*\n/, "")));
+    const X = `%<${EXT}>`;
+
+    it("should name each by the path down to it", function () {
+      const original = nested(`<S> {
+          :sys { :value . ${X}{ a %} ; :units . ${X}{ b %} } ;
+          :dia { :value { :deep . ${X}{ c %} } } ${X}{ d %} }`);
+      const out = extractOverlay(original);
+      expect(out.left).to.deep.equal([]);
+      expect(out.actions.map(a => a.path)).to.have.members([
+        `@<${B}S>~<${B}sys>/valueExpr~<${B}value>`, `@<${B}S>~<${B}sys>/valueExpr~<${B}units>`,
+        `@<${B}S>~<${B}dia>/valueExpr~<${B}value>/valueExpr~<${B}deep>`, `@<${B}S>~<${B}dia>`]);
+      expect(bare(out.schema)).to.not.include("SemAct");
+      expect(bare(back(out))).to.equal(bare(original));
+    });
+    it("should reach an action on the nested shape itself, and through a labelled constraint", function () {
+      const original = nested(`<S> { $<S-sys> :sys { :value . ${X}{ a %} } }`);
+      original.shapes[0].shapeExpr.expression.valueExpr.semActs = [{type: "SemAct", name: EXT, code: " shape "}];
+      const out = extractOverlay(original);
+      expect(out.left).to.deep.equal([]);
+      expect(bare(back(out))).to.equal(bare(original));
+    });
+    it("should leave those under a predicate that is there twice", function () {
+      const original = nested(`<S> { :c { :value . ${X}{ a %} } ; :c { :value . ${X}{ b %} } }`);
+      const out = extractOverlay(original);
+      expect(out.actions).to.deep.equal([]);
+      expect(out.left).to.have.length(2);
+      expect(bare(out.schema)).to.equal(bare(original));
+    });
+    it("should never name an element by a path that finds another", function () {
+      const original = nested(`<S> { :p . ${X}{ a %} } AND { :p . ${X}{ b %} ; :q { :r . ${X}{ c %} } }
+                               <T> NOT { :p . ${X}{ d %} }`);
+      const out = extractOverlay(original);
+      expect(out.actions.length + out.left.length).to.equal(4);
+      expect(bare(back(out))).to.equal(bare(original));
+    });
+  });
+
+  it("should declare the prefixes it is given", function () {
+    const ttl = overlayTurtle(extractOverlay(withActions()).actions, {prefixes: {v: "http://a.example/vars#"}});
+    expect(overlayPrefixes(overlayOf(ttl.replace(/^PREFIX sa:.*\n/, "")))).to.deep.equal({v: "http://a.example/vars#"});
   });
 
   /* A constraint inside a ShapeAnd has no id and no step this writes, so

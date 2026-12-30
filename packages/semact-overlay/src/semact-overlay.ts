@@ -35,6 +35,9 @@ export const Vocab = {
   extension: NS + 'extension',
   order:     NS + 'order',
   start:     NS + 'start',
+  declare:   NS + 'declare',
+  prefix:    NS + 'prefix',
+  namespace: NS + 'namespace',
 };
 const RDF_type = 'http://www.w3.org/1999/02/22-rdf-syntax-ns#type';
 
@@ -86,7 +89,10 @@ interface Binding {
  */
 export function applyOverlay (schema: any, overlay: QuadSource, options: OverlayOptions = {}): any {
   const started = new Set<any>();
-  for (const b of bind(schema, overlay, options)) {
+  const bindings = bind(schema, overlay, options), declared = overlayPrefixes(overlay, options);
+  if (Object.keys(declared).length > 0)
+    schema._prefixes = Object.assign({}, schema._prefixes, declared);
+  for (const b of bindings) {
     if (b.target === schema) {  // sa:start -- the schema's own startActs
       if (options.replace && !started.has(schema)) { schema.startActs = []; started.add(schema); }
       schema.startActs = (schema.startActs || []).concat([b.semAct]);
@@ -111,6 +117,10 @@ export function applyOverlay (schema: any, overlay: QuadSource, options: Overlay
  * `replace` has nothing to do here.  It is for keeping a second run of an
  * overlay from stacking actions onto the schema, and a run of this one
  * builds a new Map rather than adding to anything.
+ *
+ * Nor does the schema learn the prefixes the overlay declares.  An extension
+ * looks its names up in the prefixes it is registered with, so give it
+ * `overlayPrefixes` along with the schema's.
  */
 export function indexOverlay (schema: any, overlay: QuadSource,
                               options: OverlayOptions = {}): Map<any, SemAct[]> {
@@ -128,6 +138,41 @@ export function indexOverlay (schema: any, overlay: QuadSource,
 }
 
 /**
+ * The prefixes an overlay declares for its own codes and paths:
+ *
+ *     <#map> sa:declare [ sa:prefix "bp" ; sa:namespace "http://a.example/bp#" ] .
+ *
+ * A code's names are looked up in the schema's prefixes, which would leave a
+ * schema declaring names that only its actions use.  They are said in RDF
+ * because a Turtle document's own PREFIXes are gone once it is parsed.
+ */
+export function overlayPrefixes (overlay: QuadSource, options: OverlayOptions = {}): {[prefix: string]: string} {
+  const found: {[prefix: string]: string} = {};
+  for (const root of overlays(overlay, options))
+    for (const {object: d} of overlay.getQuads(root, Vocab.declare, null)) {
+      const prefix = one(overlay, d, Vocab.prefix), namespace = one(overlay, d, Vocab.namespace);
+      if (prefix === undefined || namespace === undefined)
+        throw Error(`an sa:declare on <${root.value}> wants an sa:prefix and an sa:namespace`);
+      agree(prefix, namespace, found, 'declared as');
+      found[prefix] = namespace;
+    }
+  return found;
+}
+
+/** An extension has one set of prefixes for every code it runs, so a prefix can only mean one thing. */
+function agree (prefix: string, namespace: string, others: {[prefix: string]: string}, how: string): void {
+  if (Object.prototype.hasOwnProperty.call(others, prefix) && others[prefix] !== namespace)
+    throw Error(`the overlay declares ${prefix}: as <${namespace}>, but it is ${how} <${others[prefix]}>`);
+}
+
+/** the sa:Overlays to read */
+function overlays (overlay: QuadSource, options: OverlayOptions): any[] {
+  return overlay.getQuads(null, RDF_type, Vocab.Overlay)
+    .map(q => q.subject)
+    .filter(s => options.only === undefined || s.value === options.only);
+}
+
+/**
  * The overlay's actions, each resolved to the element it lands on.
  *
  * Same element, more than one action: order by sa:order, then by the code
@@ -135,6 +180,12 @@ export function indexOverlay (schema: any, overlay: QuadSource,
  */
 function bind (schema: any, overlay: QuadSource, options: OverlayOptions): Binding[] {
   const index = ShExIndexVisitor.index(schema);
+  const declared = overlayPrefixes(overlay, options);
+  for (const p of Object.keys(declared)) {
+    agree(p, declared[p], schema._prefixes || {}, 'already the schema\'s');
+    agree(p, declared[p], options.prefixes || {}, 'already');
+  }
+  options = Object.assign({}, options, {prefixes: Object.assign({}, options.prefixes, declared)});
   const bindings = readOverlay(overlay, options)
         .map(spec => resolve(spec, schema, index, options));
   bindings.sort((l, r) => l.order - r.order || cmp(l.semAct.code, r.semAct.code));
@@ -162,14 +213,13 @@ interface ActionSpec {
 }
 
 function readOverlay (overlay: QuadSource, options: OverlayOptions): ActionSpec[] {
-  const overlays = overlay.getQuads(null, RDF_type, Vocab.Overlay)
-        .filter(q => options.only === undefined || q.subject.value === options.only);
-  if (overlays.length === 0 && options.only !== undefined)
+  const roots = overlays(overlay, options);
+  if (roots.length === 0 && options.only !== undefined)
     throw Error(`no <${options.only}> a sa:Overlay in the overlay document`);
 
-  return overlays.flatMap((root: any) => {
-    const fallbackName = one(overlay, root.subject, Vocab.extension);
-    return overlay.getQuads(root.subject, Vocab.action, null).map(q => {
+  return roots.flatMap((root: any) => {
+    const fallbackName = one(overlay, root, Vocab.extension);
+    return overlay.getQuads(root, Vocab.action, null).map(q => {
       const a = q.object;
       const ref = one(overlay, a, Vocab.ref);
       const path = one(overlay, a, Vocab.path);
@@ -178,11 +228,11 @@ function readOverlay (overlay: QuadSource, options: OverlayOptions): ActionSpec[
             .filter(x => x);
       if (named.length !== 1)
         throw Error(`an sa:action wants exactly one of sa:ref, sa:path or sa:start; `
-                    + (named.length ? `<${root.subject.value}> gave ${named.join(' and ')}`
-                                    : `<${root.subject.value}> gave none`));
+                    + (named.length ? `<${root.value}> gave ${named.join(' and ')}`
+                                    : `<${root.value}> gave none`));
       const name = one(overlay, a, Vocab.extension) || fallbackName;
       if (!name)
-        throw Error(`no sa:extension on ${named[0]} or on <${root.subject.value}>: `
+        throw Error(`no sa:extension on ${named[0]} or on <${root.value}>: `
                     + `an action has to say which extension runs it`);
       const order = one(overlay, a, Vocab.order);
       return {
@@ -291,8 +341,9 @@ interface Extraction {
  *
  * The way back for a schema that already has `%<ext>{...%}` through it: what
  * comes out is a schema anyone can read and a list of actions that puts them
- * back.  An element an overlay can't name -- no id, and no ShapePath this
- * knows how to write for it -- keeps its actions, and is listed in `left`.
+ * back.  A constraint nested in another's value is named by the path down to
+ * it.  An element an overlay can't name -- no id, and no ShapePath this knows
+ * how to write that selects it and nothing else -- keeps its actions, and is listed in `left`.
  */
 export function extractOverlay (schema: any): Extraction {
   const copy = JSON.parse(JSON.stringify(schema));
@@ -310,11 +361,12 @@ export function extractOverlay (schema: any): Extraction {
       ? decl.id : null;
     shapeExpr(decl.type === 'ShapeDecl' ? decl.shapeExpr : decl,
               label === null ? null : {ref: label},
-              label, `<${decl.id}>`);
+              label === null ? null : `@<${label}>`, `<${decl.id}>`);
   });
   return {schema: copy, actions, left};
 
-  function shapeExpr (expr: any, naming: any, label: string | null, where: string): void {
+  /** `path`: the ShapePath to `expr`, or null when there is none to write */
+  function shapeExpr (expr: any, naming: any, path: string | null, where: string): void {
     if (expr === null || typeof expr !== 'object')
       return;
     take(expr, naming, where);
@@ -323,48 +375,56 @@ export function extractOverlay (schema: any): Extraction {
     case 'ShapeOr':
       // a conjunct has no id and no step this writes, so it names nothing
       return expr.shapeExprs.forEach((e: any, i: number) =>
-        shapeExpr(e, null, label, `${where}/shapeExprs[${i}]`));
+        shapeExpr(e, null, path, `${where}/shapeExprs[${i}]`));
     case 'ShapeNot':
-      return shapeExpr(expr.shapeExpr, null, label, `${where}/shapeExpr`);
+      return shapeExpr(expr.shapeExpr, null, path, `${where}/shapeExpr`);
     case 'Shape':
-      return tripleExpr(expr.expression, label, `${where}/expression`,
+      return tripleExpr(expr.expression, path, `${where}/expression`,
                         countPredicates(expr.expression));
     default:
       return;
     }
   }
 
-  function tripleExpr (expr: any, label: string | null, where: string,
+  function tripleExpr (expr: any, path: string | null, where: string,
                        counts: {[p: string]: number}): void {
     if (expr === null || typeof expr !== 'object')
       return;
     // A triple constraint with an id is named by it; without one, the
-    // predicate shortcut reaches it, so long as the shape has a label and
-    // only one constraint on that predicate.
+    // predicate shortcut reaches it, so long as there is a path to the shape
+    // and only one constraint on that predicate.
+    const step = expr.type === 'TripleConstraint' && path !== null && counts[expr.predicate] === 1
+      ? `${path}~<${expr.predicate}>` : null;
     const naming = expr.id !== undefined && expr.id.substr(0, 2) !== '_:'
       ? {ref: expr.id}
-      : expr.type === 'TripleConstraint' && label !== null && counts[expr.predicate] === 1
-        ? {path: `@<${label}>~<${expr.predicate}>`}
-        : null;
+      : step !== null ? {path: step} : null;
     take(expr, naming, where);
     if (expr.type === 'EachOf' || expr.type === 'OneOf')
       expr.expressions.forEach((e: any, i: number) =>
-        tripleExpr(e, label, `${where}/expressions[${i}]`, counts));
-    if (expr.type === 'TripleConstraint')
-      shapeExpr(expr.valueExpr, null, null, `${where}/valueExpr`);
+        tripleExpr(e, path, `${where}/expressions[${i}]`, counts));
+    if (expr.type === 'TripleConstraint') {
+      const value = step === null ? null : `${step}/valueExpr`;
+      shapeExpr(expr.valueExpr, value === null ? null : {path: value}, value, `${where}/valueExpr`);
+    }
   }
 
   function take (elt: any, naming: any, where: string): void {
     const acts: SemAct[] = elt.semActs;
     if (acts === undefined || acts.length === 0)
       return;
-    if (naming === null) {
+    if (naming === null || (naming.path !== undefined && !selects(naming.path, elt))) {
       left.push({where, semActs: acts});
       return;
     }
     acts.forEach((a, i) => actions.push(
       Object.assign({}, naming, {name: a.name, code: a.code, order: i})));
     delete elt.semActs;
+  }
+
+  /** does `path` find `elt` and nothing else?  What applyOverlay will ask. */
+  function selects (path: string, elt: any): boolean {
+    const found = evalShapePath(path, copy);
+    return found.length === 1 && found[0] === elt;
   }
 
   function countPredicates (expr: any): {[p: string]: number} {
@@ -384,11 +444,15 @@ export function extractOverlay (schema: any): Extraction {
 /** the Turtle for a list of extracted actions */
 export function overlayTurtle (actions: ExtractedAction[], options: {
   subject?: string, extension?: string,
+  /** what to sa:declare: the prefixes the codes use and the schema shouldn't have to */
+  prefixes?: {[prefix: string]: string},
 } = {}): string {
   const subject = options.subject || '<#overlay>';
   const shared = options.extension
     || (actions.length && actions.every(a => a.name === actions[0].name)
         ? actions[0].name : undefined);
+  const declared = Object.entries(options.prefixes || {}).map(([p, ns]) =>
+    `  sa:declare [ sa:prefix ${quote(p)} ; sa:namespace ${quote(ns)} ] ;\n`).join('');
   const lines = actions.map(a => {
     const parts = [
       a.start ? 'sa:start true' : a.ref !== undefined ? `sa:ref <${a.ref}>`
@@ -401,6 +465,7 @@ export function overlayTurtle (actions: ExtractedAction[], options: {
   });
   return `PREFIX sa: <${NS}>\n\n${subject} a sa:Overlay ;\n`
     + (shared === undefined ? '' : `  sa:extension <${shared}> ;\n`)
+    + declared
     + (lines.length ? '  sa:action\n' + lines.join(' ,\n') + '\n' : '')
     + '.\n';
 }
