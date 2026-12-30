@@ -7863,17 +7863,18 @@ __webpack_require__.d(__webpack_exports__, {
 });
 
 // EXTERNAL MODULE: ../../node_modules/abort-controller/browser.js
-var browser_namespaceFn = () => {
+const browser_namespaceFn = () => {
 	return __webpack_require__(7083);
 };
 
 // EXTERNAL MODULE: ../../node_modules/buffer/index.js
-var buffer_namespaceFn = () => {
-	return __webpack_require__(1048);
+let buffer;
+const buffer_namespaceFn = (buffer_uncached) => {
+	return buffer_uncached ? __webpack_require__(1048) : buffer || (buffer = __webpack_require__(1048));
 };
 
 // EXTERNAL MODULE: ../neighborhood-sparql/node_modules/readable-stream/lib/internal/streams/add-abort-signal.js
-var add_abort_signal_namespaceFn = () => {
+const add_abort_signal_namespaceFn = () => {
 	return __webpack_require__(8352);
 };
 
@@ -7881,9 +7882,9 @@ var add_abort_signal_namespaceFn = () => {
 var compose_namespaceFn = /*#__PURE__*/__webpack_require__.cw((module) => {
 
 
-const { pipeline } = (pipeline_namespaceFn())
-const Duplex = (duplex_namespaceFn())
-const { destroyer } = (destroy_namespaceFn())
+const { pipeline } = (pipeline_namespaceFn(1))
+const Duplex = (duplex_namespaceFn(1))
+const { destroyer } = (destroy_namespaceFn(1))
 const {
   isNodeStream,
   isReadable,
@@ -7892,12 +7893,12 @@ const {
   isTransformStream,
   isWritableStream,
   isReadableStream
-} = (utils_namespaceFn())
+} = (utils_namespaceFn(1))
 const {
   AbortError,
   codes: { ERR_INVALID_ARG_VALUE, ERR_MISSING_ARGS }
-} = (errors_namespaceFn())
-const eos = (end_of_stream_namespaceFn())
+} = (errors_namespaceFn(1))
+const eos = (end_of_stream_namespaceFn(1))
 module.exports = function compose(...streams) {
   if (streams.length === 0) {
     throw new ERR_MISSING_ARGS('streams')
@@ -8077,22 +8078,22 @@ module.exports = function compose(...streams) {
 });
 
 // EXTERNAL MODULE: ../neighborhood-sparql/node_modules/readable-stream/lib/internal/streams/destroy.js
-var destroy_namespaceFn = () => {
+const destroy_namespaceFn = () => {
 	return __webpack_require__(2965);
 };
 
 // EXTERNAL MODULE: ../neighborhood-sparql/node_modules/readable-stream/lib/internal/streams/duplex.js
-var duplex_namespaceFn = () => {
+const duplex_namespaceFn = () => {
 	return __webpack_require__(1885);
 };
 
 // EXTERNAL MODULE: ../neighborhood-sparql/node_modules/readable-stream/lib/internal/streams/end-of-stream.js
-var end_of_stream_namespaceFn = () => {
+const end_of_stream_namespaceFn = () => {
 	return __webpack_require__(9907);
 };
 
 // EXTERNAL MODULE: ../neighborhood-sparql/node_modules/readable-stream/lib/internal/streams/legacy.js
-var legacy_namespaceFn = () => {
+const legacy_namespaceFn = () => {
 	return __webpack_require__(6788);
 };
 
@@ -8100,19 +8101,19 @@ var legacy_namespaceFn = () => {
 var operators_namespaceFn = /*#__PURE__*/__webpack_require__.cw((module) => {
 
 
-const AbortController = globalThis.AbortController || (browser_namespaceFn().AbortController)
+const AbortController = globalThis.AbortController || (browser_namespaceFn(1).AbortController)
 const {
   codes: { ERR_INVALID_ARG_VALUE, ERR_INVALID_ARG_TYPE, ERR_MISSING_ARGS, ERR_OUT_OF_RANGE },
   AbortError
-} = (errors_namespaceFn())
-const { validateAbortSignal, validateInteger, validateObject } = (validators_namespaceFn())
-const kWeakHandler = (primordials_namespaceFn().Symbol)('kWeak')
-const kResistStopPropagation = (primordials_namespaceFn().Symbol)('kResistStopPropagation')
-const { finished } = (end_of_stream_namespaceFn())
+} = (errors_namespaceFn(1))
+const { validateAbortSignal, validateInteger, validateObject } = (validators_namespaceFn(1))
+const kWeakHandler = (primordials_namespaceFn(1).Symbol)('kWeak')
+const kResistStopPropagation = (primordials_namespaceFn(1).Symbol)('kResistStopPropagation')
+const { finished } = (end_of_stream_namespaceFn(1))
 const staticCompose = (compose_namespaceFn())
-const { addAbortSignalNoValidate } = (add_abort_signal_namespaceFn())
-const { isWritable, isNodeStream } = (utils_namespaceFn())
-const { deprecate } = (util_namespaceFn())
+const { addAbortSignalNoValidate } = (add_abort_signal_namespaceFn(1))
+const { isWritable, isNodeStream } = (utils_namespaceFn(1))
+const { deprecate } = (util_namespaceFn(1))
 const {
   ArrayPrototypePush,
   Boolean,
@@ -8124,7 +8125,7 @@ const {
   PromiseResolve,
   PromisePrototypeThen,
   Symbol
-} = (primordials_namespaceFn())
+} = (primordials_namespaceFn(1))
 const kEmpty = Symbol('kEmpty')
 const kEof = Symbol('kEof')
 function compose(stream, options) {
@@ -8166,7 +8167,7 @@ function map(fn, options) {
   validateInteger(highWaterMark, 'options.highWaterMark', 0)
   highWaterMark += concurrency
   return async function* map() {
-    const signal = (util_namespaceFn()/* AbortSignalAny */.x4)(
+    const signal = (util_namespaceFn(1)/* AbortSignalAny */.x4)(
       [options === null || options === undefined ? undefined : options.signal].filter(Boolean)
     )
     const stream = this
@@ -8559,42 +8560,42 @@ module.exports.promiseReturningOperators = {
 });
 
 // EXTERNAL MODULE: ../neighborhood-sparql/node_modules/readable-stream/lib/internal/streams/passthrough.js
-var passthrough_namespaceFn = () => {
+const passthrough_namespaceFn = () => {
 	return __webpack_require__(681);
 };
 
 // EXTERNAL MODULE: ../neighborhood-sparql/node_modules/readable-stream/lib/internal/streams/pipeline.js
-var pipeline_namespaceFn = () => {
+const pipeline_namespaceFn = () => {
 	return __webpack_require__(6153);
 };
 
 // EXTERNAL MODULE: ../neighborhood-sparql/node_modules/readable-stream/lib/internal/streams/readable.js
-var readable_namespaceFn = () => {
+const readable_namespaceFn = () => {
 	return __webpack_require__(8339);
 };
 
 // EXTERNAL MODULE: ../neighborhood-sparql/node_modules/readable-stream/lib/internal/streams/state.js
-var state_namespaceFn = () => {
+const state_namespaceFn = () => {
 	return __webpack_require__(4982);
 };
 
 // EXTERNAL MODULE: ../neighborhood-sparql/node_modules/readable-stream/lib/internal/streams/transform.js
-var transform_namespaceFn = () => {
+const transform_namespaceFn = () => {
 	return __webpack_require__(1699);
 };
 
 // EXTERNAL MODULE: ../neighborhood-sparql/node_modules/readable-stream/lib/internal/streams/utils.js
-var utils_namespaceFn = () => {
+const utils_namespaceFn = () => {
 	return __webpack_require__(3166);
 };
 
 // EXTERNAL MODULE: ../neighborhood-sparql/node_modules/readable-stream/lib/internal/streams/writable.js
-var writable_namespaceFn = () => {
+const writable_namespaceFn = () => {
 	return __webpack_require__(9735);
 };
 
 // EXTERNAL MODULE: ../neighborhood-sparql/node_modules/readable-stream/lib/internal/validators.js
-var validators_namespaceFn = () => {
+const validators_namespaceFn = () => {
 	return __webpack_require__(6966);
 };
 
@@ -8639,17 +8640,17 @@ module.exports["default"] = module.exports
 });
 
 // EXTERNAL MODULE: ../neighborhood-sparql/node_modules/readable-stream/lib/ours/errors.js
-var errors_namespaceFn = () => {
+const errors_namespaceFn = () => {
 	return __webpack_require__(6760);
 };
 
 // EXTERNAL MODULE: ../neighborhood-sparql/node_modules/readable-stream/lib/ours/primordials.js
-var primordials_namespaceFn = () => {
+const primordials_namespaceFn = () => {
 	return __webpack_require__(7379);
 };
 
 // EXTERNAL MODULE: ../neighborhood-sparql/node_modules/readable-stream/lib/ours/util.js
-var util_namespaceFn = () => {
+const util_namespaceFn = () => {
 	return __webpack_require__(3503);
 };
 
@@ -8680,33 +8681,33 @@ var stream_namespaceFn = /*#__PURE__*/__webpack_require__.cw((module) => {
 
 /* replacement start */
 
-const { Buffer } = (buffer_namespaceFn())
+const { Buffer } = (buffer_namespaceFn(1))
 
 /* replacement end */
 
-const { ObjectDefineProperty, ObjectKeys, ReflectApply } = (primordials_namespaceFn())
+const { ObjectDefineProperty, ObjectKeys, ReflectApply } = (primordials_namespaceFn(1))
 const {
   promisify: { custom: customPromisify }
-} = (util_namespaceFn())
+} = (util_namespaceFn(1))
 const { streamReturningOperators, promiseReturningOperators } = (operators_namespaceFn())
 const {
   codes: { ERR_ILLEGAL_CONSTRUCTOR }
-} = (errors_namespaceFn())
+} = (errors_namespaceFn(1))
 const compose = (compose_namespaceFn())
-const { setDefaultHighWaterMark, getDefaultHighWaterMark } = (state_namespaceFn())
-const { pipeline } = (pipeline_namespaceFn())
-const { destroyer } = (destroy_namespaceFn())
-const eos = (end_of_stream_namespaceFn())
+const { setDefaultHighWaterMark, getDefaultHighWaterMark } = (state_namespaceFn(1))
+const { pipeline } = (pipeline_namespaceFn(1))
+const { destroyer } = (destroy_namespaceFn(1))
+const eos = (end_of_stream_namespaceFn(1))
 const internalBuffer = (/* unused pure expression or super */ null && ({}))
 const promises = (promises_namespaceFn())
-const utils = (utils_namespaceFn())
-const Stream = (module.exports = (legacy_namespaceFn().Stream))
+const utils = (utils_namespaceFn(1))
+const Stream = (module.exports = (legacy_namespaceFn(1).Stream))
 Stream.isDestroyed = utils.isDestroyed
 Stream.isDisturbed = utils.isDisturbed
 Stream.isErrored = utils.isErrored
 Stream.isReadable = utils.isReadable
 Stream.isWritable = utils.isWritable
-Stream.Readable = (readable_namespaceFn())
+Stream.Readable = (readable_namespaceFn(1))
 for (const key of ObjectKeys(streamReturningOperators)) {
   const op = streamReturningOperators[key]
   function fn(...args) {
@@ -8755,12 +8756,12 @@ for (const key of ObjectKeys(promiseReturningOperators)) {
     writable: true
   })
 }
-Stream.Writable = (writable_namespaceFn())
-Stream.Duplex = (duplex_namespaceFn())
-Stream.Transform = (transform_namespaceFn())
-Stream.PassThrough = (passthrough_namespaceFn())
+Stream.Writable = (writable_namespaceFn(1))
+Stream.Duplex = (duplex_namespaceFn(1))
+Stream.Transform = (transform_namespaceFn(1))
+Stream.PassThrough = (passthrough_namespaceFn(1))
 Stream.pipeline = pipeline
-const { addAbortSignal } = (add_abort_signal_namespaceFn())
+const { addAbortSignal } = (add_abort_signal_namespaceFn(1))
 Stream.addAbortSignal = addAbortSignal
 Stream.finished = eos
 Stream.destroy = destroyer
@@ -8805,10 +8806,10 @@ Stream._uint8ArrayToBuffer = function _uint8ArrayToBuffer(chunk) {
 var promises_namespaceFn = /*#__PURE__*/__webpack_require__.cw((module) => {
 
 
-const { ArrayPrototypePop, Promise } = (primordials_namespaceFn())
-const { isIterable, isNodeStream, isWebStream } = (utils_namespaceFn())
-const { pipelineImpl: pl } = (pipeline_namespaceFn())
-const { finished } = (end_of_stream_namespaceFn())
+const { ArrayPrototypePop, Promise } = (primordials_namespaceFn(1))
+const { isIterable, isNodeStream, isWebStream } = (utils_namespaceFn(1))
+const { pipelineImpl: pl } = (pipeline_namespaceFn(1))
+const { finished } = (end_of_stream_namespaceFn(1))
 ;(stream_namespaceFn())
 function pipeline(...streams) {
   return new Promise((resolve, reject) => {
@@ -10034,7 +10035,7 @@ class Quad extends Term {
                       this._graph.equals(other.graph);
   }
 }
-;
+
 
 // ### Escapes the quotes within the given literal
 function escapeQuotes(id) {
@@ -22288,17 +22289,18 @@ __webpack_require__.d(__webpack_exports__, {
 });
 
 // EXTERNAL MODULE: ../../node_modules/abort-controller/browser.js
-var browser_namespaceFn = () => {
+const browser_namespaceFn = () => {
 	return __webpack_require__(7083);
 };
 
 // EXTERNAL MODULE: ../../node_modules/buffer/index.js
-var buffer_namespaceFn = () => {
-	return __webpack_require__(1048);
+let buffer;
+const buffer_namespaceFn = (buffer_uncached) => {
+	return buffer_uncached ? __webpack_require__(1048) : buffer || (buffer = __webpack_require__(1048));
 };
 
 // EXTERNAL MODULE: ../neighborhood-wikibase/node_modules/readable-stream/lib/internal/streams/add-abort-signal.js
-var add_abort_signal_namespaceFn = () => {
+const add_abort_signal_namespaceFn = () => {
 	return __webpack_require__(8068);
 };
 
@@ -22306,9 +22308,9 @@ var add_abort_signal_namespaceFn = () => {
 var compose_namespaceFn = /*#__PURE__*/__webpack_require__.cw((module) => {
 
 
-const { pipeline } = (pipeline_namespaceFn())
-const Duplex = (duplex_namespaceFn())
-const { destroyer } = (destroy_namespaceFn())
+const { pipeline } = (pipeline_namespaceFn(1))
+const Duplex = (duplex_namespaceFn(1))
+const { destroyer } = (destroy_namespaceFn(1))
 const {
   isNodeStream,
   isReadable,
@@ -22317,12 +22319,12 @@ const {
   isTransformStream,
   isWritableStream,
   isReadableStream
-} = (utils_namespaceFn())
+} = (utils_namespaceFn(1))
 const {
   AbortError,
   codes: { ERR_INVALID_ARG_VALUE, ERR_MISSING_ARGS }
-} = (errors_namespaceFn())
-const eos = (end_of_stream_namespaceFn())
+} = (errors_namespaceFn(1))
+const eos = (end_of_stream_namespaceFn(1))
 module.exports = function compose(...streams) {
   if (streams.length === 0) {
     throw new ERR_MISSING_ARGS('streams')
@@ -22502,22 +22504,22 @@ module.exports = function compose(...streams) {
 });
 
 // EXTERNAL MODULE: ../neighborhood-wikibase/node_modules/readable-stream/lib/internal/streams/destroy.js
-var destroy_namespaceFn = () => {
+const destroy_namespaceFn = () => {
 	return __webpack_require__(3465);
 };
 
 // EXTERNAL MODULE: ../neighborhood-wikibase/node_modules/readable-stream/lib/internal/streams/duplex.js
-var duplex_namespaceFn = () => {
+const duplex_namespaceFn = () => {
 	return __webpack_require__(5737);
 };
 
 // EXTERNAL MODULE: ../neighborhood-wikibase/node_modules/readable-stream/lib/internal/streams/end-of-stream.js
-var end_of_stream_namespaceFn = () => {
+const end_of_stream_namespaceFn = () => {
 	return __webpack_require__(3575);
 };
 
 // EXTERNAL MODULE: ../neighborhood-wikibase/node_modules/readable-stream/lib/internal/streams/legacy.js
-var legacy_namespaceFn = () => {
+const legacy_namespaceFn = () => {
 	return __webpack_require__(6408);
 };
 
@@ -22525,19 +22527,19 @@ var legacy_namespaceFn = () => {
 var operators_namespaceFn = /*#__PURE__*/__webpack_require__.cw((module) => {
 
 
-const AbortController = globalThis.AbortController || (browser_namespaceFn().AbortController)
+const AbortController = globalThis.AbortController || (browser_namespaceFn(1).AbortController)
 const {
   codes: { ERR_INVALID_ARG_VALUE, ERR_INVALID_ARG_TYPE, ERR_MISSING_ARGS, ERR_OUT_OF_RANGE },
   AbortError
-} = (errors_namespaceFn())
-const { validateAbortSignal, validateInteger, validateObject } = (validators_namespaceFn())
-const kWeakHandler = (primordials_namespaceFn().Symbol)('kWeak')
-const kResistStopPropagation = (primordials_namespaceFn().Symbol)('kResistStopPropagation')
-const { finished } = (end_of_stream_namespaceFn())
+} = (errors_namespaceFn(1))
+const { validateAbortSignal, validateInteger, validateObject } = (validators_namespaceFn(1))
+const kWeakHandler = (primordials_namespaceFn(1).Symbol)('kWeak')
+const kResistStopPropagation = (primordials_namespaceFn(1).Symbol)('kResistStopPropagation')
+const { finished } = (end_of_stream_namespaceFn(1))
 const staticCompose = (compose_namespaceFn())
-const { addAbortSignalNoValidate } = (add_abort_signal_namespaceFn())
-const { isWritable, isNodeStream } = (utils_namespaceFn())
-const { deprecate } = (util_namespaceFn())
+const { addAbortSignalNoValidate } = (add_abort_signal_namespaceFn(1))
+const { isWritable, isNodeStream } = (utils_namespaceFn(1))
+const { deprecate } = (util_namespaceFn(1))
 const {
   ArrayPrototypePush,
   Boolean,
@@ -22549,7 +22551,7 @@ const {
   PromiseResolve,
   PromisePrototypeThen,
   Symbol
-} = (primordials_namespaceFn())
+} = (primordials_namespaceFn(1))
 const kEmpty = Symbol('kEmpty')
 const kEof = Symbol('kEof')
 function compose(stream, options) {
@@ -22591,7 +22593,7 @@ function map(fn, options) {
   validateInteger(highWaterMark, 'options.highWaterMark', 0)
   highWaterMark += concurrency
   return async function* map() {
-    const signal = (util_namespaceFn()/* AbortSignalAny */.x4)(
+    const signal = (util_namespaceFn(1)/* AbortSignalAny */.x4)(
       [options === null || options === undefined ? undefined : options.signal].filter(Boolean)
     )
     const stream = this
@@ -22984,42 +22986,42 @@ module.exports.promiseReturningOperators = {
 });
 
 // EXTERNAL MODULE: ../neighborhood-wikibase/node_modules/readable-stream/lib/internal/streams/passthrough.js
-var passthrough_namespaceFn = () => {
+const passthrough_namespaceFn = () => {
 	return __webpack_require__(4349);
 };
 
 // EXTERNAL MODULE: ../neighborhood-wikibase/node_modules/readable-stream/lib/internal/streams/pipeline.js
-var pipeline_namespaceFn = () => {
+const pipeline_namespaceFn = () => {
 	return __webpack_require__(4261);
 };
 
 // EXTERNAL MODULE: ../neighborhood-wikibase/node_modules/readable-stream/lib/internal/streams/readable.js
-var readable_namespaceFn = () => {
+const readable_namespaceFn = () => {
 	return __webpack_require__(7775);
 };
 
 // EXTERNAL MODULE: ../neighborhood-wikibase/node_modules/readable-stream/lib/internal/streams/state.js
-var state_namespaceFn = () => {
+const state_namespaceFn = () => {
 	return __webpack_require__(8402);
 };
 
 // EXTERNAL MODULE: ../neighborhood-wikibase/node_modules/readable-stream/lib/internal/streams/transform.js
-var transform_namespaceFn = () => {
+const transform_namespaceFn = () => {
 	return __webpack_require__(6479);
 };
 
 // EXTERNAL MODULE: ../neighborhood-wikibase/node_modules/readable-stream/lib/internal/streams/utils.js
-var utils_namespaceFn = () => {
+const utils_namespaceFn = () => {
 	return __webpack_require__(8970);
 };
 
 // EXTERNAL MODULE: ../neighborhood-wikibase/node_modules/readable-stream/lib/internal/streams/writable.js
-var writable_namespaceFn = () => {
+const writable_namespaceFn = () => {
 	return __webpack_require__(6963);
 };
 
 // EXTERNAL MODULE: ../neighborhood-wikibase/node_modules/readable-stream/lib/internal/validators.js
-var validators_namespaceFn = () => {
+const validators_namespaceFn = () => {
 	return __webpack_require__(6138);
 };
 
@@ -23064,17 +23066,17 @@ module.exports["default"] = module.exports
 });
 
 // EXTERNAL MODULE: ../neighborhood-wikibase/node_modules/readable-stream/lib/ours/errors.js
-var errors_namespaceFn = () => {
+const errors_namespaceFn = () => {
 	return __webpack_require__(9228);
 };
 
 // EXTERNAL MODULE: ../neighborhood-wikibase/node_modules/readable-stream/lib/ours/primordials.js
-var primordials_namespaceFn = () => {
+const primordials_namespaceFn = () => {
 	return __webpack_require__(2351);
 };
 
 // EXTERNAL MODULE: ../neighborhood-wikibase/node_modules/readable-stream/lib/ours/util.js
-var util_namespaceFn = () => {
+const util_namespaceFn = () => {
 	return __webpack_require__(4155);
 };
 
@@ -23105,33 +23107,33 @@ var stream_namespaceFn = /*#__PURE__*/__webpack_require__.cw((module) => {
 
 /* replacement start */
 
-const { Buffer } = (buffer_namespaceFn())
+const { Buffer } = (buffer_namespaceFn(1))
 
 /* replacement end */
 
-const { ObjectDefineProperty, ObjectKeys, ReflectApply } = (primordials_namespaceFn())
+const { ObjectDefineProperty, ObjectKeys, ReflectApply } = (primordials_namespaceFn(1))
 const {
   promisify: { custom: customPromisify }
-} = (util_namespaceFn())
+} = (util_namespaceFn(1))
 const { streamReturningOperators, promiseReturningOperators } = (operators_namespaceFn())
 const {
   codes: { ERR_ILLEGAL_CONSTRUCTOR }
-} = (errors_namespaceFn())
+} = (errors_namespaceFn(1))
 const compose = (compose_namespaceFn())
-const { setDefaultHighWaterMark, getDefaultHighWaterMark } = (state_namespaceFn())
-const { pipeline } = (pipeline_namespaceFn())
-const { destroyer } = (destroy_namespaceFn())
-const eos = (end_of_stream_namespaceFn())
+const { setDefaultHighWaterMark, getDefaultHighWaterMark } = (state_namespaceFn(1))
+const { pipeline } = (pipeline_namespaceFn(1))
+const { destroyer } = (destroy_namespaceFn(1))
+const eos = (end_of_stream_namespaceFn(1))
 const internalBuffer = (/* unused pure expression or super */ null && ({}))
 const promises = (promises_namespaceFn())
-const utils = (utils_namespaceFn())
-const Stream = (module.exports = (legacy_namespaceFn().Stream))
+const utils = (utils_namespaceFn(1))
+const Stream = (module.exports = (legacy_namespaceFn(1).Stream))
 Stream.isDestroyed = utils.isDestroyed
 Stream.isDisturbed = utils.isDisturbed
 Stream.isErrored = utils.isErrored
 Stream.isReadable = utils.isReadable
 Stream.isWritable = utils.isWritable
-Stream.Readable = (readable_namespaceFn())
+Stream.Readable = (readable_namespaceFn(1))
 for (const key of ObjectKeys(streamReturningOperators)) {
   const op = streamReturningOperators[key]
   function fn(...args) {
@@ -23180,12 +23182,12 @@ for (const key of ObjectKeys(promiseReturningOperators)) {
     writable: true
   })
 }
-Stream.Writable = (writable_namespaceFn())
-Stream.Duplex = (duplex_namespaceFn())
-Stream.Transform = (transform_namespaceFn())
-Stream.PassThrough = (passthrough_namespaceFn())
+Stream.Writable = (writable_namespaceFn(1))
+Stream.Duplex = (duplex_namespaceFn(1))
+Stream.Transform = (transform_namespaceFn(1))
+Stream.PassThrough = (passthrough_namespaceFn(1))
 Stream.pipeline = pipeline
-const { addAbortSignal } = (add_abort_signal_namespaceFn())
+const { addAbortSignal } = (add_abort_signal_namespaceFn(1))
 Stream.addAbortSignal = addAbortSignal
 Stream.finished = eos
 Stream.destroy = destroyer
@@ -23230,10 +23232,10 @@ Stream._uint8ArrayToBuffer = function _uint8ArrayToBuffer(chunk) {
 var promises_namespaceFn = /*#__PURE__*/__webpack_require__.cw((module) => {
 
 
-const { ArrayPrototypePop, Promise } = (primordials_namespaceFn())
-const { isIterable, isNodeStream, isWebStream } = (utils_namespaceFn())
-const { pipelineImpl: pl } = (pipeline_namespaceFn())
-const { finished } = (end_of_stream_namespaceFn())
+const { ArrayPrototypePop, Promise } = (primordials_namespaceFn(1))
+const { isIterable, isNodeStream, isWebStream } = (utils_namespaceFn(1))
+const { pipelineImpl: pl } = (pipeline_namespaceFn(1))
+const { finished } = (end_of_stream_namespaceFn(1))
 ;(stream_namespaceFn())
 function pipeline(...streams) {
   return new Promise((resolve, reject) => {
@@ -24459,7 +24461,7 @@ class Quad extends Term {
                       this._graph.equals(other.graph);
   }
 }
-;
+
 
 // ### Escapes the quotes within the given literal
 function escapeQuotes(id) {
@@ -38046,14 +38048,18 @@ function mapMaterialization(provenance, outputParsed, resultParsed) {
         const schema = prov.tc ? outputParsed.locate.expr(prov.tc) : null;
         const parts = prov.tc ? outputParsed.locate.exprAnchors(prov.tc) : null;
         const src = prov.src || {};
+        const writtenIn = src.writtenIn || {};
+        const staticsRead = src.statics || [];
+        const statics = staticsRead.length > 0 && Object.keys(writtenIn).length === 0;
         pairs.push({
             id: pairs.length,
             schema,
             schemaParts: parts ? parts.parts : undefined,
             anchors: anchors || { subject: null, predicate: null, object: null },
-            variables: src.variables || [],
+            variables: statics ? staticsRead : src.variables || [],
             frame: src.frame === undefined ? null : src.frame,
-            statics: src.statics === true,
+            writtenIn,
+            statics,
             structural: src.structural === true,
             quad,
         });
@@ -38307,17 +38313,18 @@ __webpack_require__.d(__webpack_exports__, {
 });
 
 // EXTERNAL MODULE: ../../node_modules/abort-controller/browser.js
-var browser_namespaceFn = () => {
+const browser_namespaceFn = () => {
 	return __webpack_require__(7083);
 };
 
 // EXTERNAL MODULE: ../../node_modules/buffer/index.js
-var buffer_namespaceFn = () => {
-	return __webpack_require__(1048);
+let buffer;
+const buffer_namespaceFn = (buffer_uncached) => {
+	return buffer_uncached ? __webpack_require__(1048) : buffer || (buffer = __webpack_require__(1048));
 };
 
 // EXTERNAL MODULE: ../shex-editor-services/node_modules/readable-stream/lib/internal/streams/add-abort-signal.js
-var add_abort_signal_namespaceFn = () => {
+const add_abort_signal_namespaceFn = () => {
 	return __webpack_require__(8855);
 };
 
@@ -38325,9 +38332,9 @@ var add_abort_signal_namespaceFn = () => {
 var compose_namespaceFn = /*#__PURE__*/__webpack_require__.cw((module) => {
 
 
-const { pipeline } = (pipeline_namespaceFn())
-const Duplex = (duplex_namespaceFn())
-const { destroyer } = (destroy_namespaceFn())
+const { pipeline } = (pipeline_namespaceFn(1))
+const Duplex = (duplex_namespaceFn(1))
+const { destroyer } = (destroy_namespaceFn(1))
 const {
   isNodeStream,
   isReadable,
@@ -38336,12 +38343,12 @@ const {
   isTransformStream,
   isWritableStream,
   isReadableStream
-} = (utils_namespaceFn())
+} = (utils_namespaceFn(1))
 const {
   AbortError,
   codes: { ERR_INVALID_ARG_VALUE, ERR_MISSING_ARGS }
-} = (errors_namespaceFn())
-const eos = (end_of_stream_namespaceFn())
+} = (errors_namespaceFn(1))
+const eos = (end_of_stream_namespaceFn(1))
 module.exports = function compose(...streams) {
   if (streams.length === 0) {
     throw new ERR_MISSING_ARGS('streams')
@@ -38521,22 +38528,22 @@ module.exports = function compose(...streams) {
 });
 
 // EXTERNAL MODULE: ../shex-editor-services/node_modules/readable-stream/lib/internal/streams/destroy.js
-var destroy_namespaceFn = () => {
+const destroy_namespaceFn = () => {
 	return __webpack_require__(6348);
 };
 
 // EXTERNAL MODULE: ../shex-editor-services/node_modules/readable-stream/lib/internal/streams/duplex.js
-var duplex_namespaceFn = () => {
+const duplex_namespaceFn = () => {
 	return __webpack_require__(1990);
 };
 
 // EXTERNAL MODULE: ../shex-editor-services/node_modules/readable-stream/lib/internal/streams/end-of-stream.js
-var end_of_stream_namespaceFn = () => {
+const end_of_stream_namespaceFn = () => {
 	return __webpack_require__(4322);
 };
 
 // EXTERNAL MODULE: ../shex-editor-services/node_modules/readable-stream/lib/internal/streams/legacy.js
-var legacy_namespaceFn = () => {
+const legacy_namespaceFn = () => {
 	return __webpack_require__(151);
 };
 
@@ -38544,19 +38551,19 @@ var legacy_namespaceFn = () => {
 var operators_namespaceFn = /*#__PURE__*/__webpack_require__.cw((module) => {
 
 
-const AbortController = globalThis.AbortController || (browser_namespaceFn().AbortController)
+const AbortController = globalThis.AbortController || (browser_namespaceFn(1).AbortController)
 const {
   codes: { ERR_INVALID_ARG_VALUE, ERR_INVALID_ARG_TYPE, ERR_MISSING_ARGS, ERR_OUT_OF_RANGE },
   AbortError
-} = (errors_namespaceFn())
-const { validateAbortSignal, validateInteger, validateObject } = (validators_namespaceFn())
-const kWeakHandler = (primordials_namespaceFn().Symbol)('kWeak')
-const kResistStopPropagation = (primordials_namespaceFn().Symbol)('kResistStopPropagation')
-const { finished } = (end_of_stream_namespaceFn())
+} = (errors_namespaceFn(1))
+const { validateAbortSignal, validateInteger, validateObject } = (validators_namespaceFn(1))
+const kWeakHandler = (primordials_namespaceFn(1).Symbol)('kWeak')
+const kResistStopPropagation = (primordials_namespaceFn(1).Symbol)('kResistStopPropagation')
+const { finished } = (end_of_stream_namespaceFn(1))
 const staticCompose = (compose_namespaceFn())
-const { addAbortSignalNoValidate } = (add_abort_signal_namespaceFn())
-const { isWritable, isNodeStream } = (utils_namespaceFn())
-const { deprecate } = (util_namespaceFn())
+const { addAbortSignalNoValidate } = (add_abort_signal_namespaceFn(1))
+const { isWritable, isNodeStream } = (utils_namespaceFn(1))
+const { deprecate } = (util_namespaceFn(1))
 const {
   ArrayPrototypePush,
   Boolean,
@@ -38568,7 +38575,7 @@ const {
   PromiseResolve,
   PromisePrototypeThen,
   Symbol
-} = (primordials_namespaceFn())
+} = (primordials_namespaceFn(1))
 const kEmpty = Symbol('kEmpty')
 const kEof = Symbol('kEof')
 function compose(stream, options) {
@@ -38610,7 +38617,7 @@ function map(fn, options) {
   validateInteger(highWaterMark, 'options.highWaterMark', 0)
   highWaterMark += concurrency
   return async function* map() {
-    const signal = (util_namespaceFn()/* AbortSignalAny */.x4)(
+    const signal = (util_namespaceFn(1)/* AbortSignalAny */.x4)(
       [options === null || options === undefined ? undefined : options.signal].filter(Boolean)
     )
     const stream = this
@@ -39003,42 +39010,42 @@ module.exports.promiseReturningOperators = {
 });
 
 // EXTERNAL MODULE: ../shex-editor-services/node_modules/readable-stream/lib/internal/streams/passthrough.js
-var passthrough_namespaceFn = () => {
+const passthrough_namespaceFn = () => {
 	return __webpack_require__(9488);
 };
 
 // EXTERNAL MODULE: ../shex-editor-services/node_modules/readable-stream/lib/internal/streams/pipeline.js
-var pipeline_namespaceFn = () => {
+const pipeline_namespaceFn = () => {
 	return __webpack_require__(4810);
 };
 
 // EXTERNAL MODULE: ../shex-editor-services/node_modules/readable-stream/lib/internal/streams/readable.js
-var readable_namespaceFn = () => {
+const readable_namespaceFn = () => {
 	return __webpack_require__(260);
 };
 
 // EXTERNAL MODULE: ../shex-editor-services/node_modules/readable-stream/lib/internal/streams/state.js
-var state_namespaceFn = () => {
+const state_namespaceFn = () => {
 	return __webpack_require__(7367);
 };
 
 // EXTERNAL MODULE: ../shex-editor-services/node_modules/readable-stream/lib/internal/streams/transform.js
-var transform_namespaceFn = () => {
+const transform_namespaceFn = () => {
 	return __webpack_require__(9746);
 };
 
 // EXTERNAL MODULE: ../shex-editor-services/node_modules/readable-stream/lib/internal/streams/utils.js
-var utils_namespaceFn = () => {
+const utils_namespaceFn = () => {
 	return __webpack_require__(9007);
 };
 
 // EXTERNAL MODULE: ../shex-editor-services/node_modules/readable-stream/lib/internal/streams/writable.js
-var writable_namespaceFn = () => {
+const writable_namespaceFn = () => {
 	return __webpack_require__(2804);
 };
 
 // EXTERNAL MODULE: ../shex-editor-services/node_modules/readable-stream/lib/internal/validators.js
-var validators_namespaceFn = () => {
+const validators_namespaceFn = () => {
 	return __webpack_require__(9657);
 };
 
@@ -39083,17 +39090,17 @@ module.exports["default"] = module.exports
 });
 
 // EXTERNAL MODULE: ../shex-editor-services/node_modules/readable-stream/lib/ours/errors.js
-var errors_namespaceFn = () => {
+const errors_namespaceFn = () => {
 	return __webpack_require__(3895);
 };
 
 // EXTERNAL MODULE: ../shex-editor-services/node_modules/readable-stream/lib/ours/primordials.js
-var primordials_namespaceFn = () => {
+const primordials_namespaceFn = () => {
 	return __webpack_require__(210);
 };
 
 // EXTERNAL MODULE: ../shex-editor-services/node_modules/readable-stream/lib/ours/util.js
-var util_namespaceFn = () => {
+const util_namespaceFn = () => {
 	return __webpack_require__(5356);
 };
 
@@ -39124,33 +39131,33 @@ var stream_namespaceFn = /*#__PURE__*/__webpack_require__.cw((module) => {
 
 /* replacement start */
 
-const { Buffer } = (buffer_namespaceFn())
+const { Buffer } = (buffer_namespaceFn(1))
 
 /* replacement end */
 
-const { ObjectDefineProperty, ObjectKeys, ReflectApply } = (primordials_namespaceFn())
+const { ObjectDefineProperty, ObjectKeys, ReflectApply } = (primordials_namespaceFn(1))
 const {
   promisify: { custom: customPromisify }
-} = (util_namespaceFn())
+} = (util_namespaceFn(1))
 const { streamReturningOperators, promiseReturningOperators } = (operators_namespaceFn())
 const {
   codes: { ERR_ILLEGAL_CONSTRUCTOR }
-} = (errors_namespaceFn())
+} = (errors_namespaceFn(1))
 const compose = (compose_namespaceFn())
-const { setDefaultHighWaterMark, getDefaultHighWaterMark } = (state_namespaceFn())
-const { pipeline } = (pipeline_namespaceFn())
-const { destroyer } = (destroy_namespaceFn())
-const eos = (end_of_stream_namespaceFn())
+const { setDefaultHighWaterMark, getDefaultHighWaterMark } = (state_namespaceFn(1))
+const { pipeline } = (pipeline_namespaceFn(1))
+const { destroyer } = (destroy_namespaceFn(1))
+const eos = (end_of_stream_namespaceFn(1))
 const internalBuffer = (/* unused pure expression or super */ null && ({}))
 const promises = (promises_namespaceFn())
-const utils = (utils_namespaceFn())
-const Stream = (module.exports = (legacy_namespaceFn().Stream))
+const utils = (utils_namespaceFn(1))
+const Stream = (module.exports = (legacy_namespaceFn(1).Stream))
 Stream.isDestroyed = utils.isDestroyed
 Stream.isDisturbed = utils.isDisturbed
 Stream.isErrored = utils.isErrored
 Stream.isReadable = utils.isReadable
 Stream.isWritable = utils.isWritable
-Stream.Readable = (readable_namespaceFn())
+Stream.Readable = (readable_namespaceFn(1))
 for (const key of ObjectKeys(streamReturningOperators)) {
   const op = streamReturningOperators[key]
   function fn(...args) {
@@ -39199,12 +39206,12 @@ for (const key of ObjectKeys(promiseReturningOperators)) {
     writable: true
   })
 }
-Stream.Writable = (writable_namespaceFn())
-Stream.Duplex = (duplex_namespaceFn())
-Stream.Transform = (transform_namespaceFn())
-Stream.PassThrough = (passthrough_namespaceFn())
+Stream.Writable = (writable_namespaceFn(1))
+Stream.Duplex = (duplex_namespaceFn(1))
+Stream.Transform = (transform_namespaceFn(1))
+Stream.PassThrough = (passthrough_namespaceFn(1))
 Stream.pipeline = pipeline
-const { addAbortSignal } = (add_abort_signal_namespaceFn())
+const { addAbortSignal } = (add_abort_signal_namespaceFn(1))
 Stream.addAbortSignal = addAbortSignal
 Stream.finished = eos
 Stream.destroy = destroyer
@@ -39249,10 +39256,10 @@ Stream._uint8ArrayToBuffer = function _uint8ArrayToBuffer(chunk) {
 var promises_namespaceFn = /*#__PURE__*/__webpack_require__.cw((module) => {
 
 
-const { ArrayPrototypePop, Promise } = (primordials_namespaceFn())
-const { isIterable, isNodeStream, isWebStream } = (utils_namespaceFn())
-const { pipelineImpl: pl } = (pipeline_namespaceFn())
-const { finished } = (end_of_stream_namespaceFn())
+const { ArrayPrototypePop, Promise } = (primordials_namespaceFn(1))
+const { isIterable, isNodeStream, isWebStream } = (utils_namespaceFn(1))
+const { pipelineImpl: pl } = (pipeline_namespaceFn(1))
+const { finished } = (end_of_stream_namespaceFn(1))
 ;(stream_namespaceFn())
 function pipeline(...streams) {
   return new Promise((resolve, reject) => {
@@ -40478,7 +40485,7 @@ class Quad extends Term {
                       this._graph.equals(other.graph);
   }
 }
-;
+
 
 // ### Escapes the quotes within the given literal
 function escapeQuotes(id) {
@@ -57388,7 +57395,7 @@ break;
 
 // Export module
 __webpack_unused_export__ = ({ value: true });
-exports.JY = ShExJisonParser;
+exports.ShExJisonParser = ShExJisonParser;
 
 
 /* generated by @ts-jison/lexer-generator 0.4.1-alpha.4 */
@@ -57582,7 +57589,7 @@ class ShExJisonLexer extends JisonLexer {
 
 // Export module
 __webpack_unused_export__ = ({ value: true });
-__webpack_unused_export__ = ShExJisonLexer;
+exports.ShExJisonLexer = ShExJisonLexer;
 
 
 
@@ -57595,7 +57602,34 @@ __webpack_unused_export__ = ShExJisonLexer;
 
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.construct = exports.ShExCParserState = void 0;
-const ShExJisonParser = (__webpack_require__(4613)/* .ShExJisonParser */ .JY);
+const { ShExJisonParser, ShExJisonLexer } = __webpack_require__(4613);
+/* The generated parser builds its tables in its constructor: a 175 KB
+ * function with 600-odd locals and 4500 calls, some 4 ms to run.  A parser
+ * is made for every schema, so a process that reads many schemas runs it
+ * many times, and once it counts as hot V8's mid-tier compiler takes it on.
+ * Under Node 26 (V8 14) Maglev spends tens of seconds on that one function
+ * and, for 15 s or more of them, keeps garbage collection from starting:
+ * the main thread stops dead at its next allocation.  A test suite sees
+ * timeouts in whichever test is running; a server or an editor just
+ * freezes.  The tables never change, so they are built once and every
+ * parser shares them.
+ */
+let ParserTables = null;
+const JisonParserBase = Object.getPrototypeOf(ShExJisonParser);
+function newJisonParser(yy) {
+    if (ParserTables === null) {
+        // whatever the generated constructor sets beyond the base class's own
+        const template = new ShExJisonParser(yy);
+        ParserTables = {};
+        for (const key of Object.keys(template))
+            if (key !== "yy" && key !== "lexer")
+                ParserTables[key] = template[key];
+    }
+    // what `new ShExJisonParser(yy)` makes, without running its constructor:
+    // the base class's constructor, on an object that is a ShExJisonParser
+    const parser = Reflect.construct(JisonParserBase, [yy, new ShExJisonLexer(yy)], ShExJisonParser);
+    return Object.assign(parser, ParserTables);
+}
 const schemeAuthority = /^(?:([a-z][a-z0-9+.-]*:))?(?:\/\/[^\/]*)?/i, dotSegments = /(?:^|\/)\.\.?(?:$|[\/#?])/;
 class ShExCParserState {
     constructor() {
@@ -57865,7 +57899,7 @@ const prepareParser = function (baseIRI, prefixes, schemaOptions) {
         prefixesCopy[prefix] = prefixes[prefix];
     // Create a new parser with the given prefixes
     // (Workaround for https://github.com/zaach/jison/issues/241)
-    const parser = new ShExJisonParser(ShExCParserState);
+    const parser = newJisonParser(ShExCParserState);
     const oldParse = parser.parse;
     function runParser(input, base = baseIRI, options = schemaOptions, _filename = null) {
         const parserState = globalThis.PS = new ShExCParserState();
@@ -101805,7 +101839,7 @@ function enterFragments(mounts, ranges) {
     return result;
 }
 
-;
+
 
 
 /***/ },
@@ -104649,7 +104683,7 @@ function getSpecializer(spec) {
     return spec.get;
 }
 
-;
+
 
 
 /***/ },
@@ -104711,7 +104745,7 @@ const parser = lr_dist/* LRParser */.U1.deserialize({
 
 
 /** the highlighting: what each token is, and what an IRI is *for* */
-const highlighting = (0,dist/* styleTags */.pn)({
+const highlighting = dist/* styleTags */.pn({
   // an IRI is coloured by its role: a shape's label where it is declared,
   // a reference to one, a predicate, a datatype; anything else as an IRI
   "ShapeExprDecl/ShapeExprLabel/IRIREF ShapeExprDecl/ShapeExprLabel/PrefixedName/...": dist/* tags */._A.definition(dist/* tags */._A.className),
@@ -105258,7 +105292,7 @@ function reifiedTriple (node, state) {
 
 const parser = _parser_js__WEBPACK_IMPORTED_MODULE_1__/* .parser */ .K.configure({
   props: [
-    (0,_lezer_highlight__WEBPACK_IMPORTED_MODULE_0__/* .styleTags */ .pn)({
+    _lezer_highlight__WEBPACK_IMPORTED_MODULE_0__/* .styleTags */ .pn({
       IRIREF: _lezer_highlight__WEBPACK_IMPORTED_MODULE_0__/* .tags */ ._A.url,
       PrefixedName: _lezer_highlight__WEBPACK_IMPORTED_MODULE_0__/* .tags */ ._A.namespace,
       BLANK_NODE_LABEL: _lezer_highlight__WEBPACK_IMPORTED_MODULE_0__/* .tags */ ._A.variableName,
@@ -105329,17 +105363,17 @@ module.exports = /*#__PURE__*/JSON.parse('{"core":["https://www.w3.org/ns/shex-m
 /******/ 	});
 /************************************************************************/
 /******/ 	// The module cache
-/******/ 	const __webpack_module_cache__ = {};
+/******/ 	var __webpack_module_cache__ = {};
 /******/ 	
 /******/ 	// The require function
 /******/ 	function __webpack_require__(moduleId) {
 /******/ 		// Check if module is in cache
-/******/ 		const cachedModule = __webpack_module_cache__[moduleId];
+/******/ 		var cachedModule = __webpack_module_cache__[moduleId];
 /******/ 		if (cachedModule !== undefined) {
 /******/ 			return cachedModule.exports;
 /******/ 		}
 /******/ 		// Create a new module (and put it into the cache)
-/******/ 		const module = __webpack_module_cache__[moduleId] = {
+/******/ 		var module = __webpack_module_cache__[moduleId] = {
 /******/ 			// no module.id needed
 /******/ 			// no module.loaded needed
 /******/ 			exports: {}
@@ -105378,7 +105412,7 @@ module.exports = /*#__PURE__*/JSON.parse('{"core":["https://www.w3.org/ns/shex-m
 /******/ 			while(i < definition.length) {
 /******/ 				var key = definition[i++];
 /******/ 				var binding = definition[i++];
-/******/ 				var descriptor = binding ? { enumerable: true, get: binding } : { enumerable: true, value: definition[i++] };
+/******/ 				var descriptor = { enumerable: true, [binding ? "get" : "value"]: binding || definition[i++] };
 /******/ 				if(!__webpack_require__.o(exports, key)) Object.defineProperty(exports, key, descriptor);
 /******/ 			}
 /******/ 		} else {
@@ -105395,9 +105429,7 @@ module.exports = /*#__PURE__*/JSON.parse('{"core":["https://www.w3.org/ns/shex-m
 /******/ 	
 /******/ 	/* webpack/runtime/make namespace object */
 /******/ 	// define __esModule on exports
-/******/ 	__webpack_require__.r = (exports) => {
-/******/ 		Object.defineProperties(exports, { [Symbol.toStringTag]: { value: 'Module' }, __esModule: { value: true } });
-/******/ 	};
+/******/ 	__webpack_require__.r = (exports) => (Object.defineProperties(exports, { [Symbol.toStringTag]: { value: 'Module' }, __esModule: { value: true } }));
 /******/ 	
 /************************************************************************/
 /******/ 	

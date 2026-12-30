@@ -39,7 +39,12 @@ function lspClient () {
   return {
     request: (method, params) => { const rid = ++id; const p = wait(m => m.id === rid); send({ jsonrpc: "2.0", id: rid, method, params }); return p; },
     notify: (method, params) => send({ jsonrpc: "2.0", method, params }),
-    diagnostics: uri => wait(m => m.method === "textDocument/publishDiagnostics" && m.params.uri === uri),
+    // the nth from now.  Ask for all you expect before sending: messages that
+    // arrive in one chunk are all dispatched before an `await` resumes
+    diagnostics: (uri, nth = 1) => {
+      let seen = 0;
+      return wait(m => m.method === "textDocument/publishDiagnostics" && m.params.uri === uri && ++seen === nth);
+    },
     kill: () => server.kill(),
   };
 }
@@ -188,10 +193,10 @@ describe("shex language server", function () {
         const uri = require("url").pathToFileURL(path.join(dir, "person.shex")).href;
         const text = "PREFIX : <http://x/>\nIMPORT <address>\n:Person { :home @:Address ; :work @:Adress }\n";
         // first without the imports (nothing can be said of references), then with
-        const first = c.diagnostics(uri);
+        const first = c.diagnostics(uri), both = c.diagnostics(uri, 2);
         c.notify("textDocument/didOpen", { textDocument: { uri, languageId: "shexc", version: 1, text } });
         expect((await first).params.diagnostics).to.eql([]);
-        const second = (await c.diagnostics(uri)).params.diagnostics;
+        const second = (await both).params.diagnostics;
         expect(second.map(x => [x.code, x.message])).to.eql([["undefined-reference", ":Adress is not declared; did you mean :Address?"]]);
       } finally {
         require("fs").rmSync(dir, { recursive: true, force: true });
@@ -204,7 +209,7 @@ describe("shex language server", function () {
         + "PREFIX p: <http://www.wikidata.org/prop/>\n<S> { p:P31 { ps:P31 . * } }\n";
       expect((await open(uri, text)).params.diagnostics.map(x => x.code)).to.eql(["unused-prefix"]);
       let p = c.diagnostics(uri);
-      c.notify("workspace/didChangeConfiguration", { settings: { shex: { lint: { rules: { "unused-prefix": "off" }, plugins: ["@shexjs/schema-wikibase"] } } } });
+      c.notify("workspace/didChangeConfiguration", { settings: { shex: { lint: { rules: { "unused-prefix": "off" }, plugins: ["@shexjs/plugin-wikibase"] } } } });
       expect((await p).params.diagnostics.map(x => x.code)).to.eql(["wikibase/statement-value-cardinality"]);
       p = c.diagnostics(uri);
       c.notify("workspace/didChangeConfiguration", { settings: { shex: { lint: { enable: false } } } });

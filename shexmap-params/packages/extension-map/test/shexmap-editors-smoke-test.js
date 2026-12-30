@@ -795,9 +795,7 @@ if (!TEST_browser) {
       expect(exactSecond, "the two writes are at different places")
         .to.not.deep.equal(exactFirst);
 
-      const guessFirst = app.variableRanges(bindingsText, shared_, firstAt).map(r => r.from);
-      expect(guessFirst, "which counting occurrences got wrong").to.not.deep.equal(exactFirst);
-      // ...and the exact one is really where that binding is written
+      // ...and the first one is really where that binding is written
       expect(at(app.bindingRanges(bindingsText, shared_, firstAt)[0]))
         .to.equal(JSON.stringify(shared_));
 

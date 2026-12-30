@@ -2321,6 +2321,7 @@ class ThreadedMaterializer {
         if (mapExts.length > 0) {
             const reads = new Set();
             const staticsRead = [];
+            let writtenIn = {};
             const get = (v) => {
                 this._referenced.add(v);
                 if (v in this.globals) {
@@ -2331,6 +2332,7 @@ class ThreadedMaterializer {
                 if (hit === null)
                     return undefined;
                 reads.add((0, scopes_1.pathKey)(hit.scope.path) + "|" + v);
+                writtenIn[v] = hit.scope.index;
                 return hit.value;
             };
             const quads = [];
@@ -2346,6 +2348,7 @@ class ThreadedMaterializer {
                 }
                 const before = new Set(reads);
                 staticsRead.length = 0;
+                writtenIn = {};
                 let value;
                 let how;
                 if (parsed.kind === "variable" || parsed.kind === "template") {
@@ -2386,7 +2389,8 @@ class ThreadedMaterializer {
                 const object = n3ify(value);
                 const src = Object.assign(how, { frame: scope.index, scope: scope.path, node: scope.nearestNode(),
                     reads: Array.from(reads).filter(r => !before.has(r)).map(r => r.split("|")),
-                    statics: staticsRead.slice() });
+                    // `frame` read these; the frame that wrote each may be an ancestor
+                    writtenIn, statics: staticsRead.slice() });
                 const q = triple(object, src);
                 if (q === null)
                     return [];
@@ -6469,17 +6473,17 @@ module.exports = ShExWebApp.Modules["@shexjs/visitor"];
 /******/ 	});
 /************************************************************************/
 /******/ 	// The module cache
-/******/ 	const __webpack_module_cache__ = {};
+/******/ 	var __webpack_module_cache__ = {};
 /******/ 	
 /******/ 	// The require function
 /******/ 	function __webpack_require__(moduleId) {
 /******/ 		// Check if module is in cache
-/******/ 		const cachedModule = __webpack_module_cache__[moduleId];
+/******/ 		var cachedModule = __webpack_module_cache__[moduleId];
 /******/ 		if (cachedModule !== undefined) {
 /******/ 			return cachedModule.exports;
 /******/ 		}
 /******/ 		// Create a new module (and put it into the cache)
-/******/ 		const module = __webpack_module_cache__[moduleId] = {
+/******/ 		var module = __webpack_module_cache__[moduleId] = {
 /******/ 			// no module.id needed
 /******/ 			// no module.loaded needed
 /******/ 			exports: {}

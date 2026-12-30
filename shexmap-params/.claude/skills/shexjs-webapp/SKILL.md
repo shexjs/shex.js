@@ -26,10 +26,18 @@ the `shexjs-build-and-test` skill.
 | `extension-map` | `shexmap-simple.html`, `shexmap-worker.html` (both redirects), `redirect-to-plugin.js`, `ShExMapPlugin.js`, `ShExMapWorkerThread.js` | `shexmap-webapp.js` → `doc/webpacks/shexmap-webapp{,.min}.js` |
 | `extension-reduce` | `ShExReducePlugin.js`, `ShExReduceWorkerThread.js` | `shexreduce-webapp.js` → `doc/webpacks/shexreduce-webapp{,.min}.js` |
 | `extension-wasi` | `ShExWasiPlugin.js` | `shexwasi-webapp.js` → `doc/webpacks/shexwasi-webapp{,.min}.js` |
-| `shex-schema-analysis` | `ShExAnalysisPlugin.js` (the Analysis screen: no extension, questions about the schema) | `shexanalysis-webapp.js` → `doc/webpacks/shexanalysis-webapp{,.min}.js` |
+| `plugin-analysis` | `ShExAnalysisPlugin.js` (the Analysis screen: no extension, questions about the schema) | `shexanalysis-webapp.js` → `doc/webpacks/shexanalysis-webapp{,.min}.js` |
 
 `extension-eval`, `extension-test` and `extension-wasi-test` also ship a
 hand-written `doc/*Plugin.js` but no bundle of their own.
+
+**Naming.** What the app loads by URL lives under two prefixes:
+`extension-*` implements a semantic-action language (IRI under
+`http://shex.io/extensions/`); `plugin-*` installs none (`plugin-lint`,
+`plugin-repair`, `plugin-wikibase`, `plugin-analysis`; IRI under
+`https://shex.js.org/plugins/`, e.g. `https://shex.js.org/plugins/Lint/`).
+A directory is its npm name without the scope (`packages/plugin-lint` is
+`@shexjs/plugin-lint`). Directory names are published URLs on shex.js.org.
 
 ### Three kinds of browser JS. Know which one you're editing
 
@@ -44,7 +52,7 @@ hand-written `doc/*Plugin.js` but no bundle of their own.
   | `shex-webapp/src/worker/ShExWorkerThread.ts` | `shex-webapp/doc/ShExWorkerThread.js` | `tsconfig.worker.json` (`lib: WebWorker`) |
   | `extension-map/src/plugin/ShExMapPlugin.ts` | `extension-map/doc/ShExMapPlugin.js` | `tsconfig.plugin.json` |
   | `extension-reduce/src/plugin/ShExReducePlugin.ts` | `extension-reduce/doc/ShExReducePlugin.js` | `tsconfig.plugin.json` |
-  | `shex-schema-analysis/src/plugin/ShExAnalysisPlugin.ts` | `shex-schema-analysis/doc/ShExAnalysisPlugin.js` | `tsconfig.plugin.json` |
+  | `plugin-analysis/src/plugin/ShExAnalysisPlugin.ts` | `plugin-analysis/doc/ShExAnalysisPlugin.js` | `tsconfig.plugin.json` |
 
   Edit the `.ts`, rebuild (`make page-scripts`, `npm run compile`, or
   `npm run build` in the package), and **commit both**. While editing,

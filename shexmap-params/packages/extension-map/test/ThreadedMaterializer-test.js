@@ -161,10 +161,12 @@ describe("ThreadedMaterializer", function () {
       expect(by("v").src.variables).to.deep.equal(["http://a.example/v1"]);
       expect(by("v").src.scope).to.deep.equal([]);
       expect(by("v").src.reads).to.deep.equal([["", "http://a.example/v1"]]);    // (scope path, variable)
+      expect(by("v").src.writtenIn).to.deep.equal({"http://a.example/v1": 0});
       expect(by("v").src.statics).to.deep.equal([]);
       // a static: always available, read from no scope
       expect(by("s").src.variables).to.deep.equal(["http://a.example/konst"]);
       expect(by("s").src.reads).to.deep.equal([]);
+      expect(by("s").src.writtenIn).to.deep.equal({});
       expect(by("s").src.statics).to.deep.equal(["http://a.example/konst"]);
       // a singleton value set needs no binding at all
       expect(by("c").src).to.include({constant: true});

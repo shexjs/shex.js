@@ -3,7 +3,36 @@
  */
 import * as ShExJ from 'shexj';
 
-const ShExJisonParser = require('./ShExJison').ShExJisonParser;
+const {ShExJisonParser, ShExJisonLexer} = require('./ShExJison');
+
+/* The generated parser builds its tables in its constructor: a 175 KB
+ * function with 600-odd locals and 4500 calls, some 4 ms to run.  A parser
+ * is made for every schema, so a process that reads many schemas runs it
+ * many times, and once it counts as hot V8's mid-tier compiler takes it on.
+ * Under Node 26 (V8 14) Maglev spends tens of seconds on that one function
+ * and, for 15 s or more of them, keeps garbage collection from starting:
+ * the main thread stops dead at its next allocation.  A test suite sees
+ * timeouts in whichever test is running; a server or an editor just
+ * freezes.  The tables never change, so they are built once and every
+ * parser shares them.
+ */
+let ParserTables: { [table: string]: any } | null = null;
+const JisonParserBase = Object.getPrototypeOf(ShExJisonParser);
+
+function newJisonParser (yy: any): any {
+  if (ParserTables === null) {
+    // whatever the generated constructor sets beyond the base class's own
+    const template = new ShExJisonParser(yy);
+    ParserTables = {};
+    for (const key of Object.keys(template))
+      if (key !== "yy" && key !== "lexer")
+        ParserTables[key] = template[key];
+  }
+  // what `new ShExJisonParser(yy)` makes, without running its constructor:
+  // the base class's constructor, on an object that is a ShExJisonParser
+  const parser: any = Reflect.construct(JisonParserBase, [yy, new ShExJisonLexer(yy)], ShExJisonParser);
+  return Object.assign(parser, ParserTables);
+}
 
 const schemeAuthority = /^(?:([a-z][a-z0-9+.-]*:))?(?:\/\/[^\/]*)?/i,
     dotSegments = /(?:^|\/)\.\.?(?:$|[\/#?])/;
@@ -321,7 +350,7 @@ const prepareParser = function (baseIRI: string | null, prefixes?: { [prefix: st
 
   // Create a new parser with the given prefixes
   // (Workaround for https://github.com/zaach/jison/issues/241)
-  const parser = new ShExJisonParser(ShExCParserState);
+  const parser = newJisonParser(ShExCParserState);
   const oldParse = parser.parse;
 
   function runParser (input: string, base: string | null = baseIRI, options: SchemaOptions = schemaOptions!, _filename: string | null = null): ShExJ.Schema {
