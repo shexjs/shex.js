@@ -6,9 +6,9 @@ and ShapeMaps — powered by [`@shexjs/language-server`](../shex-language-server
 ## Features
 
 - **Diagnostics** as you type, for ShExC (and ShExJ/ShExR/DCTAP), Turtle/TriG, and ShapeMaps.
-- **Lint with quick fixes** for ShExC, from [`@shexjs/schema-lint`](../shex-schema-lint#readme): expressions nothing can satisfy, a datatype written in a value set, a reference that is nearly some shape's name, an unused prefix, a missing `;`. The lightbulb offers each fix; one that changes which data conforms says so. **ShEx: Apply every lint fix** applies them all at once.
+- **Lint with quick fixes** for ShExC, from [`@shexjs/plugin-lint`](../plugin-lint#readme): expressions nothing can satisfy, a datatype written in a value set, a reference that is nearly some shape's name, an unused prefix, a missing `;`. The lightbulb offers each fix; one that changes which data conforms says so. **ShEx: Apply every lint fix** applies them all at once.
 - **Format Document** lays a ShExC schema out (Prettier-style line fitting; comments kept).
-- **Repair the schema** — after validating a node that fails, **ShEx: Repair the schema to fit the last validated node** loosens the schema until it conforms, as one undoable edit, and lists each change with the evidence for it. From [`@shexjs/schema-repair`](../shex-schema-repair#readme).
+- **Repair the schema** — after validating a node that fails, **ShEx: Repair the schema to fit the last validated node** loosens the schema until it conforms, as one undoable edit, and lists each change with the evidence for it. From [`@shexjs/plugin-repair`](../plugin-repair#readme).
 - **Hover**: the constraint or shape under the cursor in ShExC; the expanded IRI of a prefixed name in Turtle.
 - **Go to definition** and **find references** for shape labels.
 - **Outline** of a schema's shapes.
@@ -169,7 +169,7 @@ normal dependency. (Dev/F5 above needs none of this.)
 
 - `shex.lint.enable` (`true`): show lint findings; syntax errors show either way.
 - `shex.lint.rules` (`{}`): rules turned off or given another severity, e.g. `{"unused-prefix": "off", "format": "warning"}`.
-- `shex.lint.plugins` (`[]`): modules that add rules (and repair idioms), e.g. `["@shexjs/schema-wikibase"]` for Wikidata entity schemas; resolved from the workspace's `node_modules`, then the extension's.
+- `shex.lint.plugins` (`[]`): modules that add rules (and repair idioms), e.g. `["@shexjs/plugin-wikibase"]` for Wikidata entity schemas; resolved from the workspace's `node_modules`, then the extension's.
 - `shex.lint.fetchImports` (`false`): fetch `http(s)` `IMPORT`s so references into them can be checked.
 - `shex.lint.printWidth` (`80`): the line width **Format Document** fits to.
 - `shex.trace.server`: `off` | `messages` | `verbose` — trace LSP traffic.

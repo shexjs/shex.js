@@ -131,8 +131,17 @@ prints a `Skipping …` warning or shows up as a pending test.
   too: clear them and a later suite fetches the real site, passing or
   failing by whether the network is up. Take down only your own:
   `removeScopes(scope, ...)` from `tools/testServer.js`.
+- **`npm run test-all` is the mode in which nothing may be skipped**: it
+  sets every gate and runs mocha with `--forbid-pending`, so a test that
+  skips itself there fails the run. A test may still skip itself for want
+  of something the environment lacks (`this.skip()`, `it.skip`); in
+  `test-all` that is a failure to fix by supplying it, not to wave through.
+  What it needs beyond the gates: the webpack bundles, the network, and a
+  checkout of `w3c/ns` at `../../w3c/ns` from the repo root (Manifest-test
+  compares the rolled-up contexts with it; CI clones it).
 - `npm run test-sparql` runs only the SPARQL suites.
-- CI (`.github/workflows/ci.yml`) runs `npm ci`, `npm run compile`,
+- CI (`.github/workflows/ci.yml`) clones `shexTest` and `w3c/ns` beside the
+  checkout, then runs `npm ci`, `npm run compile`,
   `npm run webpacks-all` and `npm run test-all` on Node 22/24/26, and
   `test-no-browser` on Node 20. Its lint job also runs `check-branch-deps` and
   `check-page-scripts` (the committed page scripts must match their

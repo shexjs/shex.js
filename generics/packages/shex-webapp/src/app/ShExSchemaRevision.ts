@@ -19,7 +19,7 @@
  * one was then: nothing done to the other afterwards reaches it.
  *
  * Where a change is in a text that later changes wrote into is the trail's
- * to say.  The trail is the plugins' (@shexjs/schema-lint's Trail, which
+ * to say.  The trail is the plugins' (@shexjs/plugin-lint's Trail, which
  * this page has no copy of until one of them brings it): what is asked of
  * it here is `text`, `step`, `state`, `where`, `over`, `goesWith` and
  * `revert`.
