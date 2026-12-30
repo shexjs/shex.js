@@ -281,7 +281,7 @@ async function replaceDocument (doc: vscode.TextDocument, text: string): Promise
 }
 
 /** Loosen the schema until the last validated node conforms (the server's
- * `shex.repair`, @shexjs/schema-repair), put the result in the schema's
+ * `shex.repair`, @shexjs/plugin-repair), put the result in the schema's
  * editor as one edit -- Undo takes it back -- and list what was changed, and
  * on what evidence, in the "ShEx" output channel. */
 async function repairSchema (): Promise<void> {

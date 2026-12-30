@@ -222,6 +222,100 @@ if (!TEST_browser) {
       });
     });
 
+    /* The leaf scopes aren't the only frames -- the root and each report
+     * have one too -- so the nth sysVal in the text is not frame n's.
+     * Counting that way lit up 110 for a hover on 100. */
+    const expectOwnReadings = () => {
+      const app = shared.app;
+      const [{pairs}] = shared.Caches.editorSupport.lastMaterialized;
+      const bindingsText = $("#bindings1 textarea").first().val();
+      const values = pairs.filter(p => p.quad.predicate.value === "http://hl7.org/fhir-rdf/value");
+      expect(values.map(p => p.quad.object.value).sort())
+        .to.deep.equal(["100", "101", "110", "111", "60", "61", "70", "71"]);
+      values.forEach(p => {
+        const lit = p.variables.flatMap(v => app.bindingRanges(bindingsText, v, p.writtenIn[v]))
+              .map(r => bindingsText.substring(r.from, r.to));
+        expect(lit, "highlit for " + p.quad.object.value)
+          .to.deep.equal([JSON.stringify(p.variables[0]), JSON.stringify(p.quad.object.value)]);
+      });
+    };
+
+    it("should point a materialized value at the binding it came from", function () {
+      expectOwnReadings(); // of the materialization above
+    });
+
+    it("should do so after stepping, without a materialization to borrow from", async function () {
+      shared.app.bindingOrigins = null;
+      $("#debugMaterialize").trigger("click");
+      await shared.promise;
+      $("#dbgContinue").trigger("click");
+      expect($("#debugPanel").css("display"), "ran to the end").to.equal("none");
+      expectOwnReadings();
+    });
+
+    /* Every leaf reads its report's number from the scope above it, where it
+     * is written once; and one variable is a static.  Neither has an entry
+     * in the reading frame's own origins. */
+    it("should follow inherited bindings and statics to where they are written", async function () {
+      const set = (selector, value) => {
+        const elt = $(selector).first();
+        elt.val(value);
+        elt.trigger("change");
+      };
+      const v = n => "http://a.example/" + n;
+      const val = x => ({value: x});
+      const bindingsText = JSON.stringify([{}, [
+        [{[v("no")]: val("one")}, [{[v("x")]: val("1a")}, {[v("x")]: val("1b")}]],
+        [{[v("no")]: val("two")}, [{[v("x")]: val("2a")}, {[v("x")]: val("2b")}]],
+      ]], null, 2);
+      const staticsText = JSON.stringify({[v("k")]: val("K")});
+      set("#outputSchema textarea", [
+        "PREFIX : <http://a.example/>",
+        "PREFIX Map: <http://shex.io/extensions/Map/#>",
+        "start = @:S",
+        ":S { :item @:I* }",
+        ":I { :x . %Map:{ :x %} ; :no . %Map:{ :no %} ; :k . %Map:{ :k %} }",
+      ].join("\n"));
+      set("#bindings1 textarea", bindingsText);
+      set("#staticVars textarea", staticsText);
+      $("#outputShapeMap").val("<tag:root>@<http://a.example/S>");
+      const {bindings, statics} = shared.Caches.editorSupport.panes;
+      const lit = {}, regions = [];
+      const undo = [[bindings, "bindings"], [statics, "statics"]].map(([pane, name]) => {
+        const {highlight, setHoverRegions} = pane;
+        const text = name === "bindings" ? bindingsText : staticsText;
+        pane.highlight = ranges => { lit[name] = ranges.map(r => text.substring(r.from, r.to)); };
+        pane.setHoverRegions = rs => { if (name === "bindings") regions.splice(0, Infinity, ...rs); };
+        return () => Object.assign(pane, {highlight, setHoverRegions});
+      });
+      try {
+        $("#materialize").trigger("click");
+        await shared.promise;
+        const [{pane, pairs}] = shared.Caches.editorSupport.lastMaterialized;
+        const of = n => pairs.filter(p => p.quad.predicate.value === v(n));
+        expect(of("no").map(p => p.quad.object.value).sort()).to.deep.equal(["one", "one", "two", "two"]);
+        // hover each triple, by way of the regions given to its pane
+        let resultRegions = [];
+        const was = pane.setHoverRegions;
+        pane.setHoverRegions = rs => { resultRegions = rs; };
+        shared.app.setMaterializationHovers(shared.Caches.editorSupport.lastMaterialized);
+        pane.setHoverRegions = was;
+        const hover = p => resultRegions.find(r => r.from === p.anchors.object.from).enter();
+        of("no").concat(of("x")).forEach(p => {
+          hover(p);
+          expect(lit.bindings).to.deep.equal([JSON.stringify(p.variables[0]), JSON.stringify(p.quad.object.value)]);
+          expect(lit.statics).to.deep.equal([]);
+        });
+        hover(of("k")[0]);
+        expect(lit.bindings, "a static is not a binding").to.deep.equal([]);
+        expect(lit.statics).to.deep.equal([JSON.stringify(v("k"))]);
+        // ...and back: one region for each of the 6 names and 6 values
+        expect(regions.length).to.equal(12);
+      } finally {
+        undo.forEach(f => f());
+      }
+    });
+
     /* The × on the screen tab, on the page that has a worker: the worker
      * imported ShExMap's half and cannot un-import it, so the page gets a
      * fresh one -- otherwise the handler over there would still answer a

@@ -177,4 +177,29 @@ PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
       expect([...schema._shapeExprLocations.keys()].some(e => e.type === "TripleConstraint")).to.equal(false);
     });
   });
+
+  // The generated parser builds its tables in its constructor, 175 KB of
+  // code.  Run for every parser it turns hot, and V8's Maglev (Node 26)
+  // freezes the process for seconds while it compiles it: see newJisonParser
+  // in src/shex-parser.ts.
+  describe("the generated parse tables", function () {
+
+    it("should be built once and shared by every parser", function () {
+      const a = ShExParser.construct(BASE, null, {});
+      const b = ShExParser.construct(BASE + "other/", {p: BASE}, {});
+      for (const table of ["symbols_", "terminals_", "productions_", "table", "defaultActions"]) {
+        expect(a[table], table).to.be.an.instanceof(Object);
+        expect(a[table], table).to.equal(b[table]);
+      }
+    });
+
+    it("should leave each parser its own lexer, base and prefixes", function () {
+      const a = ShExParser.construct(BASE, null, {});
+      const b = ShExParser.construct(BASE + "other/", {p: BASE + "ns#"}, {});
+      expect(a.lexer).not.to.equal(b.lexer);
+      expect(b.parse("<S> { p:p1 . }").shapes[0].id).to.equal(BASE + "other/S");
+      expect(a.parse("<S> { <p1> . }").shapes[0].id).to.equal(S1.replace(/1$/, ""));
+      expect(() => a.parse("<S> { p:p1 . }")).to.throw(/Unknown prefix/i);
+    });
+  });
 });

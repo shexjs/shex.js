@@ -1,5 +1,5 @@
 /** The `shex.repair` command: loosen a schema until the nodes of a shape
- * map conform to it, by @shexjs/schema-repair.
+ * map conform to it, by @shexjs/plugin-repair.
  *
  * Loaded lazily, like validation.  Arguments are those of `shex.validate`
  * plus options: (schemaText, dataText, shapeMapText, base?, options?),
@@ -34,8 +34,8 @@ const change = (p: any): Change => Object.assign(
 
 export function repair (schemaText: string, dataText: string, shapeMapText: string | undefined,
                         base: string = BASE, options: RepairOptions = {}, host: Lint.Host): unknown {
-  const Repair = require("@shexjs/schema-repair");
-  const SchemaLint = require("@shexjs/schema-lint");
+  const Repair = require("@shexjs/plugin-repair");
+  const SchemaLint = require("@shexjs/plugin-lint");
   let store;
   try {
     store = parseData(dataText, base);

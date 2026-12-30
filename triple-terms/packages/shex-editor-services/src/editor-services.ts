@@ -1774,7 +1774,10 @@ export interface QuadProvenance {
   src?: {
     variables?: string[];
     frame?: number | null;
-    statics?: boolean;
+    /** the frame each variable was written in: `frame` or an ancestor of it */
+    writtenIn?: {[variable: string]: number};
+    /** the static variables read */
+    statics?: string[];
     constant?: boolean;
     structural?: boolean;
   } | null;
@@ -1792,8 +1795,10 @@ export interface MaterializationPair {
   anchors: Pick<PairAnchors, "subject" | "predicate" | "object" | "subjectParts" | "objectParts">;
   /** binding variables whose values fed the object */
   variables: string[];
-  /** binding frame the value came from (null for statics/constants) */
+  /** binding frame that read the value (null for statics/constants) */
   frame: number | null;
+  /** the frame each of `variables` was written in; empty for statics */
+  writtenIn: {[variable: string]: number};
   /** the object came from the static variables rather than the bindings */
   statics: boolean;
   /** the triple links into a nested shape rather than carrying a binding */
@@ -1831,14 +1836,18 @@ export function mapMaterialization (provenance: QuadProvenance[],
     const schema = prov.tc ? outputParsed.locate.expr(prov.tc) : null;
     const parts = prov.tc ? outputParsed.locate.exprAnchors(prov.tc) : null;
     const src = prov.src || {};
+    const writtenIn = src.writtenIn || {};
+    const staticsRead = src.statics || [];
+    const statics = staticsRead.length > 0 && Object.keys(writtenIn).length === 0;
     pairs.push({
       id: pairs.length,
       schema,
       schemaParts: parts ? parts.parts : undefined,
       anchors: anchors || {subject: null, predicate: null, object: null},
-      variables: src.variables || [],
+      variables: statics ? staticsRead : src.variables || [],
       frame: src.frame === undefined ? null : src.frame,
-      statics: src.statics === true,
+      writtenIn,
+      statics,
       structural: src.structural === true,
       quad,
     });
