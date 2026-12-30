@@ -1,0 +1,163 @@
+IMPORT <https://www.wikidata.org/wiki/Special:EntitySchemaText/E485>
+PREFIX E485: <https://www.wikidata.org/wiki/Special:EntitySchemaText/E485#>
+PREFIX p: <http://www.wikidata.org/prop/>
+PREFIX ps: <http://www.wikidata.org/prop/statement/>
+PREFIX pq: <http://www.wikidata.org/prop/qualifier/>
+PREFIX psn: <http://www.wikidata.org/prop/statement/value-normalized/>
+PREFIX wd: <http://www.wikidata.org/entity/>
+PREFIX wdt: <http://www.wikidata.org/prop/direct/>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+PREFIX prov: <http://www.w3.org/ns/prov#>
+PREFIX psv: <http://www.wikidata.org/prop/statement/value/>
+PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+
+
+# QUERY MAP:  SELECT ?item WHERE {?item wdt:P31 wd:Q41207. ?item wdt:P5008 wd:Q114241199. } LIMIT 10
+
+start = @<ancientCoin>
+
+<ancientCoin> EXTRA p:P31 {
+   	# instance of
+    p:P31 { ps:P31 [ wd:Q41207 ] };
+
+	# inception (checked a small test group, need to verify validation error resolved for whole dataset; validator is flagging errors when one half of this statement fails, but according to the code below a valid entry only needs to satisfy one OR the other half to be in conformance)
+   ( p:P571 { ps:P571 [ xsd:dateTime   ] } ?; 
+     | p:P571 { 
+       ps:P571 [ ] ; 
+       psv:P571 [ <http://www.wikidata.org/.well-known/genid>~ ] ; 
+       pq:P1319 xsd:dateTime ? ; 
+       pq:P1326 xsd:dateTime ? ; } + 
+    );
+	# Denomination 
+  	p:P12949 { ps:P12949 E485:coin_denomination } * ; 
+
+	# Fabrication Method
+	p:P2079 { ps:P2079 [ wd:Q1054121 wd:Q496098] }?;
+
+        # image of front side
+        p:P7418 
+          {ps:P7418 [ <http://commons.wikimedia.org/wiki/Special:FilePath>~ ] * ; #KAT: check syntax please!
+               pq:P518 [wd:Q257418] } {1};                                                                 #Kat check syntax please!
+      
+        # image of back side
+        p:P7417
+         {ps:P7417 [ <http://commons.wikimedia.org/wiki/Special:FilePath>~ ] * ; #KAT: check syntax please!
+              pq:P518 [wd:Q1542661] }  {1};                                                                #Kat check syntax please!
+
+       # depicts
+        p:P180 {
+                 ps:P180 [ <http://www.wikidata.org/entity>~  ]
+                 pq:P518 [wd:Q257418 wd:Q1542661] ?
+        } * ;
+
+
+	# Mass
+  p:P2067 {
+        # mass
+        ps:P2067 xsd:decimal;        
+        # mass
+        psv:P2067 [ <http://www.wikidata.org/value>~ ] ;
+        # mass
+        psn:P2067 [ <http://www.wikidata.org/value>~ ]
+    } ?;
+
+	# validation error corrected for a small test set, need to verify no errors for complete group 
+    p:P8751 {
+        # Die axis
+        ps:P8751 xsd:decimal;        
+        # Die axis
+        psv:P8751 [ <http://www.wikidata.org/value>~ ] ;
+        # Die axis
+        psn:P8751 [ <http://www.wikidata.org/value>~ ]
+    } ?;
+
+	# Diameter 
+	p:P2386 {
+        # diameter
+        ps:P2386 xsd:decimal;
+        # diameter
+        psv:P2386 [ <http://www.wikidata.org/value>~ ] ;
+        # diameter
+        psn:P2386 [ <http://www.wikidata.org/value>~ ]
+    } ?;
+
+	# Collection
+	p:P195 { ps:P195 [ <http://www.wikidata.org/entity>~ ] }* ;
+
+	# Inventory Number
+	p:P217 { ps:P217 xsd:string } *;
+
+	# IIIF manifest (corrected validation error for small test group; verify no errors in remaining group)
+        p:P6108 { ps:P6108 IRI } * ; 
+
+	#  Authority
+	p:P797 { ps:P797 [ <http://www.wikidata.org/entity>~ ] }+ ;
+        | p:P797 { 
+       ps:P797 [ ] ; 
+       psv:P797 [ <http://www.wikidata.org/.well-known/genid>~ ] } ; 
+
+	# Made from material                                                              #Kat help please! right now it appears fineness is structured as a separate statement (see immediately below); we need to revise this to have fineness only as an optional qualifier under "made from material"
+	p:P186 { ps:P186 [ <http://www.wikidata.org/entity>~ ] } + ; 
+                     | p:P186 {
+                       ps:P186 [ ];
+                       psv:P797 [ <http://www.wikidata.org/.well-known/genid>~ ] } ; 
+                      |   pq:P7379 xsd:decimal ? ;        
+                      psv:P7379 [ <http://www.wikidata.org/value>~ ] ;
+                      psn:P7379 [ <http://www.wikidata.org/value>~ ] ;
+
+	# Location
+	p:P276 { ps:P276 [ <http://www.wikidata.org/entity>~ ] }* ;
+
+	# Location of Creation
+        
+	p:P1071 { ps:P1071 @<location_of_creation> }*;
+
+	# Location of Discovery
+	p:P189 { ps:P189 [ <http://www.wikidata.org/entity>~ ] }? ;
+
+        #inscription (P1684) 
+        p:P1684 {        ps:P1684 [];
+                                psv:P797 [ <http://www.wikidata.org/.well-known/genid>~ ] } ; 
+                                |   p:P1684 { 
+                                ps:P1684 rdf:langString ;    
+                                pq:P518 [wd:Q257418 wd:Q1542661] ;
+                                pq:P7008 rdf:langString ;    
+                                pq:P2441 rdf:langString ;  }*  ;
+  
+        # described by source or URL
+        p:P1343 {ps:P1343 [ <http://www.wikidata.org/entity>~ ] }+ ;
+        | p:P973 {ps:P973 IRI } + ;
+
+       # coin edge image 
+       p:P12849 { ps:P12849 [ <http://commons.wikimedia.org/wiki/Special:FilePath>~ ] } * ;
+
+       # time period
+       p:P2348 {ps:P2348 [ <http://www.wikidata.org/entity>~ ] }? ;
+
+       # exemplar of 
+       p:P1574 {ps:P1574 [ <http://www.wikidata.org/entity>~ ] }* ;
+
+       # state of conservation 
+       p:P5816 {ps:P5816 [ <http://www.wikidata.org/entity>~ ] }? ;
+
+       # Coinage of the Roman Republic Online ID 
+       p:P4455 { ps:P4455 xsd:string } *;
+
+       # Online Coins of the Roman Empire ID 
+        p:P9645 { ps:P9645 xsd:string } *;
+
+        # Numista ID 
+        p:P10205 { ps:P10205 xsd:string } *;
+
+        # Medieval Coin Hoards of the British Isles ID 
+        p:P13145 { ps:P13145 xsd:string } *;
+
+        # Coin Hoards of the Roman Empire ID 
+        p:P12190 { ps:P12190 xsd:string } *;
+}
+        <location_of_creation> {
+        p:P2950 {        ps:P2950 [  ] ;
+        psv:P2950 [ <http://www.wikidata.org/.well-known/genid>~ ] ;
+        | p:P2950 { ps:P2950  [ xsd:string ]};
+        }
+        }

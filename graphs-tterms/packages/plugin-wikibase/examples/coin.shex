@@ -1,0 +1,29 @@
+PREFIX wd: <http://www.wikidata.org/entity/>
+PREFIX wdt: <http://www.wikidata.org/prop/direct/>
+PREFIX p: <http://www.wikidata.org/prop/>
+PREFIX ps: <http://www.wikidata.org/prop/statement/>
+PREFIX psn: <http://www.wikidata.org/prop/statement/value-normalized/>
+PREFIX pq: <http://www.wikidata.org/prop/qualifier/>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+
+# An entity schema in the manner of the published ones, with what the
+# Wikibase rules are for.  None of it is wrong ShEx: it takes knowing how
+# a Wikibase writes a statement to see it.  Load the Lint plugin and the
+# Wikibase rules, and press "lint".
+
+<coin> {
+  # instance of: coin
+  wdt:P31 [ wd:Q41207 ] ;
+  # mass.  A statement has one value; and normalized values exist only
+  # where there is something to normalize
+  p:P2067 {
+    ps:P2067 xsd:decimal * ;
+    psn:P2067 IRI
+  } ;
+  # made from material: silver, gold
+  p:P186 {
+    ps:P186 [ wd:Q1090 wd:Q897 ]
+  } + ;
+  # applies to part: a qualifier, so it belongs in the statement above
+  pq:P518 IRI ?
+}

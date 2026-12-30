@@ -1,0 +1,62 @@
+{
+  "name": "@shexjs/plugin-analysis",
+  "version": "1.0.0-alpha.33",
+  "files": [
+    "lib",
+    "src",
+    "doc",
+    "examples"
+  ],
+  "description": "Questions about a ShEx schema rather than about data: shapes nothing can satisfy, shapes one node can satisfy together, data synthesized to conform, a schema leaned down to chosen shapes, and how shapes connect",
+  "author": {
+    "name": "Eric Prud'hommeaux",
+    "email": "eric@w3.org",
+    "url": "http://www.w3.org/People/Eric/"
+  },
+  "keywords": [
+    "shex",
+    "shape expressions",
+    "rdf",
+    "schema",
+    "satisfiability",
+    "test data"
+  ],
+  "license": "MIT",
+  "main": "./lib/plugin-analysis.js",
+  "types": "./src/plugin-analysis.ts",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "test": "cd ../.. && mocha -C -R dot packages/plugin-analysis/test/*test.js",
+    "build": "tsc -b tsconfig.json tsconfig.plugin.json",
+    "watch": "tsc -b tsconfig.json tsconfig.plugin.json --watch",
+    "webpack": "webpack --config webpack.config.js --mode production",
+    "prepublishOnly": "npm run webpack"
+  },
+  "dependencies": {
+    "@shexjs/neighborhood-rdfjs": "^1.0.0-alpha.33",
+    "@shexjs/term": "^1.0.0-alpha.28",
+    "@shexjs/validator": "^1.0.0-alpha.33",
+    "n3": "^2.7.12"
+  },
+  "devDependencies": {
+    "@shexjs/parser": "^1.0.0-alpha.33",
+    "@shexjs/webapp": "^1.0.0-alpha.33",
+    "terser-webpack-plugin": "*",
+    "webpack": "*",
+    "webpack-cli": "*"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/shexjs/shex.js.git",
+    "directory": "packages/plugin-analysis"
+  },
+  "bugs": {
+    "url": "https://github.com/shexjs/shex.js/issues"
+  },
+  "homepage": "https://github.com/shexjs/shex.js#readme"
+}

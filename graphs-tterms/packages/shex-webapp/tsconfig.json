@@ -1,0 +1,28 @@
+{
+    "parserOptions": {
+        "sourceType": "module"
+    },
+    "compilerOptions": {
+        "tsBuildInfoFile": "./node_modules/.cache/tsc/tsconfig.tsbuildinfo", // tsc -b (npm run build/watch)
+        "forceConsistentCasingInFileNames": true,
+        "module": "commonjs",
+        "esModuleInterop": true,
+        "outDir": "./lib",
+        "rootDir": "./src",
+        "target": "es6",
+        "sourceMap": true,
+        "skipLibCheck": true,
+        "strict": true,
+        "noUnusedParameters": true,
+        "types": ["node"],
+        "lib": [
+            "ES2021",
+            "DOM"
+        ]
+    },
+    "exclude": [
+        "node_modules",
+        "src/app",
+        "src/worker"
+    ]
+}

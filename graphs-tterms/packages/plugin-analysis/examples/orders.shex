@@ -1,0 +1,37 @@
+# An order, and the lines in it.  The parties it is between are in another
+# document, which has a tab of its own beside this one.  (IMPORT comes
+# before BASE: a relative IMPORT resolves against the base in force, and
+# parties.shex is beside this file, not at http://a.example/.)
+IMPORT <parties.shex>
+
+PREFIX : <http://a.example/>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+BASE <http://a.example/>
+
+start = @<Order>
+
+<Order> {
+  :customer @<Customer> ;
+  :line @<OrderLine> + ;
+  :placed xsd:date ;
+  :status [ :open :shipped :cancelled ]
+}
+
+<OrderLine> {
+  :product @<Product> ;
+  :quantity xsd:integer MININCLUSIVE 1 ;
+  ^:line @<Order>
+}
+
+<Product> {
+  :sku /^[A-Z]{3}-[0-9]{4}$/ ;
+  :price xsd:decimal MINEXCLUSIVE 0 ;
+  :suppliedBy @<Supplier> *
+}
+
+# Nobody refers to this, and it refers to nobody an order needs:
+# lean the schema to <Order> and it goes.
+<Invoice> {
+  :number xsd:integer ;
+  :for @<Order>
+}

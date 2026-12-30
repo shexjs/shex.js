@@ -1,0 +1,21 @@
+PREFIX : <http://a.example/>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+PREFIX foaf: <http://xmlns.com/foaf/0.1/>
+
+# A schema that parses, and validates the data beside it, and says four
+# things its author did not mean.  Press "lint" on the Lint screen.
+
+:Contact {
+  :name xsd:string ;
+  # a value set holding a datatype admits that IRI as a value, not a date
+  :since [ xsd:date ] ? ;
+  # :Address is a shape; written without the @ it is taken for a datatype
+  :address :Address ? ;
+  # the bar divides the whole shape: a name and an email, or a phone alone
+  :email IRI | :phone IRI
+}
+
+:Address {
+  :street xsd:string ;
+  :city xsd:string
+}

@@ -1,0 +1,19 @@
+PREFIX ex: <http://ex.example/ns#>
+
+# What a graph holds.  `CONTAINS` is a constraint with no property: its
+# values are the triples of the current graph, each as a triple term, so
+# the <<( S P O )>> atom of RDF 1.2 describes them (doc/graphs-tterms.md).
+# Like any constraint in a shape that isn't EXTRA, every triple has to
+# match one -- write `EXTRA CONTAINS` to let the others through.
+#
+# `GRAPH TERM` before the shape makes the graph the focus node names the
+# current one: a <#Claim> is a graph of nothing but ex:treats triples
+# between IRIs.
+<#Claim> GRAPH TERM {
+  CONTAINS <<( IRI ex:treats IRI )>> +
+}
+
+# The same, tolerant of whatever else the graph says.
+<#LooseClaim> GRAPH TERM EXTRA CONTAINS {
+  CONTAINS <<( IRI ex:treats IRI )>> +
+}

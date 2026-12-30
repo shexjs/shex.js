@@ -1,0 +1,5 @@
+IMPORT <base.shex>
+PREFIX : <http://a.example/>
+BASE <http://a.example/>
+
+<S> @<A> AND { :p [2] }

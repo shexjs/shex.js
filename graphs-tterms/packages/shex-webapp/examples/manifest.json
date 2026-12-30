@@ -1,0 +1,374 @@
+[
+  {
+    "schemaLabel": "clinical observation",
+    "schemaURL": "ClinObs.shex",
+    "dataLabel": "the least an Observation can be",
+    "data": "PREFIX : <http://hl7.org/fhir/>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\n\n<Obs1> :subject <Patient2> .\n",
+    "queryMap": "<Obs1>@START\n",
+    "status": "conformant",
+    "comment": "Everything in <ObservationShape> is optional but :subject, so this is the whole of a conforming Observation.  Each example below adds one thing to it."
+  },
+  {
+    "schemaLabel": "clinical observation",
+    "schemaURL": "ClinObs.shex",
+    "dataLabel": "with birthdate",
+    "data": "PREFIX : <http://hl7.org/fhir/>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\n\n<Obs1>\n  :status    \"final\" ;\n  :subject   <Patient2> .\n\n<Patient2>\n  :name \"Bob\" ;\n  :birthdate \"1999-12-31\"^^xsd:date .\n",
+    "queryMap": "{FOCUS :status _}@START,\n<Patient2>@!<ObservationShape>\n",
+    "status": "conformant",
+    "comment": "The query map is core ShapeMap: every node with a :status, and a claim that the patient is *not* an Observation."
+  },
+  {
+    "schemaLabel": "clinical observation",
+    "schemaURL": "ClinObs.shex",
+    "dataLabel": "a whole measurement",
+    "data": "PREFIX : <http://hl7.org/fhir/>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\n\nPREFIX loinc: <http://loinc.org/rdf#>\n\n<Obs1>\n  :status            \"final\" ;\n  :code              loinc:29463-7 ;        # Body weight\n  :effectiveDateTime \"2026-08-13T09:41:00Z\"^^xsd:dateTime ;\n  :performer         <Practitioner7> ;\n  :subject           <Patient2> ;\n  :valueQuantity     [\n    :value  81.2 ;\n    :unit   \"kg\" ;\n    :system <http://unitsofmeasure.org> ;\n    :code   \"kg\"\n  ] .\n\n<Practitioner7> :name \"Dr. Alice Chen\" .\n\n<Patient2>\n  :active     true ;\n  :name       \"Bob\" , \"Robert Smith\" ;\n  :gender     \"male\" ;\n  :birthdate  \"1999-12-31\"^^xsd:date ;\n  :identifier [\n    :system <http://hospital.example/mrn> ;\n    :value  \"MRN-40281\"\n  ] .\n",
+    "queryMap": "<Obs1>@START\n",
+    "status": "conformant",
+    "comment": "Every element the schema knows, in one document."
+  },
+  {
+    "schemaLabel": "clinical observation",
+    "schemaURL": "ClinObs.shex",
+    "dataLabel": "the same measurement, in two documents",
+    "dataURL": [
+      "ClinObs-observation.ttl",
+      "ClinObs-patient.ttl"
+    ],
+    "queryMap": "<http://hl7.example/Obs1>@<ObservationShape>\n",
+    "status": "conformant",
+    "comment": "A graph is not a file: the observation comes from an instrument, the patient from a registry, and they meet at the IRI one names and the other describes.  The tabs are named after what each document says it is, and hovering a constraint whose match is in the other document brings that document forward to highlight it."
+  },
+  {
+    "schemaLabel": "clinical observation",
+    "schemaURL": "ClinObs.shex",
+    "dataLabel": "no subject",
+    "data": "PREFIX : <http://hl7.org/fhir/>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\n\n<Obs1> :status \"final\" .\n",
+    "queryMap": "<Obs1>@START\n",
+    "status": "nonconformant",
+    "comment": "The one thing an Observation must have."
+  },
+  {
+    "schemaLabel": "clinical observation",
+    "schemaURL": "ClinObs.shex",
+    "dataLabel": "a status outside the value set",
+    "data": "PREFIX : <http://hl7.org/fhir/>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\n\n<Obs1>\n  :status    \"finally\" ;\n  :subject   <Patient2> .\n",
+    "queryMap": "<Obs1>@START\n",
+    "status": "nonconformant"
+  },
+  {
+    "schemaLabel": "clinical observation",
+    "schemaURL": "ClinObs.shex",
+    "dataLabel": "a birthdate that is a dateTime",
+    "data": "PREFIX : <http://hl7.org/fhir/>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\n\n<Obs1> :subject <Patient2> .\n\n<Patient2> :birthdate \"1999-12-31T01:23:45\"^^xsd:dateTime .\n",
+    "queryMap": "<Obs1>@START\n",
+    "status": "nonconformant",
+    "comment": "A date and a dateTime are different datatypes, however alike they read."
+  },
+  {
+    "schemaLabel": "clinical observation",
+    "schemaURL": "ClinObs.shex",
+    "dataLabel": "a quantity with no number and no code",
+    "data": "PREFIX : <http://hl7.org/fhir/>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\n\n<Obs1>\n  :subject       <Patient2> ;\n  :valueQuantity [\n    :unit \"kg\" ;\n    :system <http://unitsofmeasure.org> ;\n  ] .\n",
+    "queryMap": "<Obs1>@START\n",
+    "status": "nonconformant",
+    "comment": "Quantity :value is required and :system is contingent on :code"
+  },
+  {
+    "schemaLabel": "clinical observation",
+    "schemaURL": "ClinObs.shex",
+    "dataLabel": "a gender outside the value set",
+    "data": "PREFIX : <http://hl7.org/fhir/>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\n\n<Obs1> :subject <Patient2> .\n\n<Patient2> :gender \"M\" .\n",
+    "queryMap": "<Obs1>@START\n",
+    "status": "nonconformant"
+  },
+  {
+    "schemaLabel": "clinical observation",
+    "schemaURL": "ClinObs.shex",
+    "dataLabel": "two documents, and the mistake is in the second",
+    "data": [
+      "PREFIX : <http://hl7.org/fhir/>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\nBASE <http://hl7.example/>\n\n# Observation\n<Obs1>\n  :status  \"final\" ;\n  :subject <Patient2> .\n",
+      "PREFIX : <http://hl7.org/fhir/>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\nBASE <http://hl7.example/>\n\n# Patient\n<Patient2>\n  :name   \"Bob\" ;\n  :gender \"M\" .\n"
+    ],
+    "queryMap": "<http://hl7.example/Obs1>@<ObservationShape>\n",
+    "status": "nonconformant",
+    "comment": "Validating the observation walks into the patient, so a bad gender code in the second document fails the first.  Hovering the failure switches to the document that caused it."
+  },
+  {
+    "schemaLabel": "GO-CAM example",
+    "schemaURL": "GO-CAM-schema.shex",
+    "dataLabel": "1 instance with parents",
+    "dataURL": "GO-CAM-instance.ttl",
+    "queryMap": "<http://model.geneontology.org/5b528b1100001416/5b528b1100001522>@<#S1>\n",
+    "status": "conformant"
+  },
+  {
+    "schemaLabel": "wikidata query",
+    "schema": "PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\nPREFIX prov: <http://www.w3.org/ns/prov#>\nPREFIX p: <http://www.wikidata.org/prop/>\nPREFIX pr: <http://www.wikidata.org/prop/reference/>\nPREFIX ps: <http://www.wikidata.org/prop/statement/>\n\nstart = @<wikidata_item>\n\n<wikidata_item> {\n  p:P1748 {\n    ps:P1748 LITERAL ;\n    prov:wasDerivedFrom @<reference>+\n  }+\n}\n\n<reference> {\n  pr:P248  IRI ;\n  pr:P813  xsd:dateTime ;\n  # pr:P699  LITERAL\n}\n",
+    "dataLabel": "12078",
+    "queryMap": "SPARQL '''SELECT ?item ?itemLabel WHERE {\n  ?item wdt:P279* wd:Q12078 .\n  SERVICE wikibase:label {\n    bd:serviceParam wikibase:language \"en\"\n  }\n} LIMIT 10'''@START",
+    "status": "conformant",
+    "neighborhood": "sparql",
+    "dataBase": "http://www.wikidata.org/entity/",
+    "endpoint": "https://query.wikidata.org/sparql"
+  },
+  {
+    "schemaLabel": "Wikidata person",
+    "schemaURL": "wikidata-person.shex",
+    "dataLabel": "Q42 from the query service",
+    "neighborhood": "sparql",
+    "dataBase": "http://www.wikidata.org/entity/",
+    "endpoint": "https://query.wikidata.org/sparql",
+    "queryMap": "<http://www.wikidata.org/entity/Q42>@START\n",
+    "status": "conformant",
+    "comment": "Douglas Adams, validated by asking query.wikidata.org for each neighborhood as the walk needs it."
+  },
+  {
+    "schemaLabel": "Wikidata person",
+    "schemaURL": "wikidata-person.shex",
+    "dataLabel": "Q42, Q76 from the JSON API",
+    "neighborhood": "wikibase",
+    "dataBase": "http://www.wikidata.org/entity/",
+    "base": "https://www.wikidata.org/wiki/Special:EntityData/",
+    "queryMap": "QENTITIES \"42 76\"@START\n",
+    "status": "conformant",
+    "comment": "The same entity, and Q76 with it, from the JSON pages Wikidata is edited through, turned back into the RDF the query service would serve.  The QueryMap names entities by id and lets this source work out what they are called."
+  },
+  {
+    "schemaLabel": "Wikidata person",
+    "schemaURL": "wikidata-person.shex",
+    "dataLabel": "Q42 from a downloaded page",
+    "neighborhood": "wikibase",
+    "dataBase": "http://www.wikidata.org/entity/",
+    "dataURL": "wikidata-Q42.json",
+    "queryMap": "<http://www.wikidata.org/entity/Q42>@START\n",
+    "status": "conformant",
+    "comment": "The same entity from a page downloaded earlier: edit it in the pane to see what an edit would validate as before making it.  With a downloaded site table too (the sitelinks in a page name wikis like \"enwiki\", and only that table says which URL and language that is), this entry needs no network at all.",
+    "sitematrix": "wikidata-sitematrix.json"
+  },
+  {
+    "schemaLabel": "Wikidata human gene",
+    "schemaURL": "wikidata-human-gene.shex",
+    "dataLabel": "BRCA1, its chromosome and its assembly",
+    "neighborhood": "wikibase",
+    "dataBase": "http://www.wikidata.org/entity/",
+    "base": "https://www.wikidata.org/wiki/Special:EntityData/",
+    "queryMap": "QENTITIES \"227339\"@START\n",
+    "status": "conformant",
+    "comment": "GeneWiki's human gene schema (EntitySchema:E37), with the two schemas it imports inlined: a gene's chromosome is E109's and the genome assembly its coordinates are given against is E108's.  So validating BRCA1 (Q227339) walks from the gene to chromosome 17 (Q220677) and on to GRCh38 (Q20966585) -- three entities, three shapes, each page fetched as the walk reaches it.  Four constraints are relaxed here, each marked RELAXED IN THIS COPY where it stands: three are places where the data cites a source the schema enumerates without (a newer Ensembl release, the OMA browser), and one is a normalized value this source can't derive from an entity page."
+  },
+  {
+    "schemaLabel": "repeated properties",
+    "schema": "PREFIX : <http://hl7.org/fhir/>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\n\n<#S1> {\n  :p xsd:integer ;\n  :p IRI ;\n  :p xsd:decimal ;\n  :p @<#S2>\n}\n\n<#S2> {\n  :q [5]\n}\n",
+    "dataLabel": "passing data",
+    "data": "PREFIX : <http://hl7.org/fhir/>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\n\n<#n1>\n  :p 1.1 ;\n  :p <#n3> ;\n  :p <#n2> ;\n  :p 4 ;\n.\n\n<#n3> :q 5 .\n",
+    "queryMap": "<#n1>@<#S1>\n",
+    "status": "conformant"
+  },
+  {
+    "schemaLabel": "fixed metadata graph",
+    "schemaURL": "dataset-catalog.shex",
+    "dataLabel": "validate management graph",
+    "data": "PREFIX ex: <http://ex.example/ns#>\n\n<s1> ex:foo \"bar\" .\n\nGRAPH <CardCatalog> {\n  <entry1> ex:manages <s1> ;\n    ex:source \"https://feed.example/s1\" ;\n    ex:refresh \"2026-09-01\"^^<http://www.w3.org/2001/XMLSchema#date> .\n}\n",
+    "queryMap": "<s1>@<#S1>\n",
+    "status": "conformant",
+    "comment": "A dataset with a housekeeping graph: `GRAPH <CardCatalog>` before the property changes the current graph for everything on its right -- the ^ex:manages triple and the whole catalog entry it reaches -- the way a SPARQL `GRAPH <CardCatalog> { ... }` block would (doc/graphs-tterms.md)."
+  },
+  {
+    "schemaLabel": "fixed metadata graph",
+    "schemaURL": "dataset-catalog.shex",
+    "dataLabel": "metadata gone astray",
+    "data": "PREFIX ex: <http://ex.example/ns#>\n\n<s1> ex:foo \"bar\" .\n<entry1> ex:manages <s1> ;\n  ex:source \"https://feed.example/s1\" ;\n  ex:refresh \"2026-09-01\"^^<http://www.w3.org/2001/XMLSchema#date> .\n",
+    "queryMap": "<s1>@<#S1>\n",
+    "status": "nonconformant",
+    "comment": "The same entry written into the default graph: the constraint looks only in <CardCatalog>, so the triple is missing where the schema looks."
+  },
+  {
+    "schemaLabel": "genes by graph",
+    "schemaURL": "dataset-gene.shex",
+    "dataLabel": "BRCA1 and its records",
+    "data": "PREFIX gene: <http://example.org/gene/>\nPREFIX prov: <http://www.w3.org/ns/prov#>\nPREFIX ex: <http://example.org/>\nPREFIX ucscGb: <http://genome.ucsc.edu/>\nPREFIX genebank: <http://ncbi.nlm.nih.gov/genebank/>\nPREFIX ensembl: <http://www.ensembl.org/>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\nPREFIX uniprot: <http://uniprot.org/uniprot/>\nPREFIX uniprotRef: <http://uniprot.org/ref/>\n\n# BRCA1 - the gene's own facts, in the default graph\ngene:BRCA1\n  gene:product gene:BRCA1-encodes-001 , gene:BRCA1-encodes-002 ;\n  gene:chromosome gene:BRCA1-chr17 .\n\ngene:BRCA1-encodes-001\n  gene:encodes uniprot:P38398 ;\n  prov:wasDerivedFrom uniprotRef:P38398 .\n\ngene:BRCA1-encodes-002\n  gene:encodes uniprot:P38398-2 ;\n  prov:wasDerivedFrom uniprotRef:P38398-2 .\n\n# each chromosome and reference record lives in the graph named for it\nGRAPH gene:BRCA1-chr17 {\n  gene:BRCA1-chr17\n    gene:assembly [\n      ucscGb:id \"chr17:43044295-43125483\" ;\n      ex:publicationDate \"2023-06-10T00:00:00Z\"^^xsd:dateTime\n    ] , [\n      genebank:id \"NC_000017.11\" ;\n      ex:publicationDate \"2023-04-20T00:00:00Z\"^^xsd:dateTime\n    ] ;\n    prov:wasDerivedFrom [ ensembl:geneId \"ENSG00000012048\" ] .\n}\n\nGRAPH uniprotRef:P38398 {\n  uniprotRef:P38398 ex:id \"P38398\" ;\n    ex:when \"2024-01-15T09:30:00Z\"^^xsd:dateTime .\n}\n\nGRAPH uniprotRef:P38398-2 {\n  uniprotRef:P38398-2 ex:id \"P38398-2\" ;\n    ex:when \"2023-11-22T14:45:00Z\"^^xsd:dateTime .\n}\n",
+    "queryMap": "gene:BRCA1@<#human-gene>\n",
+    "status": "conformant",
+    "comment": "`GRAPH TERM` after a property looks for the value's shape in the graph the value names: the chromosome record in GRAPH gene:BRCA1-chr17, each UniProt reference in the graph named for it.  The gene's own triples stay in the default graph, where a validation starts."
+  },
+  {
+    "schemaLabel": "genes by graph",
+    "schemaURL": "dataset-gene.shex",
+    "dataLabel": "a reference outside its graph",
+    "data": "PREFIX gene: <http://example.org/gene/>\nPREFIX prov: <http://www.w3.org/ns/prov#>\nPREFIX ex: <http://example.org/>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\nPREFIX uniprot: <http://uniprot.org/uniprot/>\nPREFIX uniprotRef: <http://uniprot.org/ref/>\n\ngene:BRCA1\n  gene:product gene:BRCA1-encodes-001 .\n\ngene:BRCA1-encodes-001\n  gene:encodes uniprot:P38398 ;\n  prov:wasDerivedFrom uniprotRef:P38398 .\n\n# the reference record strayed into the default graph\nuniprotRef:P38398 ex:id \"P38398\" ;\n  ex:when \"2024-01-15T09:30:00Z\"^^xsd:dateTime .\n",
+    "queryMap": "gene:BRCA1@<#human-gene>\n",
+    "status": "nonconformant",
+    "comment": "The reference's record must live in the graph named after it; written into the default graph it is outside the graph `GRAPH TERM` changes to, so ex:id and ex:when are missing there."
+  },
+  {
+    "schemaLabel": "WebID profiles",
+    "schemaURL": "dataset-profile.shex",
+    "dataLabel": "two cards, mutual friends",
+    "data": "PREFIX foaf: <http://xmlns.com/foaf/0.1/>\n\nGRAPH <https://alice.example/card> {\n  <https://alice.example/card> a foaf:PersonalProfileDocument ;\n    foaf:primaryTopic <https://alice.example/card#me> .\n\n  <https://alice.example/card#me> a foaf:Person ;\n    foaf:name \"Alice\" ;\n    foaf:knows <https://bob.example/card#me> .\n}\n\nGRAPH <https://bob.example/card> {\n  <https://bob.example/card> a foaf:PersonalProfileDocument ;\n    foaf:primaryTopic <https://bob.example/card#me> .\n\n  <https://bob.example/card#me> a foaf:Person ;\n    foaf:name \"Bob\" ;\n    foaf:knows <https://alice.example/card#me> .\n}\n",
+    "queryMap": "<https://alice.example/card>@<#ProfileDoc>\n",
+    "status": "conformant",
+    "comment": "Each profile document is a graph, and the schema says so once per shape: `<#ProfileDoc> GRAPH TERM { … }` is described in the graph the document names, `<#Person> GRAPH FRAGMENT { … }` in the graph the person's IRI names without its fragment -- <https://bob.example/card#me> in <https://bob.example/card>.  Alice and Bob know each other, and the cycle terminates the way recursive shapes always have."
+  },
+  {
+    "schemaLabel": "WebID profiles",
+    "schemaURL": "dataset-profile.shex",
+    "dataLabel": "an acquaintance with no card",
+    "data": "PREFIX foaf: <http://xmlns.com/foaf/0.1/>\n\nGRAPH <https://bob.example/card> {\n  <https://bob.example/card> a foaf:PersonalProfileDocument ;\n    foaf:primaryTopic <https://bob.example/card#me> .\n\n  <https://bob.example/card#me> a foaf:Person ;\n    foaf:name \"Bob\" ;\n    foaf:knows <https://carol.example/card#me> .\n}\n",
+    "queryMap": "<https://bob.example/card>@<#ProfileDoc>\n",
+    "status": "nonconformant",
+    "comment": "Bob claims to know Carol, but no graph <https://carol.example/card> describes her: a graph that does not exist is an empty graph, so her foaf:name is missing there."
+  },
+  {
+    "schemaLabel": "sourced graphs (IN)",
+    "schemaURL": "dataset-sources.shex",
+    "dataLabel": "a birth date from a registry",
+    "data": "PREFIX ex: <http://ex.example/ns#>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\n\n# what the dataset knows about its graphs\n<registry-2026> ex:source <https://registry.example/> ;\n  ex:retrieved \"2026-11-02\"^^xsd:date .\n\nGRAPH <registry-2026> {\n  <ana> ex:birthDate \"2001-05-03\"^^xsd:date .\n}\n",
+    "queryMap": "<ana>@<#Person>\n",
+    "status": "conformant",
+    "comment": "`IN` describes the graph a matched triple is in.  The birth date is in <registry-2026>, and the default graph says where that graph came from."
+  },
+  {
+    "schemaLabel": "sourced graphs (IN)",
+    "schemaURL": "dataset-sources.shex",
+    "dataLabel": "one copy too many",
+    "data": "PREFIX ex: <http://ex.example/ns#>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\n\n<registry-2026> ex:source <https://registry.example/> .\n\nGRAPH <registry-2026> {\n  <ana> ex:birthDate \"2001-05-03\"^^xsd:date .\n}\n\n# the same triple, in a graph nobody vouches for\nGRAPH <scraped> {\n  <ana> ex:birthDate \"2001-05-03\"^^xsd:date .\n}\n",
+    "queryMap": "<ana>@<#Person>\n",
+    "status": "nonconformant",
+    "comment": "Every graph that holds the triple has to fit an IN, and by default exactly one does: here two graphs hold it, and <scraped> has no source besides.  `IN … +` would allow several sourced graphs; nothing allows an unsourced one."
+  },
+  {
+    "schemaLabel": "graph contents (CONTAINS)",
+    "schemaURL": "dataset-contents.shex",
+    "dataLabel": "a graph of claims",
+    "data": "PREFIX ex: <http://ex.example/ns#>\n\nGRAPH <claims> {\n  <aspirin> ex:treats <headache> .\n  <ibuprofen> ex:treats <fever> .\n}\n",
+    "queryMap": "<claims>@<#Claim>\n",
+    "status": "conformant",
+    "comment": "`CONTAINS` has the triples of the current graph for its values -- here the graph the focus node names (`GRAPH TERM`) -- and describes each with a triple-term atom, <<( IRI ex:treats IRI )>>."
+  },
+  {
+    "schemaLabel": "graph contents (CONTAINS)",
+    "schemaURL": "dataset-contents.shex",
+    "dataLabel": "a graph with something else in it",
+    "data": "PREFIX ex: <http://ex.example/ns#>\n\nGRAPH <claims> {\n  <aspirin> ex:treats <headache> ;\n    ex:price 3 .\n}\n",
+    "queryMap": "<claims>@<#Claim>,\n<claims>@<#LooseClaim>\n",
+    "status": "nonconformant",
+    "comment": "The ex:price triple matches no CONTAINS, and a shape answers for every value of the constraints it has: <#Claim> fails.  <#LooseClaim>, the same shape with `EXTRA CONTAINS`, lets it through -- so this entry reports one failure of its two pairs."
+  },
+  {
+    "schemaLabel": "triple terms",
+    "schemaURL": "triple-terms.shex",
+    "dataLabel": "an assertion, with provenance",
+    "data": "PREFIX foaf: <http://xmlns.com/foaf/0.1/>\nPREFIX ex: <http://ex.example/ns#>\n\n<tim> a foaf:Person ; foaf:name \"Tim Berners-Lee\" .\n<henry> a foaf:Person ; foaf:name \"Henry Story\" .\n<alice> a foaf:Person ; foaf:name \"Alice\" .\n\n<< <tim> foaf:knows <henry> ~ <a1> >>\n  ex:assertedBy <alice> ;\n  ex:confidence 0.95 .\n",
+    "queryMap": "<a1>@<#Assertion>\n",
+    "status": "conformant",
+    "comment": "The reifier model: <a1> is an ordinary node whose rdf:reifies value is a triple term.  RDF 1.2 Turtle's reified-triple form << s p o ~ <a1> >> names the reifier inside the delimiters -- it is shorthand for <a1> rdf:reifies <<( s p o )>> -- and doesn't assert the triple.  The <<( @<#Person> foaf:knows @<#Person> )>> atom checks the term positionally, and its components against their *asserted* descriptions -- quotation itself asserts nothing."
+  },
+  {
+    "schemaLabel": "triple terms",
+    "schemaURL": "triple-terms.shex",
+    "dataLabel": "a dispute, by reference",
+    "data": "PREFIX foaf: <http://xmlns.com/foaf/0.1/>\nPREFIX ex: <http://ex.example/ns#>\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\n\n<tim> a foaf:Person ; foaf:name \"Tim Berners-Lee\" .\n<henry> a foaf:Person ; foaf:name \"Henry Story\" .\n<alice> a foaf:Person ; foaf:name \"Alice\" .\n<bob> a foaf:Person ; foaf:name \"Bob\" .\n\n<d1> ex:disputes << <tim> foaf:knows <henry> ~ <a1> >> ;\n  ex:isDisputedBy <bob> ;\n  ex:disputeReason \"They have not been in contact for several years\" ;\n  ex:disputedOn \"2024-01-16\"^^xsd:date .\n\n<a1> ex:assertedBy <alice> .\n",
+    "queryMap": "<d1>@<#Dispute>\n",
+    "status": "conformant",
+    "comment": "Bob disputes Alice's assertion -- and because the assertion is a reifier node, the dispute is a plain reference.  Written in object position, << s p o ~ <a1> >> is <a1> itself: the value of ex:disputes, and the subject of the rdf:reifies arc it implies.  Nesting quotations to talk about talk is the pre-reifier habit; the model flattens it away."
+  },
+  {
+    "schemaLabel": "triple terms",
+    "schemaURL": "triple-terms.shex",
+    "dataLabel": "a weighted edge",
+    "data": "PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>\nPREFIX foaf: <http://xmlns.com/foaf/0.1/>\nPREFIX ex: <http://ex.example/ns#>\n\n<e1> rdf:reifies <<( <a> foaf:knows <b> )>> ;\n  ex:weight 0.9 .\n",
+    "queryMap": "<e1>@<#WeightedEdge>\n",
+    "status": "conformant",
+    "comment": "The property-graph case, written with the triple term itself: <<( s p o )>> is the term, legal only as an object, so the rdf:reifies arc is spelled out.  An edge's weight is a property of *this* edge -- this reifier -- so it is a plain arc on the focus, checked directly.  A statement may carry other reifiers (see \"a well-sourced statement\"); this edge's weight is none of their business."
+  },
+  {
+    "schemaLabel": "triple terms",
+    "schemaURL": "triple-terms.shex",
+    "dataLabel": "a mention of strangers",
+    "data": "PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>\nPREFIX foaf: <http://xmlns.com/foaf/0.1/>\n\n<m1> rdf:reifies <<( <nobody> foaf:knows <noone> )>> .\n",
+    "queryMap": "<m1>@<#Mention>\n",
+    "status": "conformant",
+    "comment": "The opacity dial's other end: <#Mention> constrains the term with <<( IRI foaf:knows IRI )>> -- pure syntax, components unexamined -- so quoting strangers is fine.  Compare \"asserting about strangers\"."
+  },
+  {
+    "schemaLabel": "triple terms",
+    "schemaURL": "triple-terms.shex",
+    "dataLabel": "asserting about strangers",
+    "data": "PREFIX foaf: <http://xmlns.com/foaf/0.1/>\nPREFIX ex: <http://ex.example/ns#>\n\n<alice> a foaf:Person ; foaf:name \"Alice\" .\n\n<< <nobody> foaf:knows <noone> ~ <a1> >> ex:assertedBy <alice> .\n",
+    "queryMap": "<a1>@<#Assertion>\n",
+    "status": "nonconformant",
+    "comment": "<#Assertion> opted into the connection: its components say @<#Person>, and <nobody> has no asserted description to satisfy it.  The schema author chooses, per component, whether quotation reaches out to asserted data."
+  },
+  {
+    "schemaLabel": "triple terms",
+    "schemaURL": "triple-terms.shex",
+    "dataLabel": "an edge without its weight",
+    "data": "PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>\nPREFIX foaf: <http://xmlns.com/foaf/0.1/>\n\n<e1> rdf:reifies <<( <a> foaf:knows <b> )>> .\n",
+    "queryMap": "<e1>@<#WeightedEdge>\n",
+    "status": "nonconformant",
+    "comment": "The reifier reifies a knows-statement but carries no ex:weight, so the focus is missing an arc <#WeightedEdge> requires -- a plain node-shape failure."
+  },
+  {
+    "schemaLabel": "triple terms",
+    "schemaURL": "triple-terms.shex",
+    "dataLabel": "a well-sourced statement",
+    "data": "PREFIX foaf: <http://xmlns.com/foaf/0.1/>\nPREFIX ex: <http://ex.example/ns#>\n\n<< <tim> foaf:knows <henry> ~ <a1> >> ex:source <archive> .\n<< <tim> foaf:knows <henry> >> ex:source <register> .\n",
+    "queryMap": "<a1>@<#WellSourced>\n",
+    "status": "conformant",
+    "comment": "Term as focus, done right: well-sourcedness is a property of the *statement*, so <#WellSourced> reaches every reifier of it through ^rdf:reifies.  The second attestation leaves its reifier unnamed -- << s p o >> mints a blank node -- and both name a source, so the statement is well-sourced.  (Contrast <#WeightedEdge>, where reaching across reifiers would be a bug.)"
+  },
+  {
+    "schemaLabel": "triple terms",
+    "schemaURL": "triple-terms.shex",
+    "dataLabel": "a statement one source short",
+    "data": "PREFIX foaf: <http://xmlns.com/foaf/0.1/>\nPREFIX ex: <http://ex.example/ns#>\n\n<< <tim> foaf:knows <henry> ~ <a1> >> ex:source <archive> .\n<< <tim> foaf:knows <henry> ~ <a2> >> .\n",
+    "queryMap": "<a1>@<#WellSourced>\n",
+    "status": "nonconformant",
+    "comment": "Even though <a1> names a source, the statement is not well-sourced: <a2> reifies the same fact without one, and ^rdf:reifies reaches it.  (A reified triple needs no properties: << s p o ~ <a2> >> . alone is <a2> rdf:reifies <<( s p o )>> .)  This is why the check belongs on the statement, not on <a1> alone."
+  },
+  {
+    "schemaLabel": "triple terms",
+    "schemaURL": "triple-terms.shex",
+    "dataLabel": "an annotated assertion",
+    "data": "PREFIX foaf: <http://xmlns.com/foaf/0.1/>\nPREFIX ex: <http://ex.example/ns#>\n\n<tim> a foaf:Person ; foaf:name \"Tim Berners-Lee\" .\n<henry> a foaf:Person ; foaf:name \"Henry Story\" .\n<alice> a foaf:Person ; foaf:name \"Alice\" .\n\n<tim> foaf:knows <henry> ~ <a1> {|\n  ex:assertedBy <alice> ;\n  ex:confidence 0.95\n|} .\n",
+    "queryMap": "<a1>@<#Assertion>\n",
+    "status": "conformant",
+    "comment": "The annotation form: s p o ~ <a1> {| ... |} asserts the triple *and* names <a1> as a reifier of it, the {| |} block describing <a1>.  <a1> is the same Assertion as in \"an assertion, with provenance\"; what the annotation adds is the asserted <tim> foaf:knows <henry> itself -- see \"an annotation asserts\"."
+  },
+  {
+    "schemaLabel": "triple terms",
+    "schemaURL": "triple-terms.shex",
+    "dataLabel": "an annotation asserts",
+    "data": "PREFIX foaf: <http://xmlns.com/foaf/0.1/>\nPREFIX ex: <http://ex.example/ns#>\n\n<tim> a foaf:Person ; foaf:name \"Tim Berners-Lee\" .\n<henry> a foaf:Person ; foaf:name \"Henry Story\" .\n<alice> a foaf:Person ; foaf:name \"Alice\" .\n\n<tim> foaf:knows <henry> {| ex:assertedBy <alice> |} .\n",
+    "queryMap": "<tim>@<#Knower>\n",
+    "status": "conformant",
+    "comment": "An annotation with no ~ name reifies with a blank node, and still asserts the triple it follows: <tim> really foaf:knows <henry>, so <tim> is a <#Knower>.  Compare \"a reified triple does not assert\"."
+  },
+  {
+    "schemaLabel": "triple terms",
+    "schemaURL": "triple-terms.shex",
+    "dataLabel": "a reified triple does not assert",
+    "data": "PREFIX foaf: <http://xmlns.com/foaf/0.1/>\nPREFIX ex: <http://ex.example/ns#>\n\n<tim> a foaf:Person ; foaf:name \"Tim Berners-Lee\" .\n<henry> a foaf:Person ; foaf:name \"Henry Story\" .\n<alice> a foaf:Person ; foaf:name \"Alice\" .\n\n<< <tim> foaf:knows <henry> >> ex:assertedBy <alice> .\n",
+    "queryMap": "<tim>@<#Knower>\n",
+    "status": "nonconformant",
+    "comment": "The same words in the other spelling: << s p o >> talks *about* the triple without asserting it, so there is no <tim> foaf:knows arc and <tim> is no <#Knower>.  Choosing between << >> and {| |} is choosing whether the data claims the fact."
+  },
+  {
+    "schemaLabel": "triple terms",
+    "schemaURL": "triple-terms.shex",
+    "dataLabel": "annotations, named and not",
+    "data": "PREFIX foaf: <http://xmlns.com/foaf/0.1/>\nPREFIX ex: <http://ex.example/ns#>\n\n<tim> foaf:knows <henry>\n  ~ <a1> {| ex:source <archive> |}\n  {| ex:source <register> |} .\n",
+    "queryMap": "<a1>@<#WellSourced>\n",
+    "status": "conformant",
+    "comment": "One asserted triple, two reifiers: each {| |} block annotates the triple anew, the first describing the named <a1>, the second a fresh blank node.  Both name a source, so the statement is well-sourced."
+  },
+  {
+    "schemaLabel": "triple terms",
+    "schemaURL": "triple-terms.shex",
+    "dataLabel": "a bare reifier name",
+    "data": "PREFIX foaf: <http://xmlns.com/foaf/0.1/>\nPREFIX ex: <http://ex.example/ns#>\n\n<tim> foaf:knows <henry> ~ <a1> {| ex:source <archive> |} ~ <a2> .\n",
+    "queryMap": "<a1>@<#WellSourced>\n",
+    "status": "nonconformant",
+    "comment": "A ~ name needs no {| |} block: ~ <a2> alone makes <a2> a reifier of the triple, with nothing to say about it -- so it names no source and the statement is one source short."
+  }
+]

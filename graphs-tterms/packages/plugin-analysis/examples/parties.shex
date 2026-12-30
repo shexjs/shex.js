@@ -1,0 +1,23 @@
+PREFIX : <http://a.example/>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+BASE <http://a.example/>
+
+# Who an order is between.  orders.shex IMPORTs this.
+
+<Customer> {
+  :name xsd:string ;
+  :email /^[a-z]+@[a-z]+[.][a-z]+$/ ;
+  :address @<Address>
+}
+
+<Supplier> {
+  :name xsd:string ;
+  :vatId /^[A-Z]{2}[0-9]{8}$/ ;
+  :address @<Address> +
+}
+
+<Address> CLOSED {
+  :street xsd:string ;
+  :city xsd:string ;
+  ( :zip xsd:string | :postcode xsd:string )
+}

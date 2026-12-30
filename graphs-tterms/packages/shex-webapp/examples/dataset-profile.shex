@@ -1,0 +1,19 @@
+PREFIX foaf: <http://xmlns.com/foaf/0.1/>
+PREFIX xsd:  <http://www.w3.org/2001/XMLSchema#>
+
+# A WebID's data lives in its profile document.  GRAPH before a shape
+# says where every node of that shape is described, once
+# (doc/graphs-tterms.md): a profile document in the graph it names
+# (`GRAPH TERM`), a person in the graph their IRI names once the fragment
+# is stripped (`GRAPH FRAGMENT`) -- <https://alice.example/card#me> in
+# <https://alice.example/card>.  So no foaf:knows has to repeat it.
+<#ProfileDoc> GRAPH TERM {
+  a [foaf:PersonalProfileDocument] ;
+  foaf:primaryTopic @<#Person>
+}
+
+<#Person> GRAPH FRAGMENT {
+  a [foaf:Person] ;
+  foaf:name xsd:string ;
+  foaf:knows @<#Person> *
+}
