@@ -134,6 +134,7 @@ class DirectShExMaterializer {
 class RemoteShExMaterializer {
   generatedGraph: any;
   provenance: any[];
+  frameOrigins: any[];
   schemaTcs: any[];
   created: Promise<any>;
   // error() reaches these two and nothing assigns them: the constructor is
@@ -178,6 +179,7 @@ class RemoteShExMaterializer {
     const quads = msg.data.quads.map(
       q => WorkerMarshalling.jsonTripleToRdfjsTriple(q, RdfJs.DataFactory));
     this.generatedGraph.addQuads(quads);
+    this.frameOrigins = msg.data.frameOrigins; // where each binding was written
     // ... plus each quad's origin, with its constraint index resolved
     // against this thread's schema so the editor panes can locate it
     (msg.data.provenance || []).forEach((p, i) => {
@@ -253,9 +255,7 @@ const ShExMapVerbs = {
       const generatedGraph = await materializer.invoke();
       // where each (frame, variable) was written, for exact binding
       // highlighting -- known only once the tree has been flattened, which
-      // materialize() does.  A remote materializer (the worker app) flattens
-      // on the far side of postMessage and has none; bindingRanges falls
-      // back to counting occurrences there, as it always did.
+      // materialize() does (the worker posts them with its quads).
       this.bindingOrigins = materializer.frameOrigins || null;
       // on success: clear stale error marks, but surface never-bound
       // variables and unreferenced statics as warnings
@@ -405,6 +405,9 @@ const ShExMapVerbs = {
     if (!session)
       return null;
     const event = session.dbg[command]();
+    // the first step flattens the tree; its frames are what this session's
+    // provenance counts by, not those of whatever was materialized before
+    this.bindingOrigins = session.materializer.frameOrigins || null;
     this.showDebugEvent(event);
     this.updateThreadList();
     if (session.dbg.done) {
@@ -952,40 +955,22 @@ const ShExMapVerbs = {
    * frameOrigins says which path each (frame, variable) came from, and the
    * pane's own JSON grammar says where that path is.
    *
-   * Without origins -- the worker app materializes across postMessage --
-   * this falls back to counting occurrences, which is what it always did.
+   * With no origin for it, nothing lights up: a wrong highlight is worse
+   * than none.
    */
-  bindingRanges (text: string, variable: string, frame: number | null) {
-    const origins = this.bindingOrigins;
-    if (!origins)
-      return this.variableRanges(text, variable, frame);
-    const paths = (frame === null || frame === undefined
-                   ? origins.map(o => o && o[variable])
-                   : [(origins[frame] || {})[variable]]).filter(path => path);
-    if (paths.length === 0)
-      return this.variableRanges(text, variable, frame);
-    const seen = new Set();
-    return paths.flatMap(path => {
-      const key = path.join(" ");
-      if (seen.has(key))
-        return [];
-      seen.add(key);
-      return this.bindingRangesAt(text, path);
-    });
+  bindingRanges (text: string, variable: string, writtenIn: number) {
+    const path = ((this.bindingOrigins || [])[writtenIn] || {})[variable];
+    return path ? this.bindingRangesAt(text, path) : [];
   },
 
-  /** ranges of a variable's occurrences in the bindings (or statics) pane
-   * text: the JSON keys naming it.  A variable bound in several frames has
-   * several occurrences; `frame` picks one when the counts line up, else
-   * they all highlight.  Statics have no frames, and it is exact for them. */
-  variableRanges (text: string, variable: string, frame: number | null) {
+  /** ranges of the keys naming a static variable in the statics pane text;
+   * statics are one flat object, so the name is enough to find it */
+  staticRanges (text: string, variable: string) {
     const key = JSON.stringify(variable);
     const found = [];
     for (let at = text.indexOf(key); at !== -1; at = text.indexOf(key, at + 1))
       found.push({from: at, to: at + key.length});
-    return frame !== null && frame !== undefined && frame < found.length
-      ? [found[frame]]
-      : found;
+    return found;
   },
 
   /** cross-pane hover highlighting for a materialization: hovering a
@@ -1035,12 +1020,12 @@ const ShExMapVerbs = {
       if (bindingsPane)
         bindingsPane.highlight(
           group.filter(p => !p.statics).flatMap(
-            p => p.variables.flatMap(v => this.bindingRanges(bindingsText, v, p.frame))),
+            p => p.variables.flatMap(v => this.bindingRanges(bindingsText, v, p.writtenIn[v]))),
           cls, {scroll: hoveredPane !== bindingsPane});
       if (staticsPane)
         staticsPane.highlight(
           group.filter(p => p.statics).flatMap(
-            p => p.variables.flatMap(v => this.variableRanges(staticsText, v, null))),
+            p => p.variables.flatMap(v => this.staticRanges(staticsText, v))),
           cls, {scroll: hoveredPane !== staticsPane});
       rendered.forEach(({pane, pairs}) => {
         const hits = pairs.filter(p => group.some(g => g.quad.equals(p.quad)));
@@ -1103,51 +1088,20 @@ const ShExMapVerbs = {
       if (!pane)
         return;
       const text = cache.selection.val();
-      const regions = [];
-      const byVariable = new Map();
+      // one region per place a variable was written, standing for every
+      // triple that read it from there, whichever scopes they are in
+      const written = new Map();
       allPairs.filter(p => p.statics === wantStatics).forEach(p => p.variables.forEach(v => {
-        if (!byVariable.has(v))
-          byVariable.set(v, []);
-        byVariable.get(v).push(p);
+        const key = wantStatics ? v : p.writtenIn[v] + " " + v;
+        if (!written.has(key))
+          written.set(key, {variable: v, frame: p.writtenIn[v], group: []});
+        written.get(key).group.push(p);
       }));
-      const origins = wantStatics ? null : this.bindingOrigins;
-      byVariable.forEach((group, variable) => {
-        if (origins) {
-          // one region per place this binding was written, standing for
-          // every frame that reads it -- a binding distributed across
-          // repeated groups is one piece of text and several frames
-          const byPath = new Map();
-          origins.forEach((frameOrigin, frame) => {
-            const path = frameOrigin && frameOrigin[variable];
-            if (!path)
-              return;
-            const key = path.join(" ");
-            if (!byPath.has(key))
-              byPath.set(key, {path, frames: new Set()});
-            byPath.get(key).frames.add(frame);
-          });
-          if (byPath.size > 0) {
-            byPath.forEach(({path, frames}) => {
-              const forFrames = group.filter(p => frames.has(p.frame));
-              const forThis = forFrames.length ? forFrames : group;
-              this.bindingRangesAt(text, path).forEach(r =>
-                regions.push({from: r.from, to: r.to,
-                              enter: () => show(forThis, pane),
-                              click: freeze(forThis, pane)}));
-            });
-            return;
-          }
-        }
-        this.variableRanges(text, variable, null).forEach((r, occurrence) => {
-          // an occurrence highlights the triples of the frame it belongs to
-          // when the frames line up one-to-one with the occurrences
-          const forFrame = group.filter(p => p.frame === occurrence);
-          const forThis = forFrame.length ? forFrame : group;
-          regions.push({from: r.from, to: r.to,
-                        enter: () => show(forThis, pane),
-                        click: freeze(forThis, pane)});
-        });
-      });
+      const regions = [...written.values()].flatMap(({variable, frame, group}) =>
+        (wantStatics ? this.staticRanges(text, variable) : this.bindingRanges(text, variable, frame)).map(
+          r => ({from: r.from, to: r.to,
+                 enter: () => show(group, pane),
+                 click: freeze(group, pane)})));
       pane.setHoverRegions(regions, clearAll);
     };
     varHovers(bindingsPane, this.Caches.bindings, false);

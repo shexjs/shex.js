@@ -555,6 +555,7 @@ class ThreadedMaterializer {
     if (mapExts.length > 0) {
       const reads = new Set<string>();
       const staticsRead: string[] = [];
+      let writtenIn: {[v: string]: number} = {};
       const get = (v: string): any => {
         this._referenced.add(v);
         if (v in this.globals) {
@@ -565,6 +566,7 @@ class ThreadedMaterializer {
         if (hit === null)
           return undefined;
         reads.add(pathKey(hit.scope.path) + "|" + v);
+        writtenIn[v] = hit.scope.index;
         return hit.value;
       };
       const quads: any[] = [];
@@ -574,6 +576,7 @@ class ThreadedMaterializer {
         const m = code.match(variablePattern);
         const before = new Set(reads);
         staticsRead.length = 0;
+        writtenIn = {};
         let value: any;
         let how: any;
         if (m) {
@@ -603,7 +606,8 @@ class ThreadedMaterializer {
         const object = n3ify(value);
         const src = Object.assign(how, {frame: scope.index, scope: scope.path, node: scope.nearestNode(),
                                         reads: Array.from(reads).filter(r => !before.has(r)).map(r => r.split("|")),
-                                        statics: staticsRead.slice()});
+                                        // `frame` read these; the frame that wrote each may be an ancestor
+                                        writtenIn, statics: staticsRead.slice()});
         const q = triple(object, src);
         if (q === null)
           return [];
