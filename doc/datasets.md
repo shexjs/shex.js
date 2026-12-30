@@ -1,5 +1,13 @@
 # ShEx over RDF datasets — a strawman
 
+> **On this branch (`graphs-tterms`) this strawman is superseded** by
+> [graphs-tterms.md](graphs-tterms.md): `GRAPH` moved in front of what it
+> scopes, a validation starts in the default graph, and §2's "views" became
+> the draft's "current graph". What follows describes the `graphs` branch;
+> its `GRAPH TERM` and `GRAPH FRAGMENT` examples still hold, its
+> `GRAPH <iri>` after a property does not
+> ([what changed](graphs-tterms.md#2-what-the-draft-drops-or-changes-from-graphs)).
+
 ShEx validates a graph; SPARQL and RDF 1.1 speak of *datasets* — a default
 graph and any number of named graphs. Data that arrives as a dataset (a
 TriG dump, a quad store, a constellation of fetched documents) either gets

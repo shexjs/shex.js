@@ -1,5 +1,10 @@
 # ShEx for RDF 1.2 triple terms — a strawman, prototyped
 
+> **On this branch (`graphs-tterms`)** the constructs below are unchanged,
+> and joined by reifier blocks (`{| … |}`), `NONASSERTED` and `CONTAINS`,
+> which reuse the `<<( … )>>` atom: see
+> [graphs-tterms.md](graphs-tterms.md#3-against-the-triple-terms-branch).
+
 The companion to [datasets](datasets.md) (its §6 has the modeling
 discussion): what ShExC *says* about triple terms. This branch implements
 it — grammar, term layer, validator, writer, worker marshalling — with a
