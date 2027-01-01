@@ -569,7 +569,7 @@ if (!TEST_browser) {
       }).timeout(STARTUP_TIMEOUT)
 
       it("should load the BPPatient 2 level example", async function () {
-        const  schema = $('#manifestDrop').find('button').slice(3, 4)
+        const schema = buttonNamed($, '#manifestDrop', 'BPPatient 2 levels')
         expect(schema.text()).to.equal('BPPatient 2 levels')
         schema.click()
         await SharedForTests.promise

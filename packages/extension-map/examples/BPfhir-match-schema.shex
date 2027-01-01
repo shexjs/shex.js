@@ -11,25 +11,23 @@ start = @<BPfhir>
   fhir:familyName xsd:string %Map:{ bp:family %}
 }
 
-# Two observation shapes, both binding the same variables.  The coding constant says
-# which observation a component is; the shape it matched carries the role.
-<systolicObservation> {
+# Profile of an observation: the readings bind bp:val / bp:units.
+ABSTRACT <observation> {
   a [fhir:Observation]?;
-  fhir:coding { fhir:code [sct:Systolic_Blood_Pressure] };
   fhir:valueQuantity {
     a [fhir:Quantity]?;
     fhir:value xsd:float %Map:{ bp:val %};
     fhir:units xsd:string %Map:{ bp:units %}
   }
 }
-<diastolicObservation> {
-  a [fhir:Observation]?;
-  fhir:coding { fhir:code [sct:Diastolic_Blood_Pressure] };
-  fhir:valueQuantity {
-    a [fhir:Quantity]?;
-    fhir:value xsd:float %Map:{ bp:val %};
-    fhir:units xsd:string %Map:{ bp:units %}
-  }
+
+# The coding constant says which observation a component is; the shape it matched
+# carries the role.
+<systolicObservation> EXTENDS @<observation> {
+  fhir:coding { fhir:code [sct:Systolic_Blood_Pressure] }
+}
+<diastolicObservation> EXTENDS @<observation> {
+  fhir:coding { fhir:code [sct:Diastolic_Blood_Pressure] }
 }
 
 # Pattern matching on shapes: each component matches whichever observation shape its
