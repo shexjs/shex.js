@@ -119,6 +119,9 @@ function expressionRoles (expr: any, index: any): string[] {
       const name = localName(e.predicate);
       if (name)
         out.add(name);
+      const valueName = localName(shapeLabel(e.valueExpr));
+      if (valueName)
+        out.add(valueName);
     } else if (e.type === "EachOf" || e.type === "OneOf") {
       for (const child of e.expressions || [])
         walk(child);

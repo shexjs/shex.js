@@ -11,10 +11,15 @@ start = @<BPunitsDAM>
   :units xsd:string %Map:{ bp:units %}
 }
 
-# The two alternatives differ only in the predicate.  For each input iteration, the
-# matched shape (@shape, e.g. .../systolic) selects the branch with the same local name.
+# The two observation shapes used by the input schema are reused as names for the same
+# reading shape, so the matched shape name selects its branch.  Only the predicates differ.
+<systolicObservation> @<reading>
+<diastolicObservation> @<reading>
+
+# For each input iteration, the matched shape name (@shape, e.g. .../systolicObservation)
+# selects the branch whose referenced shape has that same name.
 <BPunitsDAM> {
   :name . %Map:{ regex(/(?<bp:family>[a-zA-Z]+), (?<bp:given>[a-zA-Z]+)/) %};
-  ( :systolic @<reading> | :diastolic @<reading> ) +;
+  ( :systolic @<systolicObservation> | :diastolic @<diastolicObservation> ) +;
   :someConstProp xsd:string? %Map:{ <http://abc.example/someConstant> %}
 }

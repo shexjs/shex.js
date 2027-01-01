@@ -16,7 +16,8 @@
       "http://shex.io/extensions/Map/#BPDAM-units": {
         "value": "mmHg"
       },
-      "@predicate": "http://dam.example/med#systolic"
+      "@predicate": "http://dam.example/med#systolic",
+      "@shape": "http://a.example/schema/systolicObservation"
     },
     {
       "http://shex.io/extensions/Map/#BPDAM-val": {
@@ -26,7 +27,8 @@
       "http://shex.io/extensions/Map/#BPDAM-units": {
         "value": "mmHg"
       },
-      "@predicate": "http://dam.example/med#diastolic"
+      "@predicate": "http://dam.example/med#diastolic",
+      "@shape": "http://a.example/schema/diastolicObservation"
     }
   ]
 ]

@@ -16,7 +16,8 @@
  * nested shape matched as "@node" (the subject for an inverse constraint) and the named
  * shape it matched as "@shape" -- reserved keys, never variables.  (An inline shape has
  * its enclosing shape's label, which is not repeated as @shape.)  An iteration of a
- * repeated OneOf group records the predicate that selected its branch as "@predicate".
+ * repeated OneOf group records the predicate that selected its branch as "@predicate"
+ * and, when the branch named a shape, that shape reference as "@shape".
  * ThreadedMaterializer uses @shape/@predicate to select output alternatives by the shape
  * or predicate that matched.  EXTENDS results (`ExtendedResults`) merge the extended
  * shapes' bindings and the local ones into one scope, which `ShExUtil.valToExtension`
@@ -104,6 +105,9 @@ function solutionRec (sol: any, ext: string, focus: any, outerShape?: string): R
         const predicate = groupPredicate(g);
         if (predicate !== undefined)
           rec.vars[PREDICATE_KEY] = predicate;
+        const shape = groupShape(g);
+        if (shape !== undefined)
+          rec.vars[SHAPE_KEY] = shape;
       }
       return rec;
     });
@@ -186,6 +190,26 @@ function directPredicate (expr: any, out: Set<string>): void {
   if (Array.isArray(expr.expressions))
     for (const e of expr.expressions)
       directPredicate(e, out);
+}
+
+/** the one named shape reference all of a OneOf branch's tested triples use, if any */
+function groupShape (group: any): string | undefined {
+  const shapes = new Set<string>();
+  for (const e of group.expressions || [])
+    directShape(e, shapes);
+  return shapes.size === 1 ? Array.from(shapes)[0] : undefined;
+}
+
+function directShape (expr: any, out: Set<string>): void {
+  if (!expr || typeof expr !== "object")
+    return;
+  if (expr.type === "TripleConstraintSolutions" && typeof expr.valueExpr === "string") {
+    out.add(expr.valueExpr);
+    return;
+  }
+  if (Array.isArray(expr.expressions))
+    for (const e of expr.expressions)
+      directShape(e, out);
 }
 
 function sameTerm (a: any, b: any): boolean {

@@ -55,9 +55,10 @@ that is not the enclosing shape (so a constraint that references a shape or sele
 `ShapeOr`/`EXTENDS` records which one matched; an inline shape's `ShapeTest` inherits its
 enclosing shape's label and is not repeated).  An iteration produced by a repeated `OneOf`
 group carries `"@predicate": <predicate IRI>` when one predicate identifies the branch that
-matched.  These let an output schema choose among alternatives by the input shape or
-predicate that matched, even when different input branches bind the same variable names
-(§2.2).  Iterations of a repeated group have no `@node`; the root has none.
+matched, and `"@shape": <shape IRI>` when the branch names a shape (e.g. `:systolic
+@<systolicObservation>`).  These let an output schema choose among alternatives by the
+input shape or predicate that matched, even when different input branches bind the same
+variable names (§2.2).  Iterations of a repeated group have no `@node`; the root has none.
 
 ### 1.4 Producing the tree
 
@@ -66,7 +67,7 @@ tree from a validation result: the `%Map` bindings of a tested triple are the sc
 bindings; a non-repeated shape-valued constraint's nested result merges; a repeated one
 (`max` other than 1) makes a list with one iteration per tested triple, `@node` and
 `@shape` first; a repeated group makes a list with one iteration per group solution with
-`@predicate` when the branch has one; `ExtendedResults`
+`@predicate` when the branch has one and `@shape` when it names a shape; `ExtendedResults`
 (EXTENDS) merges the extended shapes' bindings and the local ones.  `bin/materialize
 --bindings` prints it.
 

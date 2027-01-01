@@ -13,7 +13,7 @@ start = @<BPfhir>
 
 # Two observation shapes, both binding the same variables.  The coding constant says
 # which observation a component is; the shape it matched carries the role.
-<systolic> {
+<systolicObservation> {
   a [fhir:Observation]?;
   fhir:coding { fhir:code [sct:Systolic_Blood_Pressure] };
   fhir:valueQuantity {
@@ -22,7 +22,7 @@ start = @<BPfhir>
     fhir:units xsd:string %Map:{ bp:units %}
   }
 }
-<diastolic> {
+<diastolicObservation> {
   a [fhir:Observation]?;
   fhir:coding { fhir:code [sct:Diastolic_Blood_Pressure] };
   fhir:valueQuantity {
@@ -38,5 +38,5 @@ start = @<BPfhir>
   a [fhir:Observation]?;
   fhir:subject @<Patient>;
   fhir:coding { fhir:code [sct:Blood_Pressure] };
-  fhir:component @<systolic> OR @<diastolic> +
+  fhir:component @<systolicObservation> OR @<diastolicObservation> +
 }

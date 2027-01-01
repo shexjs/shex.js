@@ -10,7 +10,7 @@
   [
     {
       "@node": "_:b0",
-      "@shape": "http://a.example/schema/systolic",
+      "@shape": "http://a.example/schema/systolicObservation",
       "http://shex.io/extensions/Map/#BPDAM-val": {
         "value": "110",
         "type": "http://www.w3.org/2001/XMLSchema#float"
@@ -21,7 +21,7 @@
     },
     {
       "@node": "_:b1",
-      "@shape": "http://a.example/schema/diastolic",
+      "@shape": "http://a.example/schema/diastolicObservation",
       "http://shex.io/extensions/Map/#BPDAM-val": {
         "value": "70",
         "type": "http://www.w3.org/2001/XMLSchema#float"

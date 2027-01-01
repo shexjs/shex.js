@@ -6,8 +6,8 @@
  * alternatives read the same variable names.
  *
  * The examples are the two-way BP mapping: BPfhir-match-schema.shex binds bp:val/bp:units
- * in separate systolic/diastolic observation shapes, and BPdam-match-schema.shex has one
- * reading shape used under :systolic and :diastolic.
+ * in separate systolicObservation/diastolicObservation shapes, and BPdam-match-schema.shex
+ * aliases both names to one reading shape under :systolic and :diastolic.
  */
 "use strict";
 
@@ -70,14 +70,14 @@ describe("matched shape in binding trees and output alternatives", function () {
     const tree = validate(fhir, fhirData, "tag:BPfhir123");
     expect(tree[0]).to.have.keys([MAP + "given", MAP + "family"]);
     expect(tree[1]).to.have.length(2);
-    expect(tree[1].map(it => it[SHAPE_KEY])).to.deep.equal([BASE + "systolic", BASE + "diastolic"]);
+    expect(tree[1].map(it => it[SHAPE_KEY])).to.deep.equal([BASE + "systolicObservation", BASE + "diastolicObservation"]);
     for (const it of tree[1]) {
       expect(it).to.have.property("@node");
       expect(Object.keys(it).filter(k => !k.startsWith("@")).sort()).to.deep.equal([MAP + "units", MAP + "val"]);
     }
   });
 
-  it("uses the matched shape to pick :systolic vs :diastolic with one reading shape", function () {
+  it("uses the matched observation shape name to pick :systolic vs :diastolic", function () {
     const tree = validate(fhir, fhirData, "tag:BPfhir123");
     const {m, store} = materialize(dam, tree, "tag:b0");
     expect(graphEquals(store, expectedGraph("BP-simple-out.ttl"))).to.equal(
@@ -101,11 +101,12 @@ describe("matched shape in binding trees and output alternatives", function () {
     expect(objectValues(store, "http://a.example/dia")).to.deep.equal(["d"]);
   });
 
-  it("records the matched predicate for a repeated OneOf group", function () {
+  it("records the matched predicate and named shape for a repeated OneOf group", function () {
     const tree = validate(dam, damData, "tag:b0");
     expect(tree[0]).to.have.keys([MAP + "family", MAP + "given"]);
     expect(tree[1]).to.have.length(2);
     expect(tree[1].map(it => it[PREDICATE_KEY])).to.deep.equal([DAM + "systolic", DAM + "diastolic"]);
+    expect(tree[1].map(it => it[SHAPE_KEY])).to.deep.equal([BASE + "systolicObservation", BASE + "diastolicObservation"]);
     for (const it of tree[1])
       expect(Object.keys(it).filter(k => !k.startsWith("@")).sort()).to.deep.equal([MAP + "units", MAP + "val"]);
   });
