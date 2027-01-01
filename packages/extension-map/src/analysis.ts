@@ -206,13 +206,14 @@ class Input extends Walker {
     this.seen.add(se);
     if (se.type === "ShapeDecl")
       this.shapeExpr(se.shapeExpr, site);
-    else if (se.type === "Shape")
+    else if (se.type === "Shape") {
       for (const p of this.parts(se))
         if (p.expression)
           this.expression(p.expression, site);
-    else if (se.type === "ShapeAnd" || se.type === "ShapeOr")
+    } else if (se.type === "ShapeAnd" || se.type === "ShapeOr") {
       for (const p of se.shapeExprs)
         this.shapeExpr(p, site);
+    }
   }
 
   expression (expr: any, site: Site): void {
@@ -279,15 +280,15 @@ class Output extends Walker {
     try {
       if (se.type === "ShapeDecl")
         this.shapeExpr(se.shapeExpr, scope);
-      else if (se.type === "Shape")
+      else if (se.type === "Shape") {
         for (const p of this.parts(se))
           if (p.expression)
             this.expression(p.expression, scope);
-      else if (se.type === "ShapeAnd" || se.type === "ShapeOr")
+      } else if (se.type === "ShapeAnd" || se.type === "ShapeOr") {
         for (const p of se.shapeExprs)
           if (!(p && p.type === "NodeConstraint"))
             this.shapeExpr(p, scope);
-      else if (se.type !== "NodeConstraint")
+      } else if (se.type !== "NodeConstraint")
         this.report.error(`${se.type} cannot be materialized`);
     } finally {
       this.active.delete(se);
@@ -418,12 +419,13 @@ class Output extends Walker {
     seen.add(se);
     if (se.type === "ShapeDecl")
       this.collectShape(se.shapeExpr, direct, nested, seen);
-    else if (se.type === "Shape")
+    else if (se.type === "Shape") {
       for (const p of this.parts(se))
         if (p.expression)
           this.collect(p.expression, direct, nested, seen, false);
-    else if (se.type === "ShapeAnd" || se.type === "ShapeOr")
+    } else if (se.type === "ShapeAnd" || se.type === "ShapeOr") {
       for (const p of se.shapeExprs)
         this.collectShape(p, direct, nested, seen);
+    }
   }
 }

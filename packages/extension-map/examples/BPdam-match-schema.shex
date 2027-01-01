@@ -1,0 +1,25 @@
+PREFIX : <http://dam.example/med#>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+PREFIX bp: <http://shex.io/extensions/Map/#BPDAM->
+PREFIX Map: <http://shex.io/extensions/Map/#>
+
+start = @<BPunitsDAM>
+
+# One reading shape for both roles: its variables are bp:val / bp:units.
+<reading> {
+  :value xsd:float %Map:{ bp:val %};
+  :units xsd:string %Map:{ bp:units %}
+}
+
+# The two observation shapes used by the input schema are reused as names for the same
+# reading shape, so the matched shape name selects its branch.  Only the predicates differ.
+<systolicObservation> @<reading>
+<diastolicObservation> @<reading>
+
+# For each input iteration, the matched shape name (@shape, e.g. .../systolicObservation)
+# selects the branch whose referenced shape has that same name.
+<BPunitsDAM> {
+  :name . %Map:{ regex(/(?<bp:family>[a-zA-Z]+), (?<bp:given>[a-zA-Z]+)/) %};
+  ( :systolic @<systolicObservation> | :diastolic @<diastolicObservation> ) +;
+  :someConstProp xsd:string? %Map:{ <http://abc.example/someConstant> %}
+}

@@ -328,6 +328,36 @@
   status: conformant
   expectedBindingsURL: ../packages/extension-map/examples/BP-simple-bindings.json
   expectedOutputDataURL: ../packages/extension-map/examples/BP-back-simple-out.ttl
+- schemaLabel: BP match
+  plugins:
+  - ../packages/extension-map/doc/ShExMapPlugin.js
+  threadedOnly: true # shape matching: @shape on each component iteration selects the output branch
+  schemaURL: ../packages/extension-map/examples/BPfhir-match-schema.shex
+  dataLabel: simple
+  dataURL: ../packages/extension-map/examples/BPfhir-instance.ttl
+  queryMap: "<tag:BPfhir123>@START"
+  outputSchemaURL: ../packages/extension-map/examples/BPdam-match-schema.shex
+  outputShapeMap: "<tag:b0>@<BPunitsDAM>"
+  staticVars:
+    http://abc.example/someConstant: '"123-456"'
+  status: conformant
+  expectedBindingsURL: ../packages/extension-map/examples/BP-match-bindings.json
+  expectedOutputDataURL: ../packages/extension-map/examples/BP-simple-out.ttl
+- schemaLabel: BP match back
+  plugins:
+  - ../packages/extension-map/doc/ShExMapPlugin.js
+  threadedOnly: true # pattern matching back: @predicate selects the observation shape
+  schemaURL: ../packages/extension-map/examples/BPdam-match-schema.shex
+  dataLabel: simple
+  dataURL: ../packages/extension-map/examples/BPdam-instance.ttl
+  queryMap: "<tag:b0>@START"
+  outputSchemaURL: ../packages/extension-map/examples/BPfhir-match-schema.shex
+  outputShapeMap: "<tag:BPfhir123>@<BPfhir>"
+  staticVars:
+    http://abc.example/anotherConstant: abc-def
+  status: conformant
+  expectedBindingsURL: ../packages/extension-map/examples/BP-match-back-bindings.json
+  expectedOutputDataURL: ../packages/extension-map/examples/BP-back-simple-out.ttl
 - schemaLabel: BPPatient multi-bindings
   plugins:
   - ../packages/extension-map/doc/ShExMapPlugin.js
