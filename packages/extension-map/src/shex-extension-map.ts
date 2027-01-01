@@ -415,6 +415,8 @@ return {
   bindingTree: require("./bindingTree").bindingTree,
   matchedTriples: require("./bindingTree").matchedTriples,
   NODE_KEY: require("./bindingTree").NODE_KEY,
+  SHAPE_KEY: require("./bindingTree").SHAPE_KEY,
+  PREDICATE_KEY: require("./bindingTree").PREDICATE_KEY,
   // static checks of a schema pair
   analyse: require("./analysis").analyse,
   Report: require("./analysis").Report,

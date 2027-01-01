@@ -19,7 +19,11 @@
  *   ill-formed, and says so.
  * - CHOICES (OneOf, ShapeOr, an optional constraint, a shape with extensions) yield
  *   alternatives, per scope; the alternatives of the parts of a group or conjunction
- *   combine by product, pruned to the best maxAccepts as they combine.  Every complete
+ *   combine by product, pruned to the best maxAccepts as they combine.  When the scope
+ *   records the input branch that matched it (`@shape` or `@predicate`, see
+ *   ./bindingTree.ts), a choice whose alternative names a matching shape or predicate
+ *   (local names) is restricted to those alternatives; with no matching alternative the
+ *   choice is left as it was.  Every complete
  *   alternative is an accept; materialize() returns the one that read the most distinct
  *   bindings (ties: most quads, then schema order), or whichever options.prefer ranks
  *   first, and keeps the rest in this.accepts.
@@ -85,6 +89,43 @@ class Result {
 const rank = (r: Result): [number, number] => [r.reads.size, r.quads.length];
 const betterRank = (a: Result, b: Result): boolean =>
   a.reads.size > b.reads.size || (a.reads.size === b.reads.size && a.quads.length > b.quads.length);
+
+/** the local name of an IRI (`…#systolic` / `…/systolic` → `systolic`) */
+function localName (iri: any): string | undefined {
+  if (typeof iri !== "string")
+    return undefined;
+  const at = Math.max(iri.lastIndexOf("#"), iri.lastIndexOf("/"));
+  return at === -1 ? iri : iri.slice(at + 1);
+}
+
+/** the shape label of a ShapeExpr branch (a reference string, or a ShapeDecl's id) */
+function shapeLabel (se: any): string | undefined {
+  if (typeof se === "string")
+    return se;
+  if (se && typeof se === "object" && (se.type === "ShapeDecl" || se.type === "Shape") && typeof se.id === "string")
+    return se.id;
+  return undefined;
+}
+
+/** the local names of the predicates a OneOf branch tests */
+function expressionRoles (expr: any, index: any): string[] {
+  const out = new Set<string>();
+  (function walk (e: any) {
+    if (typeof e === "string")
+      e = index.tripleExprs[e];
+    if (!e || typeof e !== "object")
+      return;
+    if (e.type === "TripleConstraint") {
+      const name = localName(e.predicate);
+      if (name)
+        out.add(name);
+    } else if (e.type === "EachOf" || e.type === "OneOf") {
+      for (const child of e.expressions || [])
+        walk(child);
+    }
+  })(expr);
+  return Array.from(out);
+}
 
 /** the legacy flattening, kept for callers that still list frames; @-keys are dropped */
 function normalizeBindingTree (tree: any) {
@@ -314,13 +355,42 @@ class ThreadedMaterializer {
             used: Array.from(ctx.lead.reads).map(readMark(this.tree!))};
   }
 
+  /** local names of the shape/predicate branch that matched this scope, nearest first */
+  matchedRoles (scope: Scope): string[] {
+    for (let s: Scope | null = scope; s !== null; s = s.parent) {
+      const roles: string[] = [];
+      for (const key of [s.shape, s.predicate]) {
+        const name = localName(key);
+        if (name && roles.indexOf(name) === -1)
+          roles.push(name);
+      }
+      if (roles.length > 0)
+        return roles;
+    }
+    return [];
+  }
+
+  /** alternatives whose branch name matches the scope's matched shape/predicate, or all
+   * alternatives when none matches (so schemas without role names behave as before) */
+  chooseByRole<T> (scope: Scope, alternatives: T[], rolesOf: (alt: T) => string[]): T[] {
+    const roles = this.matchedRoles(scope);
+    if (roles.length === 0)
+      return alternatives;
+    const chosen = alternatives.filter(alt => rolesOf(alt).some(role => roles.indexOf(role) !== -1));
+    return chosen.length > 0 ? chosen : alternatives;
+  }
+
   // -- shape expressions ----------------------------------------------------------------
   * _shapeExpr (se: any, scope: Scope, subject: any, depth: number, label?: string): any {
     if (typeof se === "string") {
       const decl = this.index.shapeExprs[se];
       if (!decl)
         runtimeError("shape " + se + " not found in schema");
-      const options = this.extensionCandidates(decl);
+      const candidates = this.extensionCandidates(decl);
+      const options = this.chooseByRole(scope, candidates, (o: any) => {
+        const name = localName(o && o.id);
+        return name ? [name] : [];
+      });
       if (options.length === 0)
         runtimeError("shape " + se + " is abstract and nothing extends it");
       return yield* this._guarded("ref|" + se + "|" + pathKey(scope.path) + "|" + subject, se, function* (this: ThreadedMaterializer) {
@@ -365,8 +435,12 @@ class ThreadedMaterializer {
       }.bind(this));
     case "ShapeOr":
       return yield* guard("or|" + idOf(se) + "|" + pathKey(scope.path) + "|" + subject, function* (this: ThreadedMaterializer) {
+        const branches = this.chooseByRole(scope, se.shapeExprs, (p: any) => {
+          const name = localName(shapeLabel(p));
+          return name ? [name] : [];
+        });
         const out: Result[] = [];
-        for (const p of se.shapeExprs)
+        for (const p of branches)
           if (this.resolve(p).type !== "NodeConstraint")
             out.push(...(yield* this._shapeExpr(p, scope, subject, depth)));
         return this._prune(out);
@@ -486,8 +560,9 @@ class ThreadedMaterializer {
       return acc;
     }
     case "OneOf": {
+      const branches = this.chooseByRole(scope, expr.expressions, (e: any) => expressionRoles(e, this.index));
       const out: Result[] = [];
-      for (const e of expr.expressions)
+      for (const e of branches)
         out.push(...(yield* this._expression(e, scope, subject, depth)));
       return this._prune(out);
     }

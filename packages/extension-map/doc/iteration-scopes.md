@@ -43,21 +43,30 @@ A **variable's depth** is the number of lists on the path from the root to the o
 binds it: bound once for the whole tree at depth 0, once per iteration of the enclosing
 list at depth *n*.
 
-### 1.3 `@node`
+### 1.3 `@node`, `@shape` and `@predicate`
 
 An iteration produced by a repeated shape-valued constraint carries `"@node": <term>`: the
 node the nested shape was matched against (the object of the matched triple, or its
 subject for an inverse constraint).  It is the natural key of the iteration; materialization
-uses it for node identity (§2.4) and `id(@node)` (§2.4) reuses it.  Iterations of a repeated
-group have no `@node`; the root has none.
+uses it for node identity (§2.4) and `id(@node)` (§2.4) reuses it.
+
+Such an iteration also carries `"@shape": <shape IRI>`: the named shape it matched, when
+that is not the enclosing shape (so a constraint that references a shape or selects through
+`ShapeOr`/`EXTENDS` records which one matched; an inline shape's `ShapeTest` inherits its
+enclosing shape's label and is not repeated).  An iteration produced by a repeated `OneOf`
+group carries `"@predicate": <predicate IRI>` when one predicate identifies the branch that
+matched.  These let an output schema choose among alternatives by the input shape or
+predicate that matched, even when different input branches bind the same variable names
+(§2.2).  Iterations of a repeated group have no `@node`; the root has none.
 
 ### 1.4 Producing the tree
 
 `bindingTree(validationResult)` (`lib/bindingTree.js`, exported by the module) builds the
 tree from a validation result: the `%Map` bindings of a tested triple are the scope's own
 bindings; a non-repeated shape-valued constraint's nested result merges; a repeated one
-(`max` other than 1) makes a list with one iteration per tested triple, `@node` first; a
-repeated group makes a list with one iteration per group solution; `ExtendedResults`
+(`max` other than 1) makes a list with one iteration per tested triple, `@node` and
+`@shape` first; a repeated group makes a list with one iteration per group solution with
+`@predicate` when the branch has one; `ExtendedResults`
 (EXTENDS) merges the extended shapes' bindings and the local ones.  `bin/materialize
 --bindings` prints it.
 
@@ -98,10 +107,13 @@ Materialize the start shape at the root scope with the root node.
   with any other value expression it fails.
 * `OneOf`, `ShapeOr`, an optional constraint and a shape with extensions yield
   alternatives, per scope instance; the alternatives of the parts of a group or conjunction
-  combine by product, pruned to the best `maxAccepts` as they combine.  Every complete
-  alternative is an accept, ranked by distinct bindings read, then quads, then schema
-  order; `materialize()` returns the first (or what `options.prefer` ranks first) and keeps
-  the rest in `accepts`.
+  combine by product, pruned to the best `maxAccepts` as they combine.  When the scope
+  records the input branch that matched it (`@shape` or `@predicate`, §1.3), alternatives
+  whose predicate or shape label has the same local name are the ones considered; if none
+  matches, all alternatives remain, so schemas without role names behave as before.  Every
+  complete alternative is an accept, ranked by distinct bindings read, then quads, then
+  schema order; `materialize()` returns the first (or what `options.prefer` ranks first)
+  and keeps the rest in `accepts`.
 
 ### 2.3 Value expressions
 

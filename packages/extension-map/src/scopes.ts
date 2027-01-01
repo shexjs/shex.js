@@ -14,7 +14,7 @@
  */
 "use strict";
 
-import {NODE_KEY} from "./bindingTree";
+import {NODE_KEY, SHAPE_KEY, PREDICATE_KEY} from "./bindingTree";
 
 export type ListPath = number[];
 
@@ -23,6 +23,8 @@ export class BindingTreeError extends Error {}
 export class Scope {
   own: any;                     // variable IRI -> term (JSON term), never @node
   node: any;                    // the node this iteration matched, if recorded
+  shape: any;                   // the shape this iteration matched, if recorded (@shape)
+  predicate: any;               // the predicate that selected this iteration, if recorded (@predicate)
   lists: Scope[][] = [];
   parent: Scope | null;
   listPath: ListPath;           // the list this scope is an iteration of
@@ -30,9 +32,11 @@ export class Scope {
   jsonPath: any[];              // where the own-bindings object sits in the tree's JSON
   index: number = 0;            // position in walk order (the UI's "frame" number)
 
-  constructor (own: any, node: any, parent: Scope | null, listPath: ListPath, path: number[], jsonPath: any[]) {
+  constructor (own: any, node: any, parent: Scope | null, listPath: ListPath, path: number[], jsonPath: any[], shape?: any, predicate?: any) {
     this.own = own;
     this.node = node;
+    this.shape = shape;
+    this.predicate = predicate;
     this.parent = parent;
     this.listPath = listPath;
     this.path = path;
@@ -122,7 +126,8 @@ function scope (node: any, parent: Scope | null, listPath: ListPath, path: numbe
     if (!k.startsWith("@"))
       vars[k] = own[k];
   const ownPath = synthetic ? null : (isObject(node) ? jsonPath : jsonPath.concat([0]));
-  const s = new Scope(vars, own[NODE_KEY], parent, listPath, path, ownPath as any);
+  const s = new Scope(vars, own[NODE_KEY], parent, listPath, path, ownPath as any,
+                      own[SHAPE_KEY], own[PREDICATE_KEY]);
   lists.forEach((list: any, i: number) => {
     if (!Array.isArray(list))
       throw new BindingTreeError("a scope's lists must be arrays: " + short(list));

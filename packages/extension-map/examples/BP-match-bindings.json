@@ -1,0 +1,34 @@
+[
+  {
+    "http://shex.io/extensions/Map/#BPDAM-given": {
+      "value": "Alice"
+    },
+    "http://shex.io/extensions/Map/#BPDAM-family": {
+      "value": "Walker"
+    }
+  },
+  [
+    {
+      "@node": "_:b0",
+      "@shape": "http://a.example/schema/systolic",
+      "http://shex.io/extensions/Map/#BPDAM-val": {
+        "value": "110",
+        "type": "http://www.w3.org/2001/XMLSchema#float"
+      },
+      "http://shex.io/extensions/Map/#BPDAM-units": {
+        "value": "mmHg"
+      }
+    },
+    {
+      "@node": "_:b1",
+      "@shape": "http://a.example/schema/diastolic",
+      "http://shex.io/extensions/Map/#BPDAM-val": {
+        "value": "70",
+        "type": "http://www.w3.org/2001/XMLSchema#float"
+      },
+      "http://shex.io/extensions/Map/#BPDAM-units": {
+        "value": "mmHg"
+      }
+    }
+  ]
+]

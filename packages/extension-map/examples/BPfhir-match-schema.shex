@@ -1,0 +1,42 @@
+PREFIX fhir: <http://hl7.org/fhir-rdf/>
+PREFIX sct: <http://snomed.info/sct/>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+PREFIX bp: <http://shex.io/extensions/Map/#BPDAM->
+PREFIX Map: <http://shex.io/extensions/Map/#>
+
+start = @<BPfhir>
+
+<Patient> {
+  fhir:givenName xsd:string %Map:{ bp:given %};
+  fhir:familyName xsd:string %Map:{ bp:family %}
+}
+
+# Two observation shapes, both binding the same variables.  The coding constant says
+# which observation a component is; the shape it matched carries the role.
+<systolic> {
+  a [fhir:Observation]?;
+  fhir:coding { fhir:code [sct:Systolic_Blood_Pressure] };
+  fhir:valueQuantity {
+    a [fhir:Quantity]?;
+    fhir:value xsd:float %Map:{ bp:val %};
+    fhir:units xsd:string %Map:{ bp:units %}
+  }
+}
+<diastolic> {
+  a [fhir:Observation]?;
+  fhir:coding { fhir:code [sct:Diastolic_Blood_Pressure] };
+  fhir:valueQuantity {
+    a [fhir:Quantity]?;
+    fhir:value xsd:float %Map:{ bp:val %};
+    fhir:units xsd:string %Map:{ bp:units %}
+  }
+}
+
+# Pattern matching on shapes: each component matches whichever observation shape its
+# coding satisfies, and the binding tree records the matched shape (@shape) per iteration.
+<BPfhir> {
+  a [fhir:Observation]?;
+  fhir:subject @<Patient>;
+  fhir:coding { fhir:code [sct:Blood_Pressure] };
+  fhir:component @<systolic> OR @<diastolic> +
+}
